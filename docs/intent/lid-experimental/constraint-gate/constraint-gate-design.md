@@ -47,6 +47,10 @@ This experiment is the method for applying that rule to a project's own developm
 | 2 | Independent testers writing two-sided tests from specs, launched by a gate-owned launcher | `PLANNED` |
 | 3 | Hidden tests, an arbiter for disputes, signed approval, audits with planted faults | `PLANNED` |
 
+## The disproof chain
+
+`PLANNED` **Every boundary of the arrow gets three roles, each in its own credential: an author writes the child layer, a disprover attacks what the parent says, and a completeness verifier checks what the child leaves out or adds. Disprovers and verifiers spend fixed token budgets and are measured against plants whose truth comes from how they were built. A small deterministic kernel runs everything that executes.** The design is in `disproof-chain.md` beside this document. The levels above, and the `disprove/` and `gate/` leaves, will be restated from it.
+
 ## Where the contract lives
 
 `plugins/lid-experimental/skills/constraint-gate/references/contract.md` states what a project's gate must do, as testable statements. A project's gate is conforming when each statement it claims has an executed exit.
