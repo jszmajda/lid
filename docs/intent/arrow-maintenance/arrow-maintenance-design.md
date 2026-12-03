@@ -87,8 +87,8 @@ arrows:
     sampled: YYYY-MM-DD           # when first mapped
     audited: YYYY-MM-DD | null    # when last audited (calendar date)
     audited_sha: <git-sha> | null # git head SHA at time of last audit; enables incremental audit
-    blocks: [other-segment, ...]  # segments blocked by this one
-    blockedBy: [other-segment, ...] # segments this one depends on
+    blocks: [other-segment, ...]  # segments whose work waits on this one's
+    blockedBy: [other-segment, ...] # segments whose work must finish before this one's
     detail: {path}.md             # the doc to open on this node — a leaf's arrow doc at its tree-mirrored path under docs/arrows/; a sub-HLD's design doc (../intent/<path>.md), since a sub-HLD has no arrow doc of its own
     next: "one-line next action or null"
     drift: "description of current drift or null"
@@ -164,7 +164,8 @@ Linked-intent-dev is authoritative for *changes*; arrow-maintenance is authorita
 
 When information is duplicated across artifacts, the authority rule is:
 
-- **Segment status, `sampled`/`audited`/`audited_sha` timestamps, `next`, `drift`, `blocks`/`blockedBy` graph, `merged_into`** — `index.yaml` is authoritative.
+- **Segment status, `sampled`/`audited`/`audited_sha` timestamps, `next`, `drift`, `blocks`/`blockedBy` work ordering, `merged_into`** — `index.yaml` is authoritative. `blocks`/`blockedBy` record which segment's work must finish before another's can proceed. They are not a record of reliance between nodes.
+- **Reliance between nodes** (a node depending on a decision another node owns) — the design docs' `## Relies on` sections are authoritative (HLD Key Design Decision *Decisions that other nodes rely on*). The index never records reliance by hand. An audit may compare reliance with the work-ordering edges and report a mismatch as a finding for the human, never as a correction to either.
 - **Per-segment arrow doc's `## References` section, `## Spec Coverage` table** — derived views. Regenerated from source-of-truth scans (grep for `@spec`, file existence checks, eval-citation checks) during audit. Never hand-edited to contradict the source scans.
 - **Spec-file header format** (the `LLD:` pointer and `Implementing artifacts:` list used in the LID-on-LID inversion) — defined authoritatively in `docs/intent/linked-intent-dev/linked-intent-dev-design.md`. The reference-coherence audit uses that schema; changes to the schema happen there and propagate here.
 - **`@spec` annotation placement rule** (entry point of the behavior's implementation graph) — also defined authoritatively in `docs/intent/linked-intent-dev/linked-intent-dev-design.md`.
