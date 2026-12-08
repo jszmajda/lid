@@ -76,6 +76,8 @@ The `linked-intent-dev` workflow skill is pure prose — its `SKILL.md` is the a
 - `[x]` **LID-CORE-041**: When a tenet candidate carries operational elaboration (how to apply it, steps to run), the system SHALL record the tenet as a one-line lean and route the elaboration into workflow guidance.
 - `[x]` **LID-CORE-088**: During Phase 1 bootstrap of a project with no LID setup, when the memory the harness places in the agent's context does not show that this person has met LID before, the system SHALL read `references/tour-offer.md` and follow its offer at the top of the agent's first message to the person.
 
+- `[ ]` **LID-CORE-139**: When drafting a fresh HLD, the system SHALL ask the user for a few changes they expect to make, walk each through the proposed structure, and report how many segments each would touch.
+
 ## Phase 2 — LLD Check or Draft
 
 - `[x]` **LID-CORE-013**: When no leaf LLD exists for the intent component being changed, the system SHALL draft one before downstream work.
@@ -84,12 +86,13 @@ The `linked-intent-dev` workflow skill is pure prose — its `SKILL.md` is the a
 - `[x]` **LID-CORE-042**: When the parts of a node share parent intent that a parent doc should hold, the system SHALL promote the node to a sub-HLD — HLD-shaped, owning no EARS — over child leaves.
 - `[x]` **LID-CORE-043**: When the parts of a node are distinct intents with no shared parent, the system SHALL keep them as sibling leaves, each owning its own prefix.
 - `[x]` **LID-CORE-044**: When the parts of a node are categories or requirement types of a single intent, the system SHALL fold them into within-leaf type/area facets of one leaf rather than child nodes.
-- `[x]` **LID-CORE-040**: When a concern spans multiple components and carries design decisions of its own, the system SHALL model it as its own design node, referenced by dependent nodes from their own design docs, rather than spread as labels across nodes or catalogued in a side structure.
+- `[ ]` **LID-CORE-040**: When a concern spans multiple components and carries design decisions of its own, the system SHALL model it as its own design node, on which dependent nodes declare their reliance in their own design docs, rather than spread it as labels across nodes or catalogue it in a side structure.
 - `[x]` **LID-CORE-016**: After drafting or substantially revising an LLD, the system SHALL run an LLD-level edge-case probe targeting that LLD's own internal gaps and present the gap list for the user to triage.
 - `[x]` **LID-CORE-067**: When drafting or revising a design node, the system SHALL place each decision at the lowest design node whose subtree contains everything the decision affects.
 - `[x]` **LID-CORE-068**: When drafting or revising a design node, the system SHALL define each term at the lowest design node that dominates every node that uses the term.
 - `[x]` **LID-CORE-069**: When a new concept could be named by a plain descriptive phrase, the system SHALL use the phrase rather than coin a term, unless several design nodes need the same exact concept.
 - `[x]` **LID-CORE-070**: When placing a decision or term correctly would move it across a segment boundary, the system SHALL raise the move with the user rather than make it silently.
+- `[ ]` **LID-CORE-094**: When a sibling node only relies on a decision (reading, displaying, or conforming to it), the system SHALL leave the decision at the node that makes it, SHALL NOT raise it to the siblings' shared parent, and SHALL declare the sibling's reliance in the sibling's own design doc.
 
 ## Phase 3 — EARS Spec Draft or Update
 
@@ -103,6 +106,7 @@ The `linked-intent-dev` workflow skill is pure prose — its `SKILL.md` is the a
 - `[x]` **LID-CORE-020**: After specs are drafted, the system SHALL run an intent-narrowing edge audit across the LLD and specs together — cross-spec and cross-segment ownership, composition ambiguity, namespace ambiguity, sequencing ambiguity, and places the user's latent intent is narrower than the specs literally allow — and SHALL resolve these with the user before tests are written.
 - `[x]` **LID-CORE-053**: When Phase 4 runs, for each new or changed EARS spec the system SHALL probe for divergent plausible readings — what a blind implementer could take the line to require — and surface only the genuine forks to the user for resolution before tests are written.
 - `[x]` **LID-CORE-054**: When probing for divergent readings, the system SHALL use the most context-independent reader available — in-context generation as the floor, blind subagents given only the spec text when available, and an equivalently capable model from a different provider where the platform allows.
+- `[ ]` **LID-CORE-095**: When Phase 4 runs on a change that alters decisions other nodes rely on, the system SHALL check each listed dependent's adjustment against the drafted specs and SHALL bring to the user any dependent whose adjustment is unclear.
 - `[x]` **LID-CORE-055**: When a fork is resolved, the system SHALL land the resolution as a narrowing edit to the forked spec or as a new atomic spec line, and SHALL NOT bundle multiple resolved behaviors into one compound spec.
 
 ## Phase 5 — Tests First
@@ -112,7 +116,7 @@ The `linked-intent-dev` workflow skill is pure prose — its `SKILL.md` is the a
 ## Phase 6 — Code and Coherence Verification
 
 - `[x]` **LID-CORE-022**: When implementing, the system SHALL place `@spec` annotations at the entry point of the behavior's implementation graph in each subsystem the behavior spans, not on every helper.
-- `[x]` **LID-CORE-023**: On completing implementation, the system SHALL run the structural coherence checks (all tests pass; every `@spec` resolves to an existing spec ID; every behavioral spec the LLD cites has a citing test; no spec file references a deleted ID) and SHALL soft-block completion — surfacing failures clearly without hard-blocking — until they pass.
+- `[ ]` **LID-CORE-023**: On completing implementation, the system SHALL run the structural coherence checks (all of the project's tests pass, not only the changed segment's; every `@spec` resolves to an existing spec ID; every behavioral spec the LLD cites has a citing test; no spec file references a deleted ID; every node listed as relying on the change has been adjusted, or the user has ruled on how it adjusts) and SHALL soft-block completion — surfacing failures clearly without hard-blocking — until they pass.
 - `[x]` **LID-CORE-024**: When the project declares a coherence-check script under `## LID Tooling`, the system SHALL delegate the structural checks to that script; otherwise it SHALL perform them in-prompt.
 - `[x]` **LID-CORE-025**: On completing implementation, the system SHALL run the semantic coherence checks (specs consistent with the LLD; LLD consistent with the HLD) and surface the findings for user review without blocking.
 
@@ -120,14 +124,83 @@ The `linked-intent-dev` workflow skill is pure prose — its `SKILL.md` is the a
 
 - `[x]` **LID-CORE-026**: When a change is made at one arrow level, the system SHALL review and update the levels downstream of it in the same session.
 - `[x]` **LID-CORE-027**: While cascading within a single arrow segment — one leaf LLD and the specs, tests, and code citing its EARS IDs — the system SHALL update downstream levels without further confirmation.
-- `[x]` **LID-CORE-028**: When a cascade's effect crosses a segment boundary into another leaf's territory, the system SHALL pause and ask the user before propagating into the adjacent segment.
+- `[ ]` **LID-CORE-028**: When a change would push a new decision, term, or obligation into another segment's own intent, rather than keep that segment in step with a decision it relies on, the system SHALL pause and ask the user before propagating it.
 - `[x]` **LID-CORE-029**: The system SHALL determine a spec's segment by its leaf-prefix path — specs sharing the leaf prefix are in one segment, and a divergence at any earlier path element marks a boundary — and SHALL ask the user to disambiguate when two unrelated leaves would collide on a path prefix.
-- `[x]` **LID-CORE-030**: When a decision's substance sits in one segment but implementing it obligates a sibling segment, the system SHALL record the decision in the segment that owns its substance and note the sibling obligation as a cascade; only a decision whose substance genuinely spans siblings rises to their shared parent.
+- `[ ]` **LID-CORE-030**: When a decision's substance sits in one segment but implementing it obligates a sibling segment, the system SHALL record the decision in the segment that owns its substance and SHALL declare the sibling's reliance on it in a `## Relies on` section of the sibling's design doc; only a decision whose making is itself a design choice for the siblings rises to their shared parent.
 - `[x]` **LID-CORE-031**: When a change originates at the HLD, the system SHALL walk the affected leaf LLDs in turn, pausing at each segment to confirm the change lands before cascading into that segment's specs, tests, and code.
 - `[x]` **LID-CORE-032**: When a cascade would touch files with uncommitted user changes, the system SHALL warn with a description of the intended changes and proceed only after confirmation.
-- `[x]` **LID-CORE-033**: When the system notices an inconsistent arrow (mid-transition abort, overlapping scoped arrows, a partial prior cascade), it SHALL surface the inconsistency and SHALL NOT auto-repair it.
+- `[ ]` **LID-CORE-033**: When the system notices an inconsistent arrow that the current change did not create (mid-transition abort, overlapping scoped arrows, a partial prior cascade), it SHALL surface the inconsistency and SHALL NOT auto-repair it.
 - `[x]` **LID-CORE-034**: When a cascade implies a split, merge, or rename of a segment, the system SHALL defer to the lifecycle-event mechanics in the `arrow-maintenance` LLD rather than re-specifying them.
 - `[x]` **LID-CORE-035**: When a change is made inside an arrow segment and the arrow-maintenance overlay is present, the system SHALL update that segment's `index.yaml` entry (status transitions, `next`, `drift`, `audited_sha`) using the schema the arrow-maintenance LLD defines.
+- `[ ]` **LID-CORE-096**: The system SHALL NOT record reliance between nodes in `docs/arrows/index.yaml`.
+
+## Decisions Other Nodes Rely On
+
+### Declaring reliance
+
+- `[ ]` **LID-CORE-097**: When a design doc relies on a decision another node owns, the system SHALL list that reliance in a `## Relies on` section of that design doc, and SHALL include the section only when it has at least one entry.
+- `[ ]` **LID-CORE-098**: When writing a `## Relies on` entry, the system SHALL name the owning node, point to the decision by its heading in the owner's design doc together with the owner's spec IDs where they exist, and state in one line what the relying node does with it.
+- `[ ]` **LID-CORE-099**: When the owner of a decision a node relies on is outside the repository, the system SHALL name that owner in the entry together with where its decision is published.
+- `[ ]` **LID-CORE-100**: The system SHALL NOT restate a decision's content in a `## Relies on` entry.
+- `[ ]` **LID-CORE-101**: The system SHALL NOT list in `## Relies on` intent that reaches a node from its ancestors, including rules an ancestor sets for some of its descendants; that intent is traced in the node's References section.
+- `[ ]` **LID-CORE-102**: The system SHALL declare a node's reliance only on what the owner's design doc and specs state, and SHALL NOT declare reliance on the owner's code (its internal functions, private storage, or file layout).
+- `[ ]` **LID-CORE-103**: When reliance on another node's decision shapes a requirement, the system SHALL write the relying node's spec line to cite the owner's spec ID, or the owner's heading where the decision has no ID, rather than repeat the decision's content.
+- `[ ]` **LID-CORE-104**: The system SHALL NOT treat a citation made as reliance as placing the citing doc in the owner's segment; segment membership follows a spec's own ID prefix and the `@spec` annotations on tests and code.
+- `[ ]` **LID-CORE-105**: When a `## Relies on` entry's pointer no longer resolves, the system SHALL repair the pointer rather than drop the entry, and SHALL remove an entry only when the node no longer relies on the decision.
+- `[ ]` **LID-CORE-106**: When a change's cascade finds reliance in another segment that no entry declares, the system SHALL write the entry into that segment's design doc as part of the change, without a separate ruling.
+
+### Pinning reliance in a test
+
+- `[ ]` **LID-CORE-107**: Where a node's behaviour depends on a decision another node owns and a test can reach that reliance, the system SHALL give the node a test among its own that drives the owner through what the owner states and checks that the node still agrees with the decision.
+- `[ ]` **LID-CORE-108**: When writing a test that pins reliance, the system SHALL annotate it with the relying node's spec ID, name in it the decision it pins, and name the test in the matching `## Relies on` entry.
+- `[ ]` **LID-CORE-109**: When writing a test that pins reliance, the system SHALL check that the relying node agrees with the owner's decision, and SHALL NOT check only the decision's current value.
+- `[ ]` **LID-CORE-110**: The system SHALL write the test that pins a reliance in the change that declares the reliance, both when a change gives a node something new to depend on and when a cascade finds reliance that was never declared.
+- `[ ]` **LID-CORE-111**: Where no test can reach a reliance (a project without tests, reliance in prose, an external owner with no test double), the system SHALL say in the `## Relies on` entry that the reliance is unpinned.
+- `[ ]` **LID-CORE-112**: When an owner's decision changes, the system SHALL update each test that pins reliance on it to the new decision, along with the behaviour the test pins, and SHALL NOT loosen, skip, or delete such a test to let the change pass.
+
+### Rules that bind many nodes
+
+- `[ ]` **LID-CORE-113**: When a rule binds several nodes, the system SHALL state it once, as a decision of the lowest node whose subtree holds every node it binds, naming in the project's own words which of that node's descendants it binds.
+- `[ ]` **LID-CORE-114**: When the content of a rule that binds several nodes is owned by a node that is not an ancestor of every node the rule binds, the system SHALL give the node that states the rule a `## Relies on` entry pointing to that owner.
+- `[ ]` **LID-CORE-115**: When a rule an ancestor states shapes a requirement of a node it binds, the system SHALL write that node's spec line to cite the rule rather than restate it.
+
+### Building new intent
+
+- `[ ]` **LID-CORE-116**: When a change adds a node, or gives an existing node something new to depend on, the system SHALL read the node's ancestors for rules that bind it.
+- `[ ]` **LID-CORE-117**: When a change adds a node, or gives an existing node something new to depend on, the system SHALL at the Phase 4 edge audit declare each reliance the node has on a decision another node makes, pin it where LID-CORE-107 applies, and re-check the node's existing `## Relies on` entries against LID-CORE-105.
+
+### Finding what relies on a change
+
+- `[ ]` **LID-CORE-118**: When the decisions a change alters are identified in Phase 2, the system SHALL search the whole project for what relies on them before concluding that the change stays inside its segment.
+- `[ ]` **LID-CORE-119**: The system SHALL treat a change as altering a decision when it changes the decision's spec text, meaning, a value, or a format; when it edits the implementing code so that what the code does changes; or when it renames, moves, splits, merges, or deletes the owning node or the heading the decision sits under.
+- `[ ]` **LID-CORE-120**: When searching for what relies on a change, the system SHALL cover design docs, spec files, tests, code, and other project text, and SHALL look for the changed spec IDs (including any the change retires or renumbers), the decision's distinctive terms, and callers of the code that implements it.
+- `[ ]` **LID-CORE-121**: When the system leaves out of the search, in a project too large to search in full, terms too common to tell anything apart or generated or vendored paths, it SHALL say at the Phase 2 stop what it left out, and SHALL leave out nothing else.
+
+### Listing the dependents
+
+- `[ ]` **LID-CORE-122**: At the Phase 2 stop, the system SHALL list every node outside the change's segment that relies on a decision the change alters, declared or found, each with how it adjusts to stay true to what it relies on.
+- `[ ]` **LID-CORE-123**: When listing dependents, the system SHALL count a hit in a doc that belongs to no segment (the HLD or a sub-HLD) as outside the change's segment, and SHALL list a hit it checked and found unaffected in one line as checked.
+- `[ ]` **LID-CORE-124**: When a later phase alters a decision the list of dependents did not cover, the system SHALL search again and extend the list before going on.
+
+### Carrying the cascade
+
+- `[ ]` **LID-CORE-125**: Except where LID-CORE-126 through LID-CORE-128 send a dependent to the user, the system SHALL carry the change through each listed dependent's design doc, specs, tests, and code without asking the user whether to propagate it.
+- `[ ]` **LID-CORE-126**: When a change splits a meaning a dependent relied on, or leaves the dependent more than one sensible way to follow the new decision, the system SHALL bring how the dependent adjusts to the user as a spec fork, at the stop where it is found.
+- `[ ]` **LID-CORE-127**: When code depends on something the owning node never stated, the system SHALL bring it to the user with two remedies to choose between: the owner states it as a decision, or the dependent stops depending on it.
+- `[ ]` **LID-CORE-128**: When a hit is in a file no node claims, the system SHALL show the user its location and ask which node it belongs to.
+- `[ ]` **LID-CORE-129**: When the current change creates an inconsistency in the arrow, the system SHALL fix it, or ask the user how when that is unclear, before treating the change as complete, and SHALL NOT leave it as a note in the completion report.
+
+### Advice on boundaries
+
+- `[ ]` **LID-CORE-130**: The system SHALL NOT treat a dependency between nodes, on its own, as a reason to merge or restructure them.
+- `[ ]` **LID-CORE-131**: When completing a change that crossed a segment boundary, the system SHALL check each pair of segments the change touched for repeated co-change, which holds when at least three of the last five changes touching either segment touched both.
+- `[ ]` **LID-CORE-132**: When counting co-change, the system SHALL treat a merged pull request as one change where the project merges through them and a commit otherwise, SHALL count the change being completed as the newest, and SHALL count a change as touching a segment when it alters the segment's design doc or spec file or a file carrying one of its `@spec` annotations, but not when it only declares reliance.
+- `[ ]` **LID-CORE-133**: When counting co-change, the system SHALL count a change that touches two or three segments for each pair among them, and SHALL leave out a change that touches four or more.
+- `[ ]` **LID-CORE-134**: The system SHALL skip the co-change check when the project has no version control, or when fewer than five changes have touched either segment of the pair since either segment's boundary last moved.
+- `[ ]` **LID-CORE-135**: When the co-change signal fires, the system SHALL raise it once, with the changes as evidence, a concrete alternative boundary, and the cost of moving to it (the spec IDs and annotations rewritten), and SHALL offer the user three choices: restructure now as part of the change, keep the boundary, or defer it to an arrow-maintenance run.
+- `[ ]` **LID-CORE-136**: When the user keeps a boundary the co-change signal flagged, the system SHALL record the choice, the alternative, and the reason as a row in the Decisions & Alternatives table of the lowest node that dominates both segments.
+- `[ ]` **LID-CORE-137**: After the user rules on a pair the co-change signal flagged, the system SHALL NOT raise that pair again until three further changes have touched both segments.
+- `[ ]` **LID-CORE-138**: When the co-change signal fires in a project that does not use the arrow-maintenance overlay, the system SHALL mention once that the overlay's audits track signals like this over time.
 
 ## Bug Fixes and Overrides
 

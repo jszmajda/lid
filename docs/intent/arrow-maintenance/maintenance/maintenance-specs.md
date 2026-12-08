@@ -28,6 +28,13 @@ Status markers: `[x]` implemented · `[ ]` active gap · `[D]` deferred
 - `[x]` **SCALE-MAINT-008**: During an audit, the system SHALL detect drift signals — specs changed without corresponding test updates, tests passing but missing `@spec` annotations, and code files modified since `audited_sha` that belong to segments not marked as in-flight.
 - `[x]` **SCALE-MAINT-009**: During an audit, the system SHALL detect reverse orphans — `@spec` annotations in code or tests that reference spec IDs not present in any spec file.
 - `[x]` **SCALE-MAINT-010**: During an audit, the system SHALL detect orphan artifacts — LLD files, spec files, or code files not listed in any arrow doc's References section.
+- `[ ]` **SCALE-MAINT-032**: During an audit, the system SHALL check that each `## Relies on` entry in the design docs points to an existing heading and spec ID, and SHALL report entries whose pointer no longer resolves or whose node no longer relies on the decision.
+- `[ ]` **SCALE-MAINT-033**: Where the project has tests, during an audit the system SHALL check that each `## Relies on` entry whose reliance shapes behaviour names a test that still exists and still pins the reliance, or says the reliance is unpinned, and SHALL report each entry that does neither.
+- `[ ]` **SCALE-MAINT-034**: During an audit, the system SHALL search the code and docs between segments for reliance that no `## Relies on` entry declares and for reliance on another node's internals, and SHALL report each as a finding.
+- `[ ]` **SCALE-MAINT-035**: When declared reliance and the `blocks`/`blockedBy` work ordering in `index.yaml` disagree, the system SHALL report the mismatch as a finding for the user and SHALL NOT correct either.
+- `[ ]` **SCALE-MAINT-036**: The system SHALL NOT record reliance between nodes in `index.yaml`.
+- `[ ]` **SCALE-MAINT-037**: During an audit, the system SHALL replay the project's history for pairs of segments that meet the core workflow's co-change signal (LID-CORE-131 through LID-CORE-134), and SHALL recommend for each a structural improvement — moving a boundary, merging or splitting segments, or moving a decision to the node that should own it — with its evidence and the cost of the move, for the user to accept or decline.
+- `[ ]` **SCALE-MAINT-038**: During an audit, the system SHALL take up the restructurings that a change deferred to an arrow-maintenance run.
 
 ## Fix and Update
 
