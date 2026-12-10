@@ -87,7 +87,7 @@ arrows:
     blockedBy: []
     detail: arrow-maintenance/maintenance.md
     next: "Strengthen eval-3's misplaced-EARS assertions: the surfaced-finding and reference-not-flagged clauses pass baselines outright and the no-auto-move clause only stochastically (one baseline run moved the content, another didn't); add assertions for report-vs-state fidelity and for never flipping [x] markers unilaterally."
-    drift: "31 of 38 SCALE-MAINT specs [x]; 7 [ ] (SCALE-MAINT-032..038: audit checks 7 Reliance and 8 Arrow structure, #81/#135) not yet in the skill; SCALE-MAINT-003 now names /map-codebase for the user to run (eval 2 re-run 2026-10-24, 9/9). Suite: 4 fixtures; iteration-2 (2026-08-08) 15/15 with-skill assertions, incl. the new misplaced-EARS fixture for check 6 (SCALE-MAINT-031) — finding surfaced, content verified un-moved against git state — and eval-0's six-classes assertion. Eval-0's audited_sha assertion requires a git-initialized fixture project; the run harness seeds one."
+    drift: "31 of 37 SCALE-MAINT specs [x]; 6 [ ] (SCALE-MAINT-032..037: audit checks 7 Reliance and 8 Arrow structure, #81/#135) not yet in the skill; SCALE-MAINT-003 now names /map-codebase for the user to run (eval 2 re-run 2026-10-24, 9/9). Suite: 4 fixtures; iteration-2 (2026-08-08) 15/15 with-skill assertions, incl. the new misplaced-EARS fixture for check 6 (SCALE-MAINT-031) — finding surfaced, content verified un-moved against git state — and eval-0's six-classes assertion. Eval-0's audited_sha assertion requires a git-initialized fixture project; the run harness seeds one."
 
   map-codebase:
     status: MAPPED
