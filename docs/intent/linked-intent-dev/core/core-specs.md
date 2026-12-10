@@ -132,8 +132,8 @@ The `linked-intent-dev` workflow skill is pure prose — its `SKILL.md` is the a
 - `[ ]` **LID-CORE-033**: When the system finds that a spec, test, or code differs from intent the design docs cover, whether or not the current change caused the difference, it SHALL repair it as part of the current change and SHALL show the repair at the stop of the phase where the repair lands.
 - `[ ]` **LID-CORE-140**: When the system finds an inconsistency the design docs leave open (design docs that disagree with each other, a spec that says more than its design doc, tests or code that do something no intent covers, a mode transition left part-way, scoped arrows that overlap), or one where it is unclear whether the design docs settle what the artifact should be, it SHALL bring it to the user rather than repair it.
 - `[x]` **LID-CORE-034**: When a cascade implies a split, merge, or rename of a segment, the system SHALL defer to the lifecycle-event mechanics in the `arrow-maintenance` LLD rather than re-specifying them.
-- `[x]` **LID-CORE-035**: When a change is made inside an arrow segment and the arrow-maintenance overlay is present, the system SHALL update that segment's `index.yaml` entry (status transitions, `next`, `drift`, `audited_sha`) using the schema the arrow-maintenance LLD defines.
-- `[ ]` **LID-CORE-096**: The system SHALL NOT record reliance between nodes in `docs/arrows/index.yaml`.
+- `[ ]` **LID-CORE-035**: When a change is made inside an arrow segment and the arrow-maintenance overlay is present, the system SHALL update that segment's `index.yaml` entry (status transitions, `next`, `drift`, `audited_sha`) using the schema the arrow-maintenance LLD defines, and, when the change edits a `## Relies on` section, SHALL regenerate the `blocks`/`blockedBy` lists of the segments involved from it.
+- `[ ]` **LID-CORE-096**: The system SHALL NOT record reliance between nodes in `docs/arrows/index.yaml` except as the `blocks`/`blockedBy` work ordering derived from the design docs' `## Relies on` sections.
 
 ## Decisions Other Nodes Rely On
 

@@ -29,6 +29,6 @@ The dual-mode `/arrow-maintenance` skill — ambient catch-and-recommend on arro
 | Spec range | Implemented | Active gap | Deferred |
 |---|---|---|---|
 | SCALE-MAINT-001..031 | 31 | 0 | 0 |
-| SCALE-MAINT-032..040, no -038 (audit checks 7 and 8: reliance, arrow structure; marking and carrying drift the design docs settle) | 0 | 8 | 0 |
+| SCALE-MAINT-032..043, no -038 (audit checks 7 and 8: reliance, arrow structure; marking and carrying drift the design docs settle; work ordering derived from reliance, readiness, cycles) | 0 | 11 | 0 |
 
 Ambient-mode behavior is verified by dogfooding per the dual-mode variant (no EARS).

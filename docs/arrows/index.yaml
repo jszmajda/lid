@@ -39,7 +39,7 @@ arrows:
     blockedBy: []
     detail: linked-intent-dev/core.md
     next: "Bring SKILL.md, the workflow doc, and the LLD/HLD templates in line with the reliance and cascade specs (#81, #135; PR #144)."
-    drift: "87 of 141 LID-CORE specs [x] (workflow skill; pure-prose guidance verified mainly by dogfooding, plus scenario evals for the decision-doc offer and the newcomer tour offer). 54 [ ]: LID-CORE-094..141 and the revised 023, 028, 030, 031, 033, 040 (declared and pinned reliance, cascade follows reliance, repairing found differences from intent, co-change advice), not yet in SKILL.md."
+    drift: "86 of 141 LID-CORE specs [x] (workflow skill; pure-prose guidance verified mainly by dogfooding, plus scenario evals for the decision-doc offer and the newcomer tour offer). 55 [ ]: LID-CORE-094..141 and the revised 023, 028, 030, 031, 033, 035, 040 (declared and pinned reliance, cascade follows reliance, repairing found differences from intent, work ordering derived from reliance, co-change advice), not yet in SKILL.md."
 
   update-lid:
     status: AUDITED
@@ -87,7 +87,7 @@ arrows:
     blockedBy: []
     detail: arrow-maintenance/maintenance.md
     next: "Strengthen eval-3's misplaced-EARS assertions: the surfaced-finding and reference-not-flagged clauses pass baselines outright and the no-auto-move clause only stochastically (one baseline run moved the content, another didn't); add assertions for report-vs-state fidelity and for never flipping [x] markers unilaterally."
-    drift: "31 of 39 SCALE-MAINT specs [x]; 8 [ ] (SCALE-MAINT-032..037, 039, 040: audit checks 7 Reliance and 8 Arrow structure, and marking and carrying drift the design docs settle; #81/#135) not yet in the skill; SCALE-MAINT-003 now names /map-codebase for the user to run (eval 2 re-run 2026-10-24, 9/9). Suite: 4 fixtures; iteration-2 (2026-08-08) 15/15 with-skill assertions, incl. the new misplaced-EARS fixture for check 6 (SCALE-MAINT-031) — finding surfaced, content verified un-moved against git state — and eval-0's six-classes assertion. Eval-0's audited_sha assertion requires a git-initialized fixture project; the run harness seeds one."
+    drift: "31 of 42 SCALE-MAINT specs [x]; 11 [ ] (SCALE-MAINT-032..037, 039..043: audit checks 7 Reliance and 8 Arrow structure, marking and carrying drift the design docs settle, and work ordering derived from reliance with readiness and cycles; #81/#135, #80) not yet in the skill; SCALE-MAINT-003 now names /map-codebase for the user to run (eval 2 re-run 2026-10-24, 9/9). Suite: 4 fixtures; iteration-2 (2026-08-08) 15/15 with-skill assertions, incl. the new misplaced-EARS fixture for check 6 (SCALE-MAINT-031) — finding surfaced, content verified un-moved against git state — and eval-0's six-classes assertion. Eval-0's audited_sha assertion requires a git-initialized fixture project; the run harness seeds one."
 
   map-codebase:
     status: MAPPED
@@ -99,7 +99,7 @@ arrows:
     blockedBy: []
     detail: arrow-maintenance/map-codebase.md
     next: "Write inferred ## Relies on entries into skeleton LLDs (SCALE-MAP-038..041; #81, #135)."
-    drift: "36 of 41 SCALE-MAP specs [x], 1 [D]; 4 [ ] (SCALE-MAP-038..041) not yet in the skill."
+    drift: "35 of 41 SCALE-MAP specs [x], 1 [D]; 5 [ ] (SCALE-MAP-016 as revised, for derived work ordering, and 038..041) not yet in the skill."
 
   lid-experimental:
     status: MAPPED

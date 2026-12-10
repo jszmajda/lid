@@ -87,8 +87,8 @@ arrows:
     sampled: YYYY-MM-DD           # when first mapped
     audited: YYYY-MM-DD | null    # when last audited (calendar date)
     audited_sha: <git-sha> | null # git head SHA at time of last audit; enables incremental audit
-    blocks: [other-segment, ...]  # segments whose work waits on this one's
-    blockedBy: [other-segment, ...] # segments whose work must finish before this one's
+    blocks: [other-segment, ...]  # segments that rely on this one; derived, never hand-edited
+    blockedBy: [other-segment, ...] # segments this one relies on; derived, never hand-edited
     detail: {path}.md             # the doc to open on this node — a leaf's arrow doc at its tree-mirrored path under docs/arrows/; a sub-HLD's design doc (../intent/<path>.md), since a sub-HLD has no arrow doc of its own
     next: "one-line next action or null"
     drift: "description of current drift or null"
@@ -100,6 +100,14 @@ unmapped:
 ```
 
 The schema is intentionally minimal — agents query it with `yq` or simple reads. The `parent`/`children` links express the design tree's nesting (root → sub-HLDs → leaf segments); a depth-2 project simply has every node at the root level with no children, so a flat project reads as a flat list. The links are the only navigation structure for the tree — position is not duplicated elsewhere. Extensions (new status values, additional metadata per arrow) are permitted but should be added to this sub-HLD first so the schema stays coherent across projects.
+
+**Work ordering and readiness.** `blocks` and `blockedBy` order work by reliance: a node's work waits on the work of the nodes whose decisions it relies on.
+
+- **Derived, not written.** A segment's `blockedBy` lists the segments its design doc's `## Relies on` section points to, including reliance an ancestor declares for a class of nodes that binds it; `blocks` is the inverse. Ancestors and owners outside the repository never appear, since neither is ordered work in this index. The lists are regenerated from the design docs, during every audit and whenever a change edits a `## Relies on` section, and never edited by hand.
+- **Fixed until reliance changes.** An edge stays when the work it orders finishes, and goes only when the reliance does.
+- **Ready for work.** A segment is ready for active work when its status is not `OK`, `OBSOLETE`, or `MERGED`, it is not a grouping node (an entry with `children`), and every segment in its `blockedBy` is `OK` or `AUDITED`.
+- **Cycles.** When reliance forms a cycle, one of its edges is left out of the lists so the segments in it can still become ready. The left-out edge is named in the `drift` of the segment it would have blocked, and the cycle is reported for the human to resolve, usually by moving a decision to the node that should own it.
+- **Ordering that is not reliance** (a priority, a deadline) is the human's call and is not an edge.
 
 The `index.yaml` schema is defined authoritatively here. Cross-plugin updates defer to this document.
 
@@ -164,8 +172,8 @@ Linked-intent-dev is authoritative for *changes*; arrow-maintenance is authorita
 
 When information is duplicated across artifacts, the authority rule is:
 
-- **Segment status, `sampled`/`audited`/`audited_sha` timestamps, `next`, `drift`, `blocks`/`blockedBy` work ordering, `merged_into`** — `index.yaml` is authoritative. `blocks`/`blockedBy` record which segment's work must finish before another's can proceed. They are not a record of reliance between nodes.
-- **Reliance between nodes** (a node depending on a decision another node owns) — the design docs' `## Relies on` sections are authoritative (HLD Key Design Decision *Decisions that other nodes rely on*). The index never records reliance by hand. An audit may compare reliance with the work-ordering edges and report a mismatch as a finding for the human, never as a correction to either.
+- **Segment status, `sampled`/`audited`/`audited_sha` timestamps, `next`, `drift`, `merged_into`** — `index.yaml` is authoritative.
+- **Reliance between nodes** (a node depending on a decision another node owns) — the design docs' `## Relies on` sections are authoritative (HLD Key Design Decision *Decisions that other nodes rely on*). The index's `blocks`/`blockedBy` work ordering is derived from them (*Work ordering and readiness*), never written by hand. An edge no declared reliance implies is put to the human, who says whether it is reliance the design docs should declare or an ordering to drop.
 - **Per-segment arrow doc's `## References` section, `## Spec Coverage` table** — derived views. Regenerated from source-of-truth scans (grep for `@spec`, file existence checks, eval-citation checks) during audit. Never hand-edited to contradict the source scans.
 - **Spec-file header format** (the `LLD:` pointer and `Implementing artifacts:` list used in the LID-on-LID inversion) — defined authoritatively in `docs/intent/linked-intent-dev/linked-intent-dev-design.md`. The reference-coherence audit uses that schema; changes to the schema happen there and propagate here.
 - **`@spec` annotation placement rule** (entry point of the behavior's implementation graph) — also defined authoritatively in `docs/intent/linked-intent-dev/linked-intent-dev-design.md`.
@@ -212,6 +220,7 @@ Active experiments at this document's current version:
 | Rename and re-parent as lifecycle events | First-class; the plugin rewrites path-concatenated EARS IDs, `@spec` annotations, docs, and `index.yaml` atomically in one session | Manual find-replace; not supported events; ID rewrite left to the user | The namespace decision makes path-concatenated IDs stable except under a deliberate re-parent or rename, and assigns that tooled operation to this plugin. Because the ID *is* the tree path, a rename or re-parent changes IDs in spec files and every `@spec` annotation citing them in code and tests — a partial application is exactly the cross-reference rot atomicity prevents. Splits and merges already warrant first-class treatment; these are the operations the path-ID model makes mandatory to do atomically. |
 | `index.yaml` schema home | This sub-HLD (owns the shared overlay design) | A leaf LLD; the root HLD | The schema is the shared contract both leaves and `linked-intent-dev` write against. The sub-HLD is the lowest node that sees the whole overlay, so it is the natural authority; placing it in a leaf would force the sibling and the core plugin to reference across leaves. |
 | Slash invocation of the two skills | Each skill invoked by its own name (`/arrow-maintenance`, `/map-codebase`), with no command files | Command stubs under the same names, routing each slash name to its skill | A skill is already invocable by its own name, so a stub adds nothing, and under `project-structure`'s *One file per invocable name* rule a same-named command file can replace the skill on a host: Claude Code then shows the model the stub's short description instead of the skill's trigger text, delivers the stub's body instead of the skill's, and drops `map-codebase`'s user-invoked-only guard. |
+| Work ordering in the index (`blocks`/`blockedBy`) | Derived from the design docs' `## Relies on`: a segment's work waits on the segments it relies on, the lists stay fixed until reliance changes, a segment is ready when every segment it waits on is `OK` or `AUDITED`, and a reliance cycle loses one edge and is reported | A hand-kept dependency list that stays fixed, with readiness computed from it; a hand-kept list whose edges are removed as each dependency finishes | A hand-kept list is a second record of the same dependencies, and it drifts from them. A list whose edges are removed as work finishes depends on someone removing each one; when an edge stays, the query for ready work returns only segments with no dependencies at all. Deriving the order from reliance keeps it in step with the design without upkeep, and readiness computed from each dependency's status needs no edge to be removed. |
 
 ## Open Questions
 
