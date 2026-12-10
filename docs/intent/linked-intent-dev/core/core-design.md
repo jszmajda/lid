@@ -347,6 +347,10 @@ Authority between artifacts: `index.yaml` holds the source of truth for per-segm
 5. **Co-change thresholds** — "three of the last five" and "three further changes" are starting values. Replaying four LID projects' history, counting every change made the signal unusable (up to 285 pairs flagged in one project); leaving out changes that touch four or more segments brought it to between zero and three pairs per project. Whether those flags were right has not been judged. Revisit once projects report how often the signal fires and how often the human acts on it.
 6. **Dependents outside the repository** — a search of the project cannot find them. Whether an owner whose decisions other repositories rely on should say so on its own side, as a published contract with a compatibility policy, is open; tests that pin such reliance live in those other repositories, out of the owner's reach.
 
+## Relies on
+
+- Shows the tour offer as the tour states it, and adds the tour's notes during a person's first change (`tour` § Offering the tour, § Notes during the first change; ONB-TOUR-001). Unpinned.
+
 ## References
 
 - `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — parent `LID` sub-HLD; plugin-level concerns (mode detection, spec ID format, the LID-on-LID linkage inversion, eval metadata schema) live there.

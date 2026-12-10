@@ -193,7 +193,7 @@ arrows:
     blocks: [packaging-checks]
     blockedBy: [linked-intent-dev]
     detail: project-structure.md
-    next: null
+    next: "Bring CONTRIBUTING.md and the pull-request template in line with PROJ-STRUCT-018 and 053: a PR names the dependents the change reached, how each adjusted, and any pause where new intent crossed a segment boundary (#81, #135)."
     drift: "The build-time checks (039-041) are superseded by the packaging-checks segment (PKG-CHECK-018-020); 061 (No-Version section) superseded by the shared-version rule (045, 077). New rules: skill and command files (073-076, 084), shared version and release step (046, 077-081), opencode skills host (072, 085)."
 
   extensions:

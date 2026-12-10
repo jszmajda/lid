@@ -139,6 +139,10 @@ This is enough for `linked-intent-dev` to start operating immediately on subsequ
 1. **Subagent output reconciliation format.** When parallel subagents report their mapping results, what exact structure does the top-level agent consume to identify seams? Likely a JSON schema with observed behaviors, dependencies, and entry points; specifics pend the first real `/map-codebase` run on a non-trivial codebase.
 2. **Sweep-file format.** The file-based handoff is the mechanism; the exact schema of each `docs/arrows/_map-codebase/sweep-{N}.md` file is left to implementation. Likely YAML front matter plus markdown sections, but shape should follow from what subagents naturally produce.
 
+## Relies on
+
+- Shows the tour offer as the tour states it, reaching `tour-offer.md` through the `linked-intent-dev` skill's references (`tour` § Offering the tour; ONB-TOUR-001, ONB-TOUR-002). Unpinned.
+
 ## References
 
 - `docs/intent/arrow-maintenance/arrow-maintenance-design.md` — parent sub-HLD; authoritative for the `docs/arrows/` overlay it produces, the `index.yaml` schema (including `parent`/`children` tree links), the arrow-doc format, and the tree-mirrored directory layout.

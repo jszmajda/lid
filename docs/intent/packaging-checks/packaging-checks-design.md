@@ -55,6 +55,8 @@ The checks therefore test outcomes, whatever scalar form a value is written in:
   - No command file shares a name with a skill in its plugin (`project-structure` § *Skill and command files*: one file per invocable name).
   - No skill name repeats across the three plugins, because a host that loads them into one namespace keeps whichever loads last.
 
+When a host is found to misread frontmatter in a way these checks do not cover, the checks gain a rule for it, and `project-structure`'s preferred form is re-examined against the misreading.
+
 **Size.** Each `SKILL.md` body is under 50,000 bytes, and no line in a file under a skill's directory (its `evals/` aside) runs past 2,000 characters. These are the limits the `linked-intent-dev` core design sets so every harness loads a skill whole. The byte limit sits below opencode's 51,200-byte cut on a tool's output, leaving room for the wrapper a host puts around the body.
 
 **Versions.** "The version" below is the shared version, read from `linked-intent-dev`'s `plugin.json` even when the plugins disagree.
@@ -91,6 +93,8 @@ The host-loading check loads each plugin the way a host does and observes what t
 opencode 1.x ignores `disable-model-invocation` and loads no command files. The result reports both as known host limits ("guard: not honored", "command aliases: not loaded"), not as failures. It reports the guard as honored only when every guarded skill is absent from opencode's report or marked there as not model-invocable — as opencode's v2 line may do — so a pinned version that starts honoring the guard visibly changes the result, and the limit stated in `docs/setup.md` is revisited.
 
 **Other hosts.** Cursor, and the tools that read only `AGENTS.md`, have no harness in this repository. Their documentation and users' bug reports cover them.
+
+**When a host changes.** A Claude Code or opencode upgrade, or a bug report from another host, reruns the host-loading check. A new failure walks the arrow like any bug, and a rule the design depends on (which of a same-named command and skill wins; whether opencode honors the guard) is re-measured.
 
 ## Result states
 
@@ -133,16 +137,16 @@ The newcomer tour's `tour.md` and `tour-topics.md` sit in the core skill's `refe
 
 The release step runs it (`project-structure` § *Versions and releases*), and the version checks compare the shipped doc against a fresh assembly. A doc left stale after a later source edit therefore fails, and an edit that leaves the assembled content unchanged, such as one inside the removed section, needs no new stamp.
 
-## Cascade
+## Relies on
 
-- **`project-structure`'s rules change** (*Skill and command files*, *Versions and releases*, *`CHANGELOG.md`*, the marketplace manifests) → the static checks update in the same change.
-- **The `linked-intent-dev` core design's size limits change** → the size check updates in the same change.
-- **Where a host reads skills or commands changes** → the checks' file discovery updates in the same change.
-- **A host is found to misread frontmatter in a way the checks do not cover** → the checks gain a rule, and `project-structure`'s preferred form is re-examined against it.
-- **A host's loading behavior changes** (a Claude Code or opencode upgrade, or a bug report from another host) → the host-loading check reruns. A new failure walks the arrow like any bug. A rule the design depends on (which of a same-named command and skill wins; whether opencode honors the guard) is re-measured.
-- **The alternate-model eval runner's container, pinned opencode version, or staging changes** → the opencode part updates with it, and `docs/setup.md`'s opencode section is checked against the new staging.
-- **The core skill source's layout changes** (a reference file added or renamed, the exception section renamed) → the workflow-doc assembly updates in the same change.
-- **The tool's entry point moves or is renamed** → `CONTRIBUTING.md`, `AGENTS.md`, and the pull-request template update in the same change.
+- The static checks enforce the skill and command layout, the frontmatter rules, the shared version, the CHANGELOG, the marketplace manifests, and the `CLAUDE.md` symlink (`project-structure` § Skill and command files, § Versions and releases, § `CHANGELOG.md`, § Plugin marketplace manifests, § `AGENTS.md`; PROJ-STRUCT-020, -029, -030, -044–046, -054, -057, -058, -063, -073–075, -077, -078, -084). Unpinned.
+- The opencode part loads the plugins the way `docs/setup.md` tells opencode users to (`project-structure` § `docs/setup.md`, PROJ-STRUCT-072). Unpinned.
+- The size check enforces the skill size and line limits (`linked-intent-dev` § Plugin Structure, *Size and line limits*). Unpinned.
+- The workflow-doc assembly appends the reference files in the order the workflow skill's *Reference files* list gives and removes its `## LID-on-LID exception` section (`core`: the skill's `SKILL.md`, whose layout `core`'s design doc does not state). Unpinned.
+- The assembly leaves `tour.md` and `tour-topics.md` out, and a check fails when either is in the workflow skill's reference list (`tour` § Component Variant, ONB-TOUR-001, ONB-TOUR-003). Pinned by that check itself (PKG-CHECK-039).
+- The opencode part runs in the alternate-model eval runner's container, at its pinned opencode version, with the skill loading its staging sets up (`alt-model-evals` § Harness, § Sandbox, § Staging a run; ALT-EVAL-BOX-002–004, ALT-EVAL-STAGE-007). Unpinned.
+- The Claude Code part loads the plugins with `--plugin-dir` and reads the session's opening event and transcript (Claude Code, by Anthropic: its documentation at code.claude.com/docs; the transcript format is undocumented). Pinned by the Claude Code part itself, which reports *error* on records it cannot read (PKG-CHECK-026).
+- The opencode part reads opencode's report of its loaded skills, and reports the guard and command aliases as known host limits (opencode: its skills documentation at opencode.ai/docs/skills/). Pinned by the opencode part itself, which reports the guard as honored once opencode's report shows it (PKG-CHECK-029).
 
 ## Decisions & Alternatives
 

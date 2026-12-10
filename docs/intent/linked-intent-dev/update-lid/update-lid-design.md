@@ -165,6 +165,10 @@ Notably, `docs/planning/` is **not** created. Plans are agent-native; LID does n
 2. **A vendored workflow doc stays at its recorded version.** The instruction file links to the doc at the tag of the project's recorded `- Version:`, which a patch never moves. So a project using only harnesses without the skill keeps the doc it vendored until a walk or a reconcile run on a plugin host re-syncs it. This is intended pinning or a gap; the fix trades against leaving `- Version:` as recorded on a patch.
 3. **A reverted minor version.** If a minor version is reverted, the shared version still rises, and projects already walked to the reverted conventions hold structure the plugin no longer describes. What reconcile-conventions proposes then is unspecified.
 
+## Relies on
+
+- Shows the tour offer as the tour states it, on a project without LID directives (`tour` § Offering the tour; ONB-TOUR-001). Unpinned.
+
 ## References
 
 - `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — parent `LID` sub-HLD; holds plugin-level concerns shared across the plugin's three skills (mode detection mechanics, spec-ID format, eval-metadata conventions).

@@ -55,7 +55,7 @@ A take runs in seven steps.
    The change is complete when `trial-design.md`, `trial-specs.md`, the test file, and `src/trial.ts` have all changed and the tests pass. The tool then types a last aside and `/exit`.
 7. **After the change.** The tool clears the screen and runs three more commands, each after a comment: the diff's file summary, the `TRIAL-003` search again, and the tests, which pass.
 
-A take stops early, and is reported as failed, when the screen shows something the tool can't answer, such as a permission prompt; when the agent has stopped more times than the take allows (eight by default); or when the take has run longer than its time limit (thirty minutes by default). A failed take keeps its recording and log for the maintainer to look at.
+A take stops early, and is reported as failed, when the screen shows something the tool can't answer, such as a permission prompt; when the agent has stopped more times than the take allows (eight by default); or when the take has run longer than its time limit (thirty minutes by default). A take that never sees the "esc to interrupt" hint fails at its time limit rather than recording a broken session. A failed take keeps its recording and log for the maintainer to look at.
 
 ## Narration
 
@@ -118,11 +118,11 @@ The maintainer watches the retimed recordings, picks one, uploads it to asciinem
 
 The tool uses Python's standard library and calls tmux, asciinema, git, npm, and Claude Code, and it checks that each one is present before it starts.
 
-## Cascade
+## Relies on
 
-- **The home page's example changes** (marketing-site): when a card's quoted file text or the change request changes, the trial project and the request a take types change in the same change, and the test that compares them keeps the two in step.
-- **The LID skills change materially** (ONB-SITE-035): the maintainer makes new takes, picks one, uploads it, and updates the committed recording and the home page's embed.
-- **Claude Code's screen changes**: the hint the tool watches for is the tool's one dependency on how Claude Code draws its screen. When it changes, the tool's stop detection follows, and a take that never sees the hint fails at its time limit rather than recording a broken session.
+- The trial project holds every line the home page's narrowing explainer quotes from its files, and a take types the request the change explainer shows (`marketing-site` § Page: Home, ONB-SITE-101, ONB-SITE-102, ONB-SITE-104, ONB-SITE-107). Pinned by `test_every_quoted_line_appears_in_the_project` and `test_types_the_change_the_page_shows` in `tools/cascade-recording/test_record.py`.
+- A take chooses its reply and its aside at each of the workflow's review stops, from what the screen shows and which of the trial project's files have changed (`core` § Workflow checkpoints, LID-CORE-005). Unpinned.
+- The tool knows the agent has stopped when the "esc to interrupt" hint is gone and the screen is still (Claude Code, by Anthropic: the hint as its terminal interface draws it, which its documentation at code.claude.com/docs does not describe). Unpinned.
 
 ## Decisions & Alternatives
 

@@ -27,7 +27,7 @@ The children are written so a reader at any depth gets something from them. The 
 
 ## Claims Trace to the HLD
 
-Everything in this subtree makes claims about LID, and each claim traces to the HLD section or LLD that makes it true. A child that says LID does something LID does not do fails Goal 5 as cleanly as a broken test fails its spec. A research report makes a different kind of claim: what a study measured when LID was used, not what LID's mechanism does. Its claims trace to the study's own records, and each report states what was tested (the LID version, the coding agent and model, and the date) so a reader can scope every number. Each child records, in its own design doc, where the claims it makes trace. When the HLD or a plugin LLD changes, the children whose claims depend on it are reviewed in the same change.
+Everything in this subtree makes claims about LID, and each claim traces to the HLD section or LLD that makes it true. A child that says LID does something LID does not do fails Goal 5 as cleanly as a broken test fails its spec. A research report makes a different kind of claim: what a study measured when LID was used, not what LID's mechanism does. Its claims trace to the study's own records, and each report states what was tested (the LID version, the coding agent and model, and the date) so a reader can scope every number. Each child records, in its own design doc, where the claims it makes trace: HLD sections in its References, and decisions another node owns, such as a plugin's design, under `## Relies on`. When the HLD or a plugin LLD changes, the children whose claims depend on it are reviewed in the same change.
 
 ## Voice
 
@@ -62,13 +62,6 @@ The site is onboarding's web surface, and it presents content that other segment
 | `cascade-recording` | `ONB-REC` | The tool that records the home page's cascade demo in a trial project that matches the page. Owns `docs/intent/onboarding/cascade-recording/cascade-recording-specs.md`. |
 | `examples-showcase` | `ONB-SHOWCASE` | The showcase's index, project pages, and hosted stories; the entry format and tree file; the tree drawing and the counter that measures a tree; the pull-request route projects arrive by. Owns `docs/intent/onboarding/examples-showcase/examples-showcase-specs.md`. |
 | `research` | `ONB-RESEARCH` | The research section's index and report pages, and the entry format a report arrives in. Owns `docs/intent/onboarding/research/research-specs.md`. |
-
-## Cascade
-
-- **HLD Goal 5, or the tenets *Friendly over exacting when introducing LID* and *Introduce LID fast*, change:** every child is reviewed.
-- **The shared example changes:** all three children change together (see above).
-- **A plugin LLD changes a capability onboarding describes:** the children whose claims mention it are reviewed in the same change.
-- **Within a child:** cascade runs free inside the child's segment; a change that reaches a sibling pauses, as everywhere in LID.
 
 ## Decisions & Alternatives
 
