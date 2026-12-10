@@ -18,7 +18,7 @@ Advisory principle-review skill for LID projects. Reads a project's LID artifact
 - `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — parent `LID` sub-HLD for plugin-level concerns (mode detection, spec ID format, LID-on-LID linkage inversion, eval metadata schema). The coach LLD references this rather than re-specifying.
 
 ### EARS
-- `docs/intent/linked-intent-dev/lid-coach/lid-coach-specs.md` (69 specs, prefix `LID-COACH-*`)
+- `docs/intent/linked-intent-dev/lid-coach/lid-coach-specs.md` (72 specs, prefix `LID-COACH-*`)
 
 ### Tests / Evals
 - `plugins/linked-intent-dev/skills/lid-coach/evals/evals.json` — eleven prompt fixtures with assertions (unconfigured-project handoff, healthy full-project posture/scorecard/voice, HLD bloat, accumulation antipattern, scoped missing scope, advisory posture, lid-shaped-without-directives, index.yaml-driven arrow sampling, spec-shaped tenet ×2, decision under-capture).
@@ -63,7 +63,7 @@ The skill is directly invokable as `/lid-coach` — no command stub needed per C
 | Conversational Guidance | LID-COACH-052 | 1 | 0 | 0 |
 | **Total** | | **18** | **34** | **0** |
 
-**Summary:** The table above records iteration-1 (2026-05-15). Current state: 33 of 71 specs `[x]` (exercised by an eval assertion, or for `LID-COACH-002` the invocation guard, by the packaging checks' Claude Code part, which confirms a model call to the skill is refused), 38 `[ ]`: 34 in the skill body and not yet exercised, and 4 not yet in the skill body (LID-COACH-026 and 054 as revised, 070 and 071, from #81/#135); the capability roster ran evals 10, 11, 15, and 16 on 29 model configurations (13 for 1.4.0, 16 more from 2026-10-16 to 2026-11-20) (see `docs/arrows/index.yaml` and `references/capability-flags.md`).
+**Summary:** The table above records iteration-1 (2026-05-15). Current state: 33 of 72 specs `[x]` (exercised by an eval assertion, or for `LID-COACH-002` the invocation guard, by the packaging checks' Claude Code part, which confirms a model call to the skill is refused), 39 `[ ]`: 34 in the skill body and not yet exercised, and 5 not yet in the skill body (LID-COACH-026 and 054 as revised, 070, 071, and 072, from #81/#135); the capability roster ran evals 10, 11, 15, and 16 on 29 model configurations (13 for 1.4.0, 16 more from 2026-10-16 to 2026-11-20) (see `docs/arrows/index.yaml` and `references/capability-flags.md`).
 
 ## Key Findings
 

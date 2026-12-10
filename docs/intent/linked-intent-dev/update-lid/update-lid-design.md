@@ -156,7 +156,7 @@ Notably, `docs/planning/` is **not** created. Plans are agent-native; LID does n
 2. ✅ Mode lives in the instruction file's `## LID` block, single source; defaults to Full when missing or malformed.
 3. ✅ Plans are not a required artifact; legacy `docs/planning/` is flagged but not auto-removed.
 5. ✅ Multiple instruction files resolved by harness first, nearest-to-file-under-review second.
-6. ✅ Mid-transition or otherwise inconsistent arrows are surfaced to the user; resolving inconsistency is a userland decision, not an auto-repair.
+6. ✅ Inconsistencies the design docs leave open, such as a mode transition left part-way, are surfaced to the user; drift the design docs settle is repaired, as the core workflow repairs it.
 7. ✅ Cascade touching uncommitted work warns and requires confirmation before proceeding.
 
 ### Deferred

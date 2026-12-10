@@ -17,7 +17,7 @@ This LLD describes intent; the `SKILL.md` under `plugins/linked-intent-dev/skill
 
 Two design constraints shape the coach:
 
-- **Advisory only.** The coach reads, reasons, and reports. It never edits project files. Recommendations are surfaced; the user applies them. Silent edits would bypass user review on exactly the decisions where review matters most.
+- **Advisory only.** The coach reads, reasons, and reports. It never edits project files. Recommendations are surfaced; the user applies them. Silent edits would bypass user review on exactly the decisions where review matters most. Where a finding is drift the design docs already settle (code or specs that differ from intent the design docs cover), the report marks it so, and the coach offers to carry those repairs straight away as one change through the `linked-intent-dev` workflow, whose phase stops keep the user's review (HLD tenet *Repair what differs from intent, whichever change finds it*).
 - **Coach voice, not grader voice.** The report's tone is load-bearing — the skill's value depends on the user feeling guided, not graded. Findings are forward-looking; principles are taught alongside corrections.
 
 ## Skill Structure
