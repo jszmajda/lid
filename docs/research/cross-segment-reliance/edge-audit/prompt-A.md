@@ -1,0 +1,42 @@
+You are a blind reader in a divergence probe. Below are requirement lines (EARS format) from a specification. "The system" in each line is an AI coding agent following a written workflow skill for software projects. The project's own vocabulary (node, segment, design doc, spec ID, `## Relies on`, Phase 2 stop, arrow, audit, and so on) is defined in documents you will not see. Do not read any files and do not search the filesystem or the web: work only from the text below, as an implementer who has nothing else would.
+
+For each line:
+1. Write 2–3 deliberately different plausible readings: what an implementer with only this line could take it to require. Push for readings that are genuinely defensible, not strawmen.
+2. Decide whether the readings would lead to different observable behaviour of the agent. If they would, that line has a genuine fork. If they collapse to the same behaviour, or one reading is clearly unreasonable, it does not.
+
+Then return ONLY a summarized, focused report:
+- **Genuine forks**, most consequential first. For each: the spec ID, the exact words that fork, the two (or three) readings in one line each, and a concrete situation where they lead to different behaviour. Keep each fork under 120 words.
+- **Cross-line tensions**: any pair of lines in your batch that, read together, require incompatible behaviour, or leave a gap one would expect them to cover. One or two lines each.
+- **Clean**: the IDs you judged to have no genuine fork, as a comma-separated list.
+
+Do not propose rewrites, and do not choose which reading is correct: a fork is reported as a question, never resolved. Do not pad: if a line has no genuine fork, say so by listing it under Clean. Reading vocabulary you can't see defined is not a fork in itself; it is one only if two plausible meanings would change what the agent does.
+
+The lines:
+
+- **LID-CORE-023**: On completing implementation, the system SHALL run the structural coherence checks (all of the project's tests pass, not only the changed segment's; every `@spec` resolves to an existing spec ID; every behavioral spec the LLD cites has a citing test; no spec file references a deleted ID; every node listed as relying on the change has been adjusted, or the user has ruled on how it adjusts) and SHALL soft-block completion — surfacing failures clearly without hard-blocking — until they pass.
+- **LID-CORE-028**: When a change would push a new decision, term, or obligation into another segment's own intent, rather than keep that segment in step with a decision it relies on, the system SHALL pause and ask the user before propagating it.
+- **LID-CORE-030**: When a decision's substance sits in one segment but implementing it obligates a sibling segment, the system SHALL record the decision in the segment that owns its substance and SHALL declare the sibling's reliance on it in a `## Relies on` section of the sibling's design doc; only a decision whose making is itself a design choice for the siblings rises to their shared parent.
+- **LID-CORE-033**: When the system notices an inconsistent arrow that the current change did not create (mid-transition abort, overlapping scoped arrows, a partial prior cascade), it SHALL surface the inconsistency and SHALL NOT auto-repair it.
+- **LID-CORE-040**: When a concern spans multiple components and carries design decisions of its own, the system SHALL model it as its own design node, on which dependent nodes declare their reliance in their own design docs, rather than spread it as labels across nodes or catalogue it in a side structure.
+- **LID-CORE-094**: When a sibling node only relies on a decision (reading, displaying, or conforming to it), the system SHALL leave the decision at the node that makes it, SHALL NOT raise it to the siblings' shared parent, and SHALL declare the sibling's reliance in the sibling's own design doc.
+- **LID-CORE-095**: When Phase 4 runs on a change that alters decisions other nodes rely on, the system SHALL check each listed dependent's adjustment against the drafted specs and SHALL bring to the user any dependent whose adjustment is unclear.
+- **LID-CORE-096**: The system SHALL NOT record reliance between nodes in `docs/arrows/index.yaml`.
+- **LID-CORE-097**: When a design doc relies on a decision another node owns, the system SHALL list that reliance in a `## Relies on` section of that design doc, and SHALL include the section only when it has at least one entry.
+- **LID-CORE-098**: When writing a `## Relies on` entry, the system SHALL name the owning node, point to the decision by its heading in the owner's design doc together with the owner's spec IDs where they exist, and state in one line what the relying node does with it.
+- **LID-CORE-099**: When the owner of a decision a node relies on is outside the repository, the system SHALL name that owner in the entry together with where its decision is published.
+- **LID-CORE-100**: The system SHALL NOT restate a decision's content in a `## Relies on` entry.
+- **LID-CORE-101**: The system SHALL NOT list in `## Relies on` intent that reaches a node from its ancestors, including rules an ancestor sets for some of its descendants; that intent is traced in the node's References section.
+- **LID-CORE-102**: The system SHALL declare a node's reliance only on what the owner's design doc and specs state, and SHALL NOT declare reliance on the owner's code (its internal functions, private storage, or file layout).
+- **LID-CORE-103**: When reliance on another node's decision shapes a requirement, the system SHALL write the relying node's spec line to cite the owner's spec ID, or the owner's heading where the decision has no ID, rather than repeat the decision's content.
+- **LID-CORE-104**: The system SHALL NOT treat a citation made as reliance as placing the citing doc in the owner's segment; segment membership follows a spec's own ID prefix and the `@spec` annotations on tests and code.
+- **LID-CORE-105**: When a `## Relies on` entry's pointer no longer resolves, the system SHALL repair the pointer rather than drop the entry, and SHALL remove an entry only when the node no longer relies on the decision.
+- **LID-CORE-106**: When a change's cascade finds reliance in another segment that no entry declares, the system SHALL write the entry into that segment's design doc as part of the change, without a separate ruling.
+- **LID-CORE-107**: Where a node's behaviour depends on a decision another node owns and a test can reach that reliance, the system SHALL give the node a test among its own that drives the owner through what the owner states and checks that the node still agrees with the decision.
+- **LID-CORE-108**: When writing a test that pins reliance, the system SHALL annotate it with the relying node's spec ID, name in it the decision it pins, and name the test in the matching `## Relies on` entry.
+- **LID-CORE-109**: When writing a test that pins reliance, the system SHALL check that the relying node agrees with the owner's decision, and SHALL NOT check only the decision's current value.
+- **LID-CORE-110**: The system SHALL write the test that pins a reliance in the change that declares the reliance, both when a change gives a node something new to depend on and when a cascade finds reliance that was never declared.
+- **LID-CORE-111**: Where no test can reach a reliance (a project without tests, reliance in prose, an external owner with no test double), the system SHALL say in the `## Relies on` entry that the reliance is unpinned.
+- **LID-CORE-112**: When an owner's decision changes, the system SHALL update each test that pins reliance on it to the new decision, along with the behaviour the test pins, and SHALL NOT loosen, skip, or delete such a test to let the change pass.
+- **LID-CORE-113**: When a rule binds several nodes, the system SHALL state it once, as a decision of the lowest node whose subtree holds every node it binds, naming in the project's own words which of that node's descendants it binds.
+- **LID-CORE-114**: When the content of a rule that binds several nodes is owned by a node that is not an ancestor of every node the rule binds, the system SHALL give the node that states the rule a `## Relies on` entry pointing to that owner.
+- **LID-CORE-115**: When a rule an ancestor states shapes a requirement of a node it binds, the system SHALL write that node's spec line to cite the rule rather than restate it.
