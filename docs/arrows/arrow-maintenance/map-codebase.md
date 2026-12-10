@@ -28,4 +28,4 @@ The `/map-codebase` brownfield-bootstrap skill — five-phase sweep (sweep → l
 | Spec range | Implemented | Active gap | Deferred |
 |---|---|---|---|
 | SCALE-MAP-001..037 | 36 | 0 | 1 |
-| SCALE-MAP-038..040 (inferred `## Relies on` entries in skeleton LLDs) | 0 | 3 | 0 |
+| SCALE-MAP-038..041 (inferred `## Relies on` entries in skeleton LLDs) | 0 | 4 | 0 |

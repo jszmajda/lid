@@ -181,7 +181,7 @@ The `linked-intent-dev` workflow skill is pure prose — its `SKILL.md` is the a
 ### Listing the dependents
 
 - `[ ]` **LID-CORE-122**: At the Phase 2 stop, the system SHALL list every node outside the segments the change itself sets out to alter that relies on a decision the change alters, declared or found, each with how it adjusts to stay true to what it relies on.
-- `[ ]` **LID-CORE-123**: When listing dependents, the system SHALL count a hit in the HLD or a sub-HLD as outside the change's segments, and SHALL list a hit it checked and found unaffected in one line as checked.
+- `[ ]` **LID-CORE-123**: When listing dependents, the system SHALL count a hit in the HLD or a sub-HLD as outside the change's segments, and SHALL list the hits it checked and found unaffected as checked, in one line per node however many hits that node holds.
 - `[ ]` **LID-CORE-124**: When a later phase, or the adjustment of a dependent, alters a decision the list of dependents did not cover, the system SHALL search again, extend the list, and show the extension at that phase's stop before going on.
 
 ### Carrying the cascade
@@ -199,10 +199,10 @@ The `linked-intent-dev` workflow skill is pure prose — its `SKILL.md` is the a
 - `[ ]` **LID-CORE-132**: When counting co-change, the system SHALL treat a merged pull request as one change where the project merges through them and a commit otherwise, SHALL count the change being completed as the newest, and SHALL count a change as touching a segment when it alters the segment's design doc or spec file or a file carrying one of its `@spec` annotations, but not when it only declares reliance.
 - `[ ]` **LID-CORE-133**: When counting co-change, the system SHALL count a change that touches two or three segments for each pair among them, and SHALL leave a change that touches four or more out of the count, as if it were not a change.
 - `[ ]` **LID-CORE-134**: The system SHALL skip the co-change check when the project has no version control, or when fewer than five changes, counted together, have touched the pair's two segments since either segment's boundary last moved.
-- `[ ]` **LID-CORE-135**: When the co-change signal fires, the system SHALL raise it once, with the changes as evidence, a concrete alternative boundary, and the cost of moving to it (the spec IDs and annotations rewritten), and SHALL offer the user three choices: restructure now as part of the change, keep the boundary, or defer it to an arrow-maintenance run.
-- `[ ]` **LID-CORE-136**: When the user keeps a boundary the co-change signal flagged, the system SHALL record the choice, the alternative, and the reason as a row in the Decisions & Alternatives table of the lowest node that dominates both segments.
+- `[ ]` **LID-CORE-135**: When the co-change signal fires, the system SHALL raise it once, with the changes as evidence, a concrete alternative boundary, and the cost of moving to it (the spec IDs and annotations rewritten), and SHALL offer the user three choices: restructure now as part of the change, keep the boundary, or defer it to an arrow-maintenance run; when one change flags several pairs, the system SHALL raise them in one prompt, each pair with its own evidence, alternative, cost, and three choices.
+- `[ ]` **LID-CORE-136**: When the user keeps a boundary the co-change signal flagged, the system SHALL record the choice, the alternative, and the user's reason as a row in the Decisions & Alternatives table of the lowest node that dominates both segments; when the user gives no reason, the system SHALL suggest one and SHALL record it only if the user agrees.
 - `[ ]` **LID-CORE-137**: After the user rules on a pair the co-change signal flagged, the system SHALL NOT raise that pair again until three further changes have each touched both segments.
-- `[ ]` **LID-CORE-138**: When the co-change signal fires in a project that does not use the arrow-maintenance overlay, the system SHALL mention once that the overlay's audits track signals like this over time.
+- `[ ]` **LID-CORE-138**: When the co-change signal fires in a project that does not use the arrow-maintenance overlay, the system SHALL mention once per session that the overlay's audits track signals like this over time.
 
 ## Bug Fixes and Overrides
 

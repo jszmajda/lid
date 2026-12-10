@@ -250,7 +250,7 @@ In a project without code or spec files, the search covers what the project has.
 
 **Listing the dependents.** At the Phase 2 stop, once the altered decisions are identified, the agent lists every node outside the segments the change itself sets out to alter that relies on them, declared or found, each with how it adjusts to stay true to what it relies on. The Phase 4 edge audit checks each listed adjustment against the drafted specs. If a later phase alters a decision the list did not cover (a code edit in Phase 6 that changes a format, say), or a dependent's adjustment changes something a further node relies on, the agent searches again, extends the list, and shows the extension at that phase's stop before going on.
 
-A hit in a doc that belongs to no segment (the HLD or a sub-HLD) counts as outside the change's segment; a change that starts in such a doc follows *HLD-originating cascade*. A hit that is checked and unaffected (a screen that shows a value whose meaning the change leaves alone) is listed in one line as checked.
+A hit in a doc that belongs to no segment (the HLD or a sub-HLD) counts as outside the change's segment; a change that starts in such a doc follows *HLD-originating cascade*. Hits that are checked and unaffected (a screen that shows a value whose meaning the change leaves alone) are listed as checked, in one line per node however many hits it holds.
 
 **Carrying the cascade.** Most dependents need no ruling: the agent carries the change through each one, phase by phase alongside the change's own levels, so each stop shows the dependents' edits at that level, and declares and pins reliance it found undeclared. Three kinds go to the human, at the stop where they are found:
 
@@ -275,12 +275,12 @@ When the signal fires, the agent raises it once, with:
 - a concrete alternative boundary;
 - the cost of moving there: spec IDs and annotations rewritten.
 
-The human chooses one of three:
+When one change flags several pairs, they are raised together in one prompt, each pair with its own evidence, alternative, cost, and choice. For each pair the human chooses one of three:
 - **Restructure now,** as part of this change. The restructuring walks the arrow like any change, with lifecycle events handed to arrow-maintenance.
-- **Keep the boundary.** The choice, the alternative, and why are recorded as a row in the Decisions & Alternatives table of the lowest node that dominates both segments.
+- **Keep the boundary.** The choice, the alternative, and why are recorded as a row in the Decisions & Alternatives table of the lowest node that dominates both segments. When the human gives no reason, the agent suggests one, and records it only if the human agrees.
 - **Defer it to a maintenance run.** The change completes as it is. An arrow-maintenance audit, which looks for this signal across the whole history and recommends improvements to the arrow's structure, takes it up later.
 
-The agent does not raise the same pair again in a change until three further changes have touched both. When the project does not use the arrow-maintenance overlay, the agent mentions once that its audits track signals like this over time, so a deferred restructuring is not forgotten.
+The agent does not raise the same pair again in a change until three further changes have touched both. When the project does not use the arrow-maintenance overlay, the agent mentions once per session that its audits track signals like this over time, so a deferred restructuring is not forgotten.
 
 Structural advice is cheapest before spec IDs exist. When drafting a fresh HLD, the agent asks the human for a few changes they expect to make, walks each through the proposed structure, and reports how many segments each would touch.
 

@@ -98,8 +98,8 @@ arrows:
     blocks: []
     blockedBy: []
     detail: arrow-maintenance/map-codebase.md
-    next: "Write inferred ## Relies on entries into skeleton LLDs (SCALE-MAP-038..040; #81, #135)."
-    drift: "36 of 40 SCALE-MAP specs [x], 1 [D]; 3 [ ] (SCALE-MAP-038..040) not yet in the skill."
+    next: "Write inferred ## Relies on entries into skeleton LLDs (SCALE-MAP-038..041; #81, #135)."
+    drift: "36 of 41 SCALE-MAP specs [x], 1 [D]; 4 [ ] (SCALE-MAP-038..041) not yet in the skill."
 
   lid-experimental:
     status: MAPPED
