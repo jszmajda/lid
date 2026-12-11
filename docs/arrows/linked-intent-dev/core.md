@@ -16,7 +16,7 @@ The pure-prose `linked-intent-dev` workflow skill (invokable as `/linked-intent-
 - `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — parent `LID` sub-HLD for plugin-level concerns (mode detection, spec ID format, LID-on-LID linkage inversion, eval-metadata schema).
 
 ### EARS
-- `docs/intent/linked-intent-dev/core/core-specs.md` (141 specs, prefix `LID-CORE-*`)
+- `docs/intent/linked-intent-dev/core/core-specs.md` (142 specs, prefix `LID-CORE-*`)
 
 ### Tests / Evals
 - `plugins/linked-intent-dev/skills/linked-intent-dev/evals/evals.json` — four two-turn scenario evals for the decision-doc offer (LID-CORE-011, 045, 071–074). The rest of the pure-prose skill is verified by dogfooding (the LID repo runs on this skill).
@@ -42,10 +42,11 @@ No command stub — the skill is directly invokable as `/linked-intent-dev` per 
 | Brownfield | LID-CORE-038 | 1 | 0 | 0 |
 | Later additions (node shape, instruments, delegation, divergence probe, misplaced EARS, judgment list, capability flags, terms, decision-doc offer, capability-flag self-matching) | LID-CORE-039..087 | 48 | 1 | 0 |
 | Newcomer tour offer | LID-CORE-088..093 | 6 | 0 | 0 |
+| Skill layout | LID-CORE-142 | 1 | 0 | 0 |
 | Decisions other nodes rely on (placement, Phase 4 dependents, index, declaring, pinning, rules binding many nodes, finding, listing, carrying, boundary advice) | LID-CORE-094..139, 141 | 0 | 47 | 0 |
-| **Total** | | **86** | **55** | **0** |
+| **Total** | | **87** | **55** | **0** |
 
-**Summary:** 86 of 141 specs `[x]`; 55 `[ ]` are the reliance, cascade, and repair specs from #81/#135 (LID-CORE-094..141, and the revised 023, 028, 030, 031, 033, 035, 040), which the `SKILL.md` does not yet embody. The `[x]` marker is artifact coverage; the scenario evals exercise the decision-doc offer and the newcomer tour offer, and the coverage audit applies only to the specs they cite.
+**Summary:** 87 of 142 specs `[x]`; 55 `[ ]` are the reliance, cascade, and repair specs from #81/#135 (LID-CORE-094..141, and the revised 023, 028, 030, 031, 033, 035, 040), which the `SKILL.md` does not yet embody. The `[x]` marker is artifact coverage; the scenario evals exercise the decision-doc offer and the newcomer tour offer, and the coverage audit applies only to the specs they cite.
 
 ## Key Findings
 

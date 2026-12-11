@@ -165,6 +165,10 @@ The landing page. It follows one feature request from the first screen to the la
 
 The hero's actions include "Read the source" beside Install; the page has no separate terminal call-to-action. The single-CTA discipline is preserved: "install and use" remains the only action the site asks for. The secondary label is "Read the source" rather than a generic "On GitHub" because the target audience trusts "read the source" as an invitation to inspect rather than as a download prompt.
 
+#### Markup read from the page source
+
+Two explainers mark their content so it can be read back from the page source. Each explainer's section carries an `id` (`narrowing`, `change`) and ends with a `<!-- /section:NAME -->` comment. A quoted file is a `<figure class="file">` whose `<figcaption>` is the file's path and whose `<pre>` holds the quoted lines. The change request is the `<p>` of the change explainer's first `<div class="bubble">`, after its `<span class="who">`.
+
 #### The rings drawing
 
 One drawing carries the home page's picture of narrowing, in the hero and in both explainers. It draws every program that would satisfy the request as a dot in a field, and each level of design as a ring around the dots it still allows. The rings are rounded rectangles with the corner proportions of the logo's tiles, so the drawing reads as part of the same family as the logo.

@@ -120,9 +120,9 @@ The tool uses Python's standard library and calls tmux, asciinema, git, npm, and
 
 ## Relies on
 
-- The trial project holds every line the home page's narrowing explainer quotes from its files, and a take types the request the change explainer shows (`marketing-site` § Page: Home, ONB-SITE-101, ONB-SITE-102, ONB-SITE-104, ONB-SITE-107). Pinned by `test_every_quoted_line_appears_in_the_project` and `test_types_the_change_the_page_shows` in `tools/cascade-recording/test_record.py`.
+- The trial project holds every line the home page's narrowing explainer quotes from its files, and a take types the request the change explainer shows (`marketing-site` § Page: Home, § Markup read from the page source; ONB-SITE-101, ONB-SITE-102, ONB-SITE-104, ONB-SITE-107, ONB-SITE-141). Pinned by `test_every_quoted_line_appears_in_the_project` and `test_types_the_change_the_page_shows` in `tools/cascade-recording/test_record.py`.
 - A take chooses its reply and its aside at each of the workflow's review stops, from what the screen shows and which of the trial project's files have changed (`core` § Workflow checkpoints, LID-CORE-005). Unpinned.
-- The tool knows the agent has stopped when the "esc to interrupt" hint is gone and the screen is still (Claude Code, by Anthropic: the hint as its terminal interface draws it, which its documentation at code.claude.com/docs does not describe). Unpinned.
+- The tool knows the agent has stopped when the "esc to interrupt" hint is gone and the screen is still (Claude Code, by Anthropic: the hint as its terminal interface draws it, which is not published; its documentation at code.claude.com/docs does not describe it). Unpinned; a take that never sees the hint fails at its time limit rather than recording a broken session.
 
 ## Decisions & Alternatives
 

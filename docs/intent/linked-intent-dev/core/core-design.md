@@ -55,6 +55,10 @@ Rules:
 
 The skill errs toward over-triggering rather than under-triggering. An over-triggered consult costs a handful of tokens; an under-triggered one lets drift accumulate silently. To keep over-triggering cheap, the SKILL.md body contains only guidance universal to every consult — the mode-aware dispatch, the phase list, the cascade rule. Per-phase and per-mode expansions (EARS syntax, LLD template, HLD template, cascade edge cases) live under `references/` and are loaded only when the relevant phase is entered. This keeps the always-loaded surface small enough that the skill can trigger liberally without burdening the user's context window. Description optimization via `skill-creator`'s `run_loop.py` remains available for calibrating trigger accuracy over time.
 
+### Skill layout
+
+The `SKILL.md` closes with a `## Reference files` list naming each file under `references/`, in the order the files are meant to be read. Guidance that holds only inside LID's own repository sits in one section headed `## LID-on-LID exception`, so a copy of the workflow made for other projects can leave it out whole.
+
 ### Workflow checkpoints
 
 Three rules govern every phase below.

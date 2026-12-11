@@ -18,7 +18,7 @@ The conversion and orientation surface — the five-page Eleventy site at `site/
 - `docs/intent/onboarding/marketing-site/marketing-site-design.md`
 
 ### EARS
-- `docs/intent/onboarding/marketing-site/marketing-site-specs.md` (114 specs, prefix `ONB-SITE-*`)
+- `docs/intent/onboarding/marketing-site/marketing-site-specs.md` (115 specs, prefix `ONB-SITE-*`)
 
 ### Tests / Build checks
 - Build-time structural checks (link-check, mermaid render, markdown lint) — declared in the LLD § *Content Maintenance and Review*; CI workflow scope per `ONB-SITE-*` build specs.
@@ -48,16 +48,16 @@ The conversion and orientation surface — the five-page Eleventy site at `site/
 | Category (per LLD groupings) | Implemented | Active gap | Deferred |
 |---|---|---|---|
 | Content / pages / framing (incl. attestation beat `-055`–`-058`) | majority `[x]` | `[ ]` ONB-SITE-012, -015, -023 | 0 |
-| Home: the gap, the explainers, the rings drawing (`-099`–`-124`, `-133`) | 27 `[x]` | 0 | 0 |
+| Home: the gap, the explainers, the rings drawing (`-099`–`-124`, `-133`, `-141`) | 28 `[x]` | 0 | 0 |
 | Visual identity and navigation (`-125`–`-132`) | 8 `[x]` | 0 | 0 |
 | README + ecosystem (badges `-053`, social proof `-054`, two-payoff passage `-059`) | 3 `[x]` | 0 | 0 |
 | Theme & typography | system-aware theme `[x]`; a11y contrast check `[ ]` (-026) | | 0 |
 | Build & deploy | GitHub Pages deploy `[x]`; mermaid/link-check strictness `[ ]` (-027/-028/-029), README/Quickstart cascade `[ ]` (-009) | | 0 |
 | Cascade & coherence process | `[x]` ONB-SITE-037 | `[ ]` ONB-SITE-033–036 | 0 |
 | Tour page (`-072`–`-082`) | 11 `[x]` | 0 | 0 |
-| **Total** | **101** | **12** | **0** |
+| **Total** | **104** | **11** | **0** |
 
-**Summary:** 101 of 113 specs implemented; 12 active gaps. The site is live and serves the core flow, and the Tour page (`ONB-SITE-072`–`082`) renders the newcomer tour from the `tour` segment's files. The 2026-06 cycles added the attestation story (`ONB-SITE-055`–`059`), cascading from HLD § Linkage's two-payoff framing (navigation + attestation); the five-panel trace cluster was verified implemented and its stale markers corrected. Remaining gaps are build-time checks and process specs, not content debt.
+**Summary:** 104 of 115 specs implemented; 11 active gaps. The site is live and serves the core flow, and the Tour page (`ONB-SITE-072`–`082`) renders the newcomer tour from the `tour` segment's files. The 2026-06 cycles added the attestation story (`ONB-SITE-055`–`059`), cascading from HLD § Linkage's two-payoff framing (navigation + attestation); the five-panel trace cluster was verified implemented and its stale markers corrected. Remaining gaps are build-time checks and process specs, not content debt.
 
 ## Key Findings
 
