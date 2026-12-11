@@ -38,8 +38,8 @@ arrows:
     blocks: []
     blockedBy: []
     detail: linked-intent-dev/core.md
-    next: null
-    drift: "93 of 93 LID-CORE specs [x] (workflow skill; pure-prose guidance verified mainly by dogfooding, plus scenario evals for the decision-doc offer and the newcomer tour offer). No gaps."
+    next: "Bring SKILL.md, the workflow doc, and the LLD/HLD templates in line with the reliance and cascade specs (#81, #135; PR #144)."
+    drift: "87 of 142 LID-CORE specs [x] (workflow skill; pure-prose guidance verified mainly by dogfooding, plus scenario evals for the decision-doc offer and the newcomer tour offer). 55 [ ]: LID-CORE-094..141 and the revised 023, 028, 030, 031, 033, 035, 040 (declared and pinned reliance, cascade follows reliance, repairing found differences from intent, work ordering derived from reliance, co-change advice), not yet in SKILL.md."
 
   update-lid:
     status: AUDITED
@@ -63,7 +63,7 @@ arrows:
     blockedBy: []
     detail: linked-intent-dev/lid-coach.md
     next: "Author next-round fixtures covering the 35 unexercised LID-COACH specs (invocation 001-002, inputs 008-012, principle-body 014-015, review dims 016-032 less 019/023, 036/038/041/042/047/048/051, 053 tenet-quality) plus the 3 new tenet-cascade specs (054 verticalize-intent, 055 granularity-as-tree, 056 nested-arrow-validity); 048 needs a >15-LLD fixture project; 053 needs a fixture with a tenet-less HLD and one with platitude tenets; 054 needs a fixture carrying a cross-cutting index/tag registry beside the tree; 055 needs a fixture with an outgrown leaf LLD (promotion candidate) and one bundling several share-design separable-behavior concerns (sub-HLD candidate); 056 needs a fixture whose design layer nests sub-HLDs with a subtree-gathering intermediate prefix (must NOT be flagged) alongside a genuine phase deviation (must be flagged). Also tighten fixture 10's discriminators (drop the expanded-rationale escape hatch in assertion 2; pin assertion 3 to missing-decision-doc grounds)."
-    drift: "34 of 69 LID-COACH specs [x] ([x] here means exercised by an eval assertion, or for LID-COACH-002 by the packaging checks' guard check); 35 remain [ ], in the skill body but unexercised. Capability roster (29 configurations: 13 for 1.4.0, 16 more from 2026-10-16 to 2026-11-20; effort medium, 10 runs per project on evals 10, 11, 15, 16): see capability-flags.md. LID-COACH-062 (doc named as an option when other nodes rely on a decision) lost its only fixture when eval 14's cadence assertions were retired."
+    drift: "33 of 72 LID-COACH specs [x] ([x] here means exercised by an eval assertion, or for LID-COACH-002 by the packaging checks' guard check); 34 remain [ ], in the skill body but unexercised; 5 more [ ] (LID-COACH-026 and 054 as revised, 070, 071, and 072; #81/#135) are not yet in the skill body. Capability roster (29 configurations: 13 for 1.4.0, 16 more from 2026-10-16 to 2026-11-20; effort medium, 10 runs per project on evals 10, 11, 15, 16): see capability-flags.md. LID-COACH-062 (doc named as an option when other nodes rely on a decision) lost its only fixture when eval 14's cadence assertions were retired."
 
   arrow-maintenance:
     status: MAPPED
@@ -87,7 +87,7 @@ arrows:
     blockedBy: []
     detail: arrow-maintenance/maintenance.md
     next: "Strengthen eval-3's misplaced-EARS assertions: the surfaced-finding and reference-not-flagged clauses pass baselines outright and the no-auto-move clause only stochastically (one baseline run moved the content, another didn't); add assertions for report-vs-state fidelity and for never flipping [x] markers unilaterally."
-    drift: "31 of 31 SCALE-MAINT specs [x]; SCALE-MAINT-003 now names /map-codebase for the user to run (eval 2 re-run 2026-10-24, 9/9). Suite: 4 fixtures; iteration-2 (2026-08-08) 15/15 with-skill assertions, incl. the new misplaced-EARS fixture for check 6 (SCALE-MAINT-031) — finding surfaced, content verified un-moved against git state — and eval-0's six-classes assertion. Eval-0's audited_sha assertion requires a git-initialized fixture project; the run harness seeds one."
+    drift: "31 of 42 SCALE-MAINT specs [x]; 11 [ ] (SCALE-MAINT-032..037, 039..043: audit checks 7 Reliance and 8 Arrow structure, marking and carrying drift the design docs settle, and work ordering derived from reliance with readiness and cycles; #81/#135, #80) not yet in the skill; SCALE-MAINT-003 now names /map-codebase for the user to run (eval 2 re-run 2026-10-24, 9/9). Suite: 4 fixtures; iteration-2 (2026-08-08) 15/15 with-skill assertions, incl. the new misplaced-EARS fixture for check 6 (SCALE-MAINT-031) — finding surfaced, content verified un-moved against git state — and eval-0's six-classes assertion. Eval-0's audited_sha assertion requires a git-initialized fixture project; the run harness seeds one."
 
   map-codebase:
     status: MAPPED
@@ -98,8 +98,8 @@ arrows:
     blocks: []
     blockedBy: []
     detail: arrow-maintenance/map-codebase.md
-    next: null
-    drift: null
+    next: "Write inferred ## Relies on entries into skeleton LLDs (SCALE-MAP-038..041; #81, #135)."
+    drift: "35 of 41 SCALE-MAP specs [x], 1 [D]; 5 [ ] (SCALE-MAP-016 as revised, for derived work ordering, and 038..041) not yet in the skill."
 
   lid-experimental:
     status: MAPPED
@@ -123,7 +123,7 @@ arrows:
     blockedBy: [arrow-maintenance]
     detail: lid-experimental/bidirectional-differential.md
     next: "Reword EXP-BIDIFF-007's reference pointer (currently names non-existent stripping-rules.md; behavior lives in audit-protocol.md §Stripping rule categories). After that, run skill-creator evals against the three baseline fixtures."
-    drift: "EXP-BIDIFF-007 spec text references a reference file (`stripping-rules.md`) that was consolidated into `audit-protocol.md`. Behavior is implemented; spec prose is stale."
+    drift: "EXP-BIDIFF-007 spec text references a reference file (`stripping-rules.md`) that was consolidated into `audit-protocol.md`. Behavior is implemented; spec prose is stale. EXP-BIDIFF-023 as revised and 024 (findings the design docs settle are marked and offered as one repair change; #81/#135) are [ ], not yet in the skill."
 
   review-depth:
     status: MAPPED
@@ -159,7 +159,7 @@ arrows:
     parent: onboarding
     detail: onboarding/marketing-site.md
     next: "Close the 12 active ONB-SITE gaps (notably ONB-SITE-009 README/Quickstart cascade and the build-time checks -026/-027/-028/-029); reconcile the audited-SHA mismatch between marketing-site.md and this entry."
-    drift: "103 of 114 ONB-SITE specs [x]; 11 [ ] (2026-11-25: Research joins the navigation, the sixth top-level page (ONB-SITE-019, -020), owned by the research segment; 2026-11-19: ONB-SITE-140 checks links into the repository; 2026-11-17: link previews, ONB-SITE-135-139) (build-time checks + process specs). 2026-11-16: the Examples pages moved to the examples-showcase segment (ONB-SITE-013-016 and -065 removed; -021 now allows only showcased projects merged by pull request; -069 receipt links the Examples page). 101 of 113 ONB-SITE specs [x]; 12 [ ] (build-time checks + process specs). The 2026-11 site refresh replaced the Logo Ideas page (MKT-SITE-083–098, removed before the re-parent) and the five-panel trace (MKT-SITE-039/041/047/048/049, removed before the re-parent) with the free-trial Home: the gap, two scrolling explainers over the rings drawing, check it yourself, and where your time goes (ONB-SITE-099–124, with the hero drawing set small beside the h1 on narrow screens in ONB-SITE-133), plus the Nodes visual identity and sticky navigation (ONB-SITE-125–132); ONB-SITE-007, -038, -045, -046, -055–057, -062–064, -067–069 re-homed to the new sections."
+    drift: "104 of 115 ONB-SITE specs [x]; 11 [ ] (2026-12-11: ONB-SITE-141 states the home page markup the cascade-recording tests read, #81/#135; 2026-11-25: Research joins the navigation, the sixth top-level page (ONB-SITE-019, -020), owned by the research segment; 2026-11-19: ONB-SITE-140 checks links into the repository; 2026-11-17: link previews, ONB-SITE-135-139) (build-time checks + process specs). 2026-11-16: the Examples pages moved to the examples-showcase segment (ONB-SITE-013-016 and -065 removed; -021 now allows only showcased projects merged by pull request; -069 receipt links the Examples page). 101 of 113 ONB-SITE specs [x]; 12 [ ] (build-time checks + process specs). The 2026-11 site refresh replaced the Logo Ideas page (MKT-SITE-083–098, removed before the re-parent) and the five-panel trace (MKT-SITE-039/041/047/048/049, removed before the re-parent) with the free-trial Home: the gap, two scrolling explainers over the rings drawing, check it yourself, and where your time goes (ONB-SITE-099–124, with the hero drawing set small beside the h1 on narrow screens in ONB-SITE-133), plus the Nodes visual identity and sticky navigation (ONB-SITE-125–132); ONB-SITE-007, -038, -045, -046, -055–057, -062–064, -067–069 re-homed to the new sections."
 
   research:
     status: MAPPED
@@ -193,7 +193,7 @@ arrows:
     blocks: [packaging-checks]
     blockedBy: [linked-intent-dev]
     detail: project-structure.md
-    next: null
+    next: "Bring CONTRIBUTING.md and the pull-request template in line with PROJ-STRUCT-018 and 053: a PR names the dependents the change reached, how each adjusted, and any pause where new intent crossed a segment boundary (#81, #135)."
     drift: "The build-time checks (039-041) are superseded by the packaging-checks segment (PKG-CHECK-018-020); 061 (No-Version section) superseded by the shared-version rule (045, 077). New rules: skill and command files (073-076, 084), shared version and release step (046, 077-081), opencode skills host (072, 085)."
 
   extensions:

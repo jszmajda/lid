@@ -82,13 +82,13 @@ Phases:
 5. **Artifact generation.** For each approved segment, the agent drafts the following, **with a STOP after each sub-step**:
 
    - **Per-segment arrow doc** (at the tree-mirrored path under `docs/arrows/`, per the parent sub-HLD's directory layout) with references to actual files and initial status `MAPPED`. **STOP after each segment's arrow doc.**
-   - **Skeleton LLD** (at the mirroring path under `docs/intent/`). Uses the standard LLD template — *not* a separate brownfield template. Content reflects brownfield state: the Decisions & Alternatives table is populated with observed decisions carrying `[inferred]` markers in the Rationale column; Open Questions holds observed-but-unexplained behaviors and technical debt; major sections describe current state. **STOP after each segment's LLD.**
+   - **Skeleton LLD** (at the mirroring path under `docs/intent/`). Uses the standard LLD template — *not* a separate brownfield template. Content reflects brownfield state: the Decisions & Alternatives table is populated with observed decisions carrying `[inferred]` markers in the Rationale column; Open Questions holds observed-but-unexplained behaviors and technical debt; major sections describe current state. Dependencies the sweep recorded from this segment into another segment become `## Relies on` entries pointing to the decision in the other segment's skeleton, each marked `[inferred]` until the user confirms it: one entry per decision relied on, however many call sites use it, each confirmed on its own. Where the other segment's skeleton does not state the decision, it is added there as an `[inferred]` decision for the entry to point to. An entry names an existing test that pins the reliance where the sweep found one, and otherwise says the reliance is unpinned; the sweep writes no tests. A dependency on the other segment's internals, rather than on anything its design would state, is listed under Open Questions instead. **STOP after each segment's LLD.**
    - **EARS spec file** beside the segment's design doc (`docs/intent/<segment-path>/{segment-name}-specs.md`) with a reserved spec-ID prefix (the segment's root-to-leaf path). Initial status semantics for brownfield mapping:
      - `[x]` — behavior is observed in current code (the spec describes what exists and works).
      - `[ ]` — behavior is specified but broken or partial in current code.
      - `[D]` — explicit non-wants (intentional non-features); rare in brownfield.
      **STOP after each segment's specs.**
-   - **Entry in `index.yaml`** including the taxonomy placement and `parent`/`children` tree links chosen during reconciliation.
+   - **Entry in `index.yaml`** including the taxonomy placement and `parent`/`children` tree links chosen during reconciliation, and the `blocks`/`blockedBy` lists derived from the skeletons' `## Relies on` entries.
    - **Skeleton HLD** (`docs/high-level-design.md`) *if one does not already exist*. Uses the standard HLD template with bodies marked "not yet specified." **STOP after HLD draft.** If an HLD already exists, skip this step.
 
 6. **Terminal verification and flesh-out prompt.** After artifact generation completes, the skill runs `/update-lid` (or its equivalent bootstrap logic) to ensure CLAUDE.md is configured with LID directives and the chosen mode marker — passing through the mode determined by the invocation scope question so the user is not re-prompted. Then it issues a **flesh-out prompt** directing the user to move into the `linked-intent-dev` workflow segment-by-segment to populate the skeleton LLDs and EARS specs. Without this prompt the user may leave the reconstruction incomplete, and partial arrows propagate incoherence into future sessions. The prompt is not optional from the skill's side; it is the terminal step. The exact ordering of the `update-lid` call and the flesh-out prompt is an implementation choice — both must happen before the command exits.
@@ -138,6 +138,10 @@ This is enough for `linked-intent-dev` to start operating immediately on subsequ
 
 1. **Subagent output reconciliation format.** When parallel subagents report their mapping results, what exact structure does the top-level agent consume to identify seams? Likely a JSON schema with observed behaviors, dependencies, and entry points; specifics pend the first real `/map-codebase` run on a non-trivial codebase.
 2. **Sweep-file format.** The file-based handoff is the mechanism; the exact schema of each `docs/arrows/_map-codebase/sweep-{N}.md` file is left to implementation. Likely YAML front matter plus markdown sections, but shape should follow from what subagents naturally produce.
+
+## Relies on
+
+- Shows the tour offer as the tour states it, reaching `tour-offer.md` through the `linked-intent-dev` skill's references (`tour` § Offering the tour; ONB-TOUR-001, ONB-TOUR-002). Unpinned.
 
 ## References
 

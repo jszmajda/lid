@@ -101,6 +101,8 @@ An entry is one folder, `site/src/examples/<slug>/`, whose name is the project's
 
 `tree.yaml` holds a list of `children` under the HLD. Each node has an optional `name`, and either `children` of its own (a sub-HLD) or `specs` and `built` counts (a leaf). A leaf may omit both counts when they are unknown. A name may be left out of any node, and the drawing then shows nothing for it.
 
+A change to this format or to the counter's output regenerates or migrates every committed tree file in the same change, and the example pull-request template's instructions follow it.
+
 ## The Tree Counter
 
 `site/scripts/intent-tree.js` measures a design tree and writes its tree file. It is plain Node with no dependencies, so a contributor can run it on a checkout of their own project, and the site's build imports the same module to measure the reference trees.
@@ -149,7 +151,7 @@ The build is the gate for an entry: **any rule below that an entry breaks fails 
 
 ## Contributing a Project
 
-A project arrives as a pull request that adds one entry folder and nothing else. The repository carries a pull-request template for it, `.github/PULL_REQUEST_TEMPLATE/example.md`, alongside the default template, chosen by adding `?template=example.md` to the pull request's URL. The template asks for:
+A project arrives as a pull request that adds one entry folder and nothing else. An entry is content within this design, so adding or editing one walks no arrow. The repository carries a pull-request template for it, `.github/PULL_REQUEST_TEMPLATE/example.md`, alongside the default template, chosen by adding `?template=example.md` to the pull request's URL. The template asks for:
 
 - the project's name, owner, tagline, and whether it is open source;
 - a checklist of the folder's files, with how to make the tree file and the `--no-names` option;
@@ -168,13 +170,10 @@ This segment is a content artifact, verified as the parent's other children are:
 - **The counter's tests** run it on small fixture trees: node-as-folder, flat, nested sub-HLDs, unknown counts, skipped directories, and `--no-names`.
 - **By eye**, in both themes and at phone width: the index, a project's page, the zoom dialog, and the tree labels.
 
-## Cascade
+## Relies on
 
-- **The parent sub-HLD's reader, voice, or presentation rule changes:** this segment's pages are reviewed.
-- **`marketing-site` changes its navigation, visual identity, or copy register:** the showcase's pages follow; its copy register binds the tagline and brief.
-- **An entry is added or edited:** no cascade; entries are content within this design.
-- **The tree-file format or the counter's output changes:** every committed tree file is regenerated or migrated in the same change, and the PR template's instructions follow.
-- **LID's own design tree changes:** the reference tree redraws at the next build of the site.
+- The showcase's pages sit in the site's navigation, take its visual identity, and are built by its build (`marketing-site` § Site Structure, § Visual identity, § Tech Stack; ONB-SITE-019, ONB-SITE-020, ONB-SITE-125–132). Unpinned.
+- The site's copy register binds the index's own copy and each project's tagline and brief, which the maintainer edits at review (`marketing-site` § Audience, *Copy register*; ONB-SITE-068–071). Unpinned.
 
 ## Decisions & Alternatives
 

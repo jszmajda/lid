@@ -249,7 +249,7 @@ Launching an autonomous coding agent with tool permissions pre-granted is what a
 Bash(tools/alt-model-evals/run_eval.py:*)
 ```
 
-A contributor working in this repository with Claude Code can then have their session run the runner without adding the rule themselves. The rule covers only the runner invocation. Reading and inspecting a run's outputs stays ordinary work under the session's normal permissions. The committed settings file is owned by `project-structure`, which records the rule as a cascade from this segment.
+A contributor working in this repository with Claude Code can then have their session run the runner without adding the rule themselves. The rule covers only the runner invocation. Reading and inspecting a run's outputs stays ordinary work under the session's normal permissions. The committed settings file is owned by `project-structure`, which declares its reliance on this segment's entry point.
 
 ## Decisions & Alternatives
 

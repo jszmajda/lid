@@ -156,7 +156,7 @@ Notably, `docs/planning/` is **not** created. Plans are agent-native; LID does n
 2. ✅ Mode lives in the instruction file's `## LID` block, single source; defaults to Full when missing or malformed.
 3. ✅ Plans are not a required artifact; legacy `docs/planning/` is flagged but not auto-removed.
 5. ✅ Multiple instruction files resolved by harness first, nearest-to-file-under-review second.
-6. ✅ Mid-transition or otherwise inconsistent arrows are surfaced to the user; resolving inconsistency is a userland decision, not an auto-repair.
+6. ✅ Inconsistencies the design docs leave open, such as a mode transition left part-way, are surfaced to the user; drift the design docs settle is repaired, as the core workflow repairs it.
 7. ✅ Cascade touching uncommitted work warns and requires confirmation before proceeding.
 
 ### Deferred
@@ -164,6 +164,10 @@ Notably, `docs/planning/` is **not** created. Plans are agent-native; LID does n
 1. **Correcting a migration step projects have already walked.** A patch corrects the CHANGELOG for projects that have not yet walked, but a project already recorded at the new major.minor never walks that step again. Likely answer: a corrective minor version whose migration step repairs what the wrong step did.
 2. **A vendored workflow doc stays at its recorded version.** The instruction file links to the doc at the tag of the project's recorded `- Version:`, which a patch never moves. So a project using only harnesses without the skill keeps the doc it vendored until a walk or a reconcile run on a plugin host re-syncs it. This is intended pinning or a gap; the fix trades against leaving `- Version:` as recorded on a patch.
 3. **A reverted minor version.** If a minor version is reverted, the shared version still rises, and projects already walked to the reverted conventions hold structure the plugin no longer describes. What reconcile-conventions proposes then is unspecified.
+
+## Relies on
+
+- Shows the tour offer as the tour states it, on a project without LID directives (`tour` § Offering the tour; ONB-TOUR-001). Unpinned.
 
 ## References
 

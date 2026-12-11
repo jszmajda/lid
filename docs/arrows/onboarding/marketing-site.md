@@ -18,7 +18,7 @@ The conversion and orientation surface — the five-page Eleventy site at `site/
 - `docs/intent/onboarding/marketing-site/marketing-site-design.md`
 
 ### EARS
-- `docs/intent/onboarding/marketing-site/marketing-site-specs.md` (114 specs, prefix `ONB-SITE-*`)
+- `docs/intent/onboarding/marketing-site/marketing-site-specs.md` (115 specs, prefix `ONB-SITE-*`)
 
 ### Tests / Build checks
 - Build-time structural checks (link-check, mermaid render, markdown lint) — declared in the LLD § *Content Maintenance and Review*; CI workflow scope per `ONB-SITE-*` build specs.
@@ -48,22 +48,22 @@ The conversion and orientation surface — the five-page Eleventy site at `site/
 | Category (per LLD groupings) | Implemented | Active gap | Deferred |
 |---|---|---|---|
 | Content / pages / framing (incl. attestation beat `-055`–`-058`) | majority `[x]` | `[ ]` ONB-SITE-012, -015, -023 | 0 |
-| Home: the gap, the explainers, the rings drawing (`-099`–`-124`, `-133`) | 27 `[x]` | 0 | 0 |
+| Home: the gap, the explainers, the rings drawing (`-099`–`-124`, `-133`, `-141`) | 28 `[x]` | 0 | 0 |
 | Visual identity and navigation (`-125`–`-132`) | 8 `[x]` | 0 | 0 |
 | README + ecosystem (badges `-053`, social proof `-054`, two-payoff passage `-059`) | 3 `[x]` | 0 | 0 |
 | Theme & typography | system-aware theme `[x]`; a11y contrast check `[ ]` (-026) | | 0 |
 | Build & deploy | GitHub Pages deploy `[x]`; mermaid/link-check strictness `[ ]` (-027/-028/-029), README/Quickstart cascade `[ ]` (-009) | | 0 |
 | Cascade & coherence process | `[x]` ONB-SITE-037 | `[ ]` ONB-SITE-033–036 | 0 |
 | Tour page (`-072`–`-082`) | 11 `[x]` | 0 | 0 |
-| **Total** | **101** | **12** | **0** |
+| **Total** | **104** | **11** | **0** |
 
-**Summary:** 101 of 113 specs implemented; 12 active gaps. The site is live and serves the core flow, and the Tour page (`ONB-SITE-072`–`082`) renders the newcomer tour from the `tour` segment's files. The 2026-06 cycles added the attestation story (`ONB-SITE-055`–`059`), cascading from HLD § Linkage's two-payoff framing (navigation + attestation); the five-panel trace cluster was verified implemented and its stale markers corrected. Remaining gaps are build-time checks and process specs, not content debt.
+**Summary:** 104 of 115 specs implemented; 11 active gaps. The site is live and serves the core flow, and the Tour page (`ONB-SITE-072`–`082`) renders the newcomer tour from the `tour` segment's files. The 2026-06 cycles added the attestation story (`ONB-SITE-055`–`059`), cascading from HLD § Linkage's two-payoff framing (navigation + attestation); the five-panel trace cluster was verified implemented and its stale markers corrected. Remaining gaps are build-time checks and process specs, not content debt.
 
 ## Key Findings
 
 1. **Attestation beat carried by existing elements.** The verification story (lede claim, grep-note proof chain, outro review posture, README passage) landed inside the existing How-it-works structure per LLD Resolved 26 — no new page or section. The `ONB-SITE-058` guard (mechanism, never a trust or compliance claim) binds all attestation copy on site and README.
 2. **README/Quickstart cascade behavior unimplemented.** ONB-SITE-009 — *"When the README's Quickstart changes, the site's Quickstart SHALL cascade to match before the next deploy"* — is `[ ]`. Currently a manual review responsibility; could be automated as a CI check or simply as a `/linked-intent-dev` cascade-discipline reminder.
-3. **Site is a real LID-on-LID arrow segment.** Per `docs/intent/onboarding/marketing-site/marketing-site-design.md` § *Cascade Concerns*: drift between site content and the HLD/plugin LLDs is a coherence-signal failure under HLD Goal 4. This bootstrap segment makes that auditable under `/arrow-maintenance` alongside the plugins (satisfies the intent of `ONB-SITE-036`; the spec itself remains `[ ]` pending the named index entry being kept current as schema evolves).
+3. **Site is a real LID-on-LID arrow segment.** Per `docs/intent/onboarding/marketing-site/marketing-site-design.md` § *Content Maintenance and Review*: drift between site content and the HLD/plugin LLDs is a coherence-signal failure under HLD Goal 4. This bootstrap segment makes that auditable under `/arrow-maintenance` alongside the plugins (satisfies the intent of `ONB-SITE-036`; the spec itself remains `[ ]` pending the named index entry being kept current as schema evolves).
 4. **`@spec` annotations and tests.** Section-level HTML comments in the page templates, the layout, the navigation, and the rings module cite the ONB-SITE specs they implement. `site/tests/site.test.js` checks the built pages and `site/tests/rings.test.js` checks the rings module's states, pacing, and static drawing; `ONB-SITE-132` (no sideways scroll at 360px) is checked in a browser, not in the suite.
 5. **SHA bookkeeping mismatch.** This doc's audited SHA (`527cf08c9150`) and `index.yaml`'s (`65a143750760`) disagree for the same 2026-06-07 audit — surfaced for the next `/arrow-maintenance` pass to reconcile; not repaired here.
 

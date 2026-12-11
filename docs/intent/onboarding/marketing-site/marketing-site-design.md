@@ -165,6 +165,10 @@ The landing page. It follows one feature request from the first screen to the la
 
 The hero's actions include "Read the source" beside Install; the page has no separate terminal call-to-action. The single-CTA discipline is preserved: "install and use" remains the only action the site asks for. The secondary label is "Read the source" rather than a generic "On GitHub" because the target audience trusts "read the source" as an invitation to inspect rather than as a download prompt.
 
+#### Markup read from the page source
+
+Two explainers mark their content so it can be read back from the page source. Each explainer's section carries an `id` (`narrowing`, `change`) and ends with a `<!-- /section:NAME -->` comment. A quoted file is a `<figure class="file">` whose `<figcaption>` is the file's path and whose `<pre>` holds the quoted lines. The change request is the `<p>` of the change explainer's first `<div class="bubble">`, after its `<span class="who">`.
+
 #### The rings drawing
 
 One drawing carries the home page's picture of narrowing, in the hero and in both explainers. It draws every program that would satisfy the request as a dot in a field, and each level of design as a ring around the dots it still allows. The rings are rounded rectangles with the corner proportions of the logo's tiles, so the drawing reads as part of the same family as the logo.
@@ -212,6 +216,8 @@ Honest list of when LID is the wrong choice. Starting set (to be refined from re
 
 The page frames these as *fit problems*, not deficiencies in LID. A user who recognizes their own project in this list is served better by seeing "LID is not for you" than by adopting and finding out later. The page h1 names the tradeoff in the site's single cost word: *"When the price isn't worth it."*
 
+The list changes with user feedback (issues, surveys, case studies), not with changes to the HLD. When feedback reveals a genuine non-fit the HLD did not anticipate, the HLD changes too.
+
 ### Page: Tour
 
 The newcomer tour's five steps and its topics as one page, at `/tour`, and one of the site's six top-level pages. The introduction LID offers inside the agent (the `tour` segment) has readers who would rather leave the agent to read it, and hosts without a plugin system reach the tour most simply through a link. The offer card in the agent links here, and the Start page links here for a reader who wants to see how LID works before installing it.
@@ -223,6 +229,7 @@ The newcomer tour's five steps and its topics as one page, at `/tour`, and one o
 - **A sidebar for quick navigation.** On a wide screen, a sidebar on the left of the content links to each step, to "Going further", and to each topic, and stays in view as the page scrolls. On a narrow screen, the same links sit in a collapsible list above the content, so the page never gets squeezed into two columns.
 - **The page says which LID version** its content comes from, taken from the plugin manifest at the commit being built.
 - **Fenced code is colored the way the tour expects from a host**: a `diff` fence in red and green, and language-tagged fences in syntax colors, in both themes.
+- **Checked by eye when the steps change.** The page rebuilds from the tour's files, and no build check sees how it renders, so a change to the tour's steps is checked on the page in both themes.
 - **The page's claims and words are the tour's.** The `tour` segment traces the claims to the HLD and holds the text to its own word rules, so the site's copy rules for its other pages do not apply to it. The site's other pages keep any claim they share with the tour consistent with it.
 
 ## Visual identity
@@ -328,27 +335,27 @@ Rendered at build time. Client-side mermaid rendering is rejected because it add
 
 ### Asciinema
 
-Embedded via asciinema.org's official embed snippet. Self-hosting the asciicast player was considered and rejected — the file sizes are small enough that CDN cost is not a concern, and the embed handles the player UI, keyboard controls, and accessibility for free. The published recording's `.cast` file is committed at `site/recordings/cascade.cast` beside the log of the take it came from (`cascade.take.json`), which also records the asciinema.org address the recording was uploaded to, so the recording's origin stays in the repository and the embed can be checked against it. The embed opens on the poster frame the log names, the request typed into Claude Code, so a reader who hasn't pressed play sees what the recording is about rather than a frame from the middle of the session. The `cascade-recording` tool makes each take; the maintainer picks one and uploads it.
+Embedded via asciinema.org's official embed snippet. Self-hosting the asciicast player was considered and rejected — the file sizes are small enough that CDN cost is not a concern, and the embed handles the player UI, keyboard controls, and accessibility for free. The published recording's `.cast` file is committed at `site/recordings/cascade.cast` beside the log of the take it came from (`cascade.take.json`), which also records the asciinema.org address the recording was uploaded to, so the recording's origin stays in the repository and the embed can be checked against it. The embed opens on the poster frame the log names, the request typed into Claude Code, so a reader who hasn't pressed play sees what the recording is about rather than a frame from the middle of the session. The `cascade-recording` tool makes each take; the maintainer picks one and uploads it. When the skills no longer behave as the recording shows, the maintainer makes new takes and publishes one.
 
-## Cascade Concerns
+## Relies on
 
-The site is downstream of the HLD and the plugin LLDs. Changes propagate as follows:
+The HLD and the `onboarding` sub-HLD reach the site through the tree (see *Upstream Trace* and References). The site also describes and presents what other nodes decide:
 
-- **HLD change** — site content is reviewed for claim drift (modes, framing, goals, non-goals). Drift is a coherence signal the dogfooding check catches.
-- **LLD change** — the Start page's path descriptions are reviewed (they describe `/linked-intent-dev`, `/update-lid`, `/map-codebase`, and `/lid-coach` behavior at a high level). If a command's behavior changes materially, the Start page must cascade. A new or promoted core skill is itself an LLD-level change that cascades here — the onboarding surface lists the core skill roster, so a change to that roster (as when `/lid-coach` joined the core plugin) must reach this segment.
-- **Skill behavior change** — the asciinema demo is reviewed for currency. If the demo shows behavior the skills no longer produce, the maintainer makes new takes with the `cascade-recording` tool and publishes one.
-- **Home example change** — when a card's quoted file text or the change request changes, the `cascade-recording` segment's trial project changes in the same change.
-- **`tour` change** — the Tour page rebuilds from `tour.md` and `tour-topics.md`. When the tour's steps change, the page is checked by eye in both themes.
-- **Anti-patterns change** — driven by user feedback (issues, surveys, case studies), not by HLD changes. Anti-patterns cascade *up* into the HLD only if the feedback reveals a genuine non-fit the HLD didn't anticipate.
-
-The site is therefore a legitimate arrow segment in the LID-on-LID dogfooding claim. Drift between the site and the HLD/LLDs falls under Goal 4's coherence signal.
-
-Once `docs/arrows/` is bootstrapped for this repository, the site appears as a **named segment** in `docs/arrows/index.yaml` (`ONB-SITE-036`) — on the same footing as the `linked-intent-dev` and `arrow-maintenance` plugin segments. The segment is auditable under `/arrow-maintenance` alongside the rest of the arrow, which is what makes Goal 5's claim about the onboarding surface operational: coherence here is checked by the same mechanism that checks everything else.
+- The Quickstart and the Start page present the core plugin's skills (`linked-intent-dev` § Plugin Structure). Unpinned.
+- The Start page's Greenfield path says `/linked-intent-dev` sets LID up in its first phase (`core`, Phase 1 bootstrap, LID-CORE-008). Unpinned.
+- The change explainer and the recording show the workflow checking a change against the levels above it, stopping for review at each level, and following a requirement's ID to its test and code (`core` § Workflow checkpoints, § Cascade discipline; LID-CORE-005). Unpinned.
+- The Start page's Scoped path says `/update-lid` moves a project to Full mode (`update-lid` § Mode transitions). Unpinned.
+- The Start page's Brownfield path runs `/map-codebase` and warns that it is costly (`map-codebase` § Invocation). Unpinned.
+- The Start page's Evaluating and Greenfield paths mention `/lid-coach` as the skill that reviews a running LID project (`lid-coach` § Intent). Unpinned.
+- The Quickstart and the README give the install commands, which name the marketplace and its plugins (`project-structure` § Plugin marketplace manifests; PROJ-STRUCT-028, PROJ-STRUCT-029). Unpinned.
+- The README and the home page's ecosystem section link to `EXTENSIONS.md` and the canonical topic as the sign that projects build on LID (`extensions` § The discovery convention, § `EXTENSIONS.md`; EXT-001, EXT-005). Unpinned.
+- The home page embeds the take the maintainer published of the change explainer's change in the trial project, opening on the poster frame its log names (`cascade-recording` § The trial project, § What a take leaves; ONB-REC-036, ONB-REC-037, ONB-REC-047). Pinned by "embeds the committed recording of the change explainer's change" in `site/tests/site.test.js`.
+- The Tour page renders the steps and topics from `tour.md` and `tour-topics.md`, leaving out the parts they mark as agent-only (`tour` § Component Variant, § The tour page; ONB-TOUR-001, ONB-TOUR-004). Unpinned.
 
 ## Content Maintenance and Review
 
 - **Build CI.** GitHub Actions runs on PRs that touch `site/` — link-check, mermaid render, markdown lint. A failing build blocks merge.
-- **Scheduled dogfooding review.** The `arrow-maintenance` overlay, once bootstrapped for this repo, includes the site as a segment. Periodic audits catch drift.
+- **Scheduled dogfooding review.** The site is a named segment in `docs/arrows/index.yaml` (`ONB-SITE-036`), on the same footing as the plugin segments, so it is a segment in the LID-on-LID dogfooding claim and `/arrow-maintenance` audits it alongside the rest of the arrow. Periodic audits catch drift between the site and the HLD and LLDs, which falls under Goal 4's coherence signal. That is what makes Goal 5's claim about the onboarding surface operational: coherence here is checked by the same mechanism that checks everything else.
 - **Owner.** The site has one owner (the repo maintainer) rather than distributed authorship. Community contributions via PR are welcome; ownership keeps voice consistent.
 
 ## Decisions & Alternatives
@@ -448,7 +455,8 @@ Once `docs/arrows/` is bootstrapped for this repository, the site appears as a *
 
 ## References
 
-- `docs/high-level-design.md` — Goal 3, Architecture § Distribution, Key Design Decisions § The arrow for LID itself.
+- `docs/high-level-design.md` — Goals 3, 4, and 5; Approach § Linkage-based Intent Tracking; Target Users § Adoption modes; Non-Goals; Architecture § Distribution; Key Design Decisions § The arrow for LID itself.
+- `docs/intent/onboarding/onboarding-design.md` — the parent sub-HLD: the reader, the claims rule, the voice, the shared example, and the rule for content the site presents.
 - `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — cascade discipline, skill behaviors the Start page describes.
 - `docs/intent/arrow-maintenance/arrow-maintenance-design.md` — the brownfield onboarding story the Start page surfaces.
 - `docs/intent/onboarding/tour/tour-design.md` — the newcomer tour whose steps the Tour page renders, and whose offer card links to it.

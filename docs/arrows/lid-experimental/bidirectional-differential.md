@@ -16,7 +16,7 @@ The first `lid-experimental` experiment — audits EARS↔code coherence by spaw
 - `docs/intent/lid-experimental/lid-experimental-design.md` § Active Experiments / bidirectional-differential (parent container's pointer)
 
 ### EARS
-- `docs/intent/lid-experimental/bidirectional-differential/bidirectional-differential-specs.md` (22 specs, prefix `EXP-BIDIFF-*`)
+- `docs/intent/lid-experimental/bidirectional-differential/bidirectional-differential-specs.md` (23 specs, prefix `EXP-BIDIFF-*`)
 
 ### Tests / Evals
 - `plugins/lid-experimental/skills/bidirectional-differential/evals/evals.json` (3 baseline fixtures: `bd-coherent-bounded-matrix`, `bidirectional-drift-missing-subdecision`, `b-only-drift-unstated-invariant`)
@@ -43,9 +43,9 @@ The first `lid-experimental` experiment — audits EARS↔code coherence by spaw
 
 | Category | Spec range | Implemented | Active gap | Deferred |
 |---|---|---|---|---|
-| All BIDIFF | EXP-BIDIFF-001..023 (no -004) | 22 | 0 | 0 |
+| All BIDIFF | EXP-BIDIFF-001..024 (no -004) | 21 | 2 | 0 |
 
-**Summary:** 22 of 22 active specs implemented. Reconciled in this audit run — markers had been stale since commit `b64c439`.
+**Summary:** 21 of 23 active specs implemented; EXP-BIDIFF-023 as revised and 024 (findings the design docs settle are marked and offered as one repair change; #81/#135) are not yet in the skill. Reconciled in this audit run — markers had been stale since commit `b64c439`.
 
 ## Key Findings
 

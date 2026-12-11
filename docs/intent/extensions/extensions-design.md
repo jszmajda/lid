@@ -30,12 +30,14 @@ An extension author makes a project discoverable by:
 
 The convention is intentionally thin — a topic plus a link, no manifest, schema, or registration step. `lid` is **not** the canonical topic: it is too generic and collides with unrelated uses; `linked-intent-development` is unambiguous. (The canonical example extension, `EtaCassiopeia/lid-tooling`, already carries both topics and links back; the convention canonicalizes on the specific one.)
 
+The core repository's topic is a GitHub setting rather than a file, so no search of the repository finds it: a change to the canonical topic changes the core repository's topic and `EXTENSIONS.md`'s instructions for authors in the same change.
+
 ### `EXTENSIONS.md`
 
 A curated, repository-root showcase of notable third-party extensions. It does two jobs:
 
 - **Helps users find tooling** the minimal core does not provide.
-- **Shows the community is real** — a trust signal `marketing-site` draws on (see Cascade).
+- **Shows the community is real** — a trust signal `marketing-site` draws on.
 
 It also documents the convention itself ("how to make your extension discoverable / get listed"), so one page serves both readers and authors. Entries are maintainer-curated (editorial), not auto-generated and not an approval gate on discovery.
 
@@ -44,14 +46,6 @@ It also documents the convention itself ("how to make your extension discoverabl
 ## Component Variant
 
 Content artifact (`HLD → LLD → EARS → content + assets`), matching `marketing-site` and `project-structure`. Verification is build-time structural checks (link integrity in `EXTENSIONS.md`) plus dogfooding review when the convention or the ecosystem stance changes. There is no runtime to assert against.
-
-## Cascade
-
-- **`marketing-site`** surfaces the ecosystem as a **social-proof / trust signal** (evidence LID is in real use) and links to `EXTENSIONS.md` / the topic. That framing is owned by `marketing-site`; this segment owns the substance it points at. When `EXTENSIONS.md` or the convention changes materially, the marketing surface is reviewed.
-- **Canonical topic change** → `EXTENSIONS.md`'s "how to get discovered" section, the core repository's own topic, and the `marketing-site` link update together.
-- **HLD Architecture § 3 (third-party ecosystem stance) change** → this LLD and `EXTENSIONS.md` are reviewed for drift.
-
-The segment is a leaf; nothing downstream depends on it.
 
 ## Decisions & Alternatives
 

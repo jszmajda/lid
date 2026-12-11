@@ -129,7 +129,7 @@ The topics are listed under plain-word titles, and each topic introduces LID's t
 |---|---|
 | Why it works | how the levels narrow the possible solutions down to the one you want |
 | How the design is organized | the design tree, and when a part gets its own sub-HLD; tenets in more depth; decision docs and Decisions rows; writing documents a newcomer can read without the conversation that produced them; where product documents such as PRDs fit |
-| How changes move | cascade, and why it pauses between segments; bug fixes, which follow the same chain |
+| How changes move | cascade: how a change is carried into everything that relies on it, and why the agent stops to ask before deciding something new for another part of the project; bug fixes, which follow the same chain |
 | How checking works | who checks each level (the person, a blind reader, a delegated inspector, a pull-request review); letting some judgment go; capability flags |
 | How much of a project uses LID | Full and Scoped modes |
 | Tools for bigger or older projects | `/map-codebase`; the arrow-maintenance overlay and its audits; `/update-lid`; `/lid-coach` |
@@ -253,25 +253,19 @@ On these hosts the workflow reaches the agent through the vendored workflow doc 
 
 On these hosts a person sets LID up by hand from `docs/setup.md`, with no setup skill to make the offer. So `docs/setup.md` links to the tour page for the person doing the setup, and the in-agent offer on these hosts is the one at the start of a person's change, under the same memory condition as on plugin hosts.
 
-## Cascade
+## Relies on
 
-Upstream:
+Each topic explains one capability and traces its claims to the design doc of the node that owns it (*Going further*).
 
-- **HLD.** Goal 5, the tenets *Friendly over exacting when introducing LID* and *Introduce LID fast*, and the Key Design Decisions *Introducing LID inside the agent* and *Harness capabilities* are this segment's direct sources. A change to any of them reviews this LLD.
-- **The workflow (`LID-CORE`).** The tour describes how the workflow behaves. A change to when or how the workflow pauses, what a level holds, or how a change flows down reviews `tour.md` and the notes in the same change.
-- **The segments whose capabilities the topics describe.** A change that adds, retires, or changes a capability reviews its topic in the same change. In `docs/arrows/index.yaml`, `tour` is blocked by `linked-intent-dev`, `arrow-maintenance`, and `lid-experimental`.
-
-Downstream:
-
-- **`marketing-site`** builds its tour page from `tour.md` and `tour-topics.md`, and may mention the tour on its paths for new users once the tour ships. In the index, `tour` blocks `marketing-site`.
-
-Cascade notes into segments that point at this one without depending on its specs. Each owns its own requirements for *when*, derived from the HLD, and a passage that points to `tour-offer.md`, so a change to the tour's wording or answer handling does not reach them:
-
-- **`core` (`LID-CORE`)**: the offer in Phase 1 bootstrap and at the start of a joining person's change; the notes during the first change; noticing requests for the tour or a topic at any time, through a clause in the workflow skill's description.
-- **`update-lid` (`LID-UPDATE`)**: the offer on projects without LID directives, and none when the caller already decided the mode or the workflow applies the bootstrap inline.
-- **`map-codebase` (`SCALE-MAP`)**: the offer at its first message, once its check confirms a mapping will run. It reaches `tour-offer.md` by loading the `linked-intent-dev` skill, whose references hold it.
-- **`packaging-checks`**: `tour.md` and `tour-topics.md` stay out of the workflow skill's reference list.
-- **`project-structure`**: `docs/setup.md` links to the tour page for a person setting LID up by hand on a host without a plugin system.
+- The opening and the notes describe how the workflow stops for review at each level, what each level holds, and how a change flows down, and the topics on cascade, bug fixes, who checks each level, letting some judgment go, and decision docs explain the workflow's handling of each (`core` § Workflow checkpoints, § Specification and inspection instruments, § Recording a settled choice, § Cascade discipline, § Bug fixes; LID-CORE-005). Unpinned.
+- The topics on Full and Scoped modes and on capability flags explain them (`linked-intent-dev` § Mode Detection Mechanics, § Capability Flags). Unpinned.
+- The topic on `/update-lid`, and the topic on the vendored workflow doc for tools without a plugin system, explain them (`update-lid` § Intent, § Workflow-doc vendoring and sync). Unpinned.
+- The topic on `/lid-coach` explains it (`lid-coach` § Intent). Unpinned.
+- The topic on the arrow-maintenance overlay explains the overlay (`arrow-maintenance` § The `docs/arrows/` Overlay). Unpinned.
+- The same topic explains the overlay's audits (`maintenance` § Audit). Unpinned.
+- The topic on `/map-codebase` explains it (`map-codebase` § Intent). Unpinned.
+- The topic on review depth explains the experiment (`review-depth` § Declaring a review depth). Unpinned.
+- The topic on the blind differential explains the experiment (`bidirectional-differential` § Mechanism). Unpinned.
 
 ## Decisions & Alternatives
 

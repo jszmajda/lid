@@ -1,0 +1,122 @@
+{
+ "run10": [
+  "b1-pagesize",
+  "baseline",
+  0
+ ],
+ "run04": [
+  "b1-pagesize",
+  "baseline",
+  1
+ ],
+ "run05": [
+  "b1-pagesize",
+  "baseline",
+  2
+ ],
+ "run07": [
+  "b1-pagesize",
+  "treatment",
+  0
+ ],
+ "run01": [
+  "b1-pagesize",
+  "treatment",
+  1
+ ],
+ "run23": [
+  "b1-pagesize",
+  "treatment",
+  2
+ ],
+ "run15": [
+  "b2-password",
+  "baseline",
+  0
+ ],
+ "run19": [
+  "b2-password",
+  "baseline",
+  1
+ ],
+ "run11": [
+  "b2-password",
+  "baseline",
+  2
+ ],
+ "run09": [
+  "b2-password",
+  "treatment",
+  0
+ ],
+ "run00": [
+  "b2-password",
+  "treatment",
+  1
+ ],
+ "run08": [
+  "b2-password",
+  "treatment",
+  2
+ ],
+ "run02": [
+  "c4-rulebook",
+  "baseline",
+  0
+ ],
+ "run13": [
+  "c4-rulebook",
+  "baseline",
+  1
+ ],
+ "run18": [
+  "c4-rulebook",
+  "baseline",
+  2
+ ],
+ "run20": [
+  "c4-rulebook",
+  "treatment",
+  0
+ ],
+ "run12": [
+  "c4-rulebook",
+  "treatment",
+  1
+ ],
+ "run06": [
+  "c4-rulebook",
+  "treatment",
+  2
+ ],
+ "run22": [
+  "a3-overdue",
+  "baseline",
+  0
+ ],
+ "run14": [
+  "a3-overdue",
+  "baseline",
+  1
+ ],
+ "run03": [
+  "a3-overdue",
+  "baseline",
+  2
+ ],
+ "run16": [
+  "a3-overdue",
+  "treatment",
+  0
+ ],
+ "run21": [
+  "a3-overdue",
+  "treatment",
+  1
+ ],
+ "run17": [
+  "a3-overdue",
+  "treatment",
+  2
+ ]
+}
