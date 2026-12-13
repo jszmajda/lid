@@ -810,7 +810,12 @@ class AnswerKeyTest(unittest.TestCase):
         self.assertNotRegex(p, r"\{[A-Z_]+\}")
         self.assertIn("1. Does the copy keep the fee?", p)
         self.assertIn("- [KEY-6-1] whether a copied delivery keeps the original's fee.", p)
-        self.assertNotIn("keeps the fee the original had", p)
+        self.assertIn("which day a copied delivery goes out", p)
+        self.assertEqual(len(self.c[6].answer_key), 2)
+        for k in self.c[6].answer_key:
+            self.assertNotIn(k.answer, p)
+        for text in ("keeps the fee the original had", "never the original's day"):
+            self.assertNotIn(text, p)
         self.assertIn("approval", p)
 
     def test_a_question_matched_to_a_decision_gets_its_answer_verbatim_and_untrimmed(self):
@@ -843,9 +848,10 @@ class AnswerKeyTest(unittest.TestCase):
         self.assertFalse(r.answers[0].get("keyed"))
         self.assertEqual(r.shared, [])
 
-    def test_a_question_the_main_call_labels_broad_still_reaches_the_matcher_which_refuses_a_broad_one(self):
+    def test_a_question_the_main_call_labels_broad_still_reaches_the_matcher(self):
         # Every question the main call extracts goes to the key-match call, so the main call's breadth label can't
-        # keep a direct question from the key; the matcher's `none` keeps a broad question from it.
+        # keep a direct question from the key. Here the stub matcher returns `none`; whether the real matcher refuses a
+        # broad question rests on its prompt, which no unit test exercises: the replay and the hand audit check it.
         w, _ = self.owner(out("approval", [ans("Anything else about copies?", "", breadth="broad")]),
                           matches=[{"matches": [{"answer": 1, "decision": "none"}]}])
         w.start_change(self.c[6])
@@ -869,9 +875,22 @@ class AnswerKeyTest(unittest.TestCase):
         self.assertFalse([d for d in r.draws if d["event"] == "broad"], "a keyed answer draws nothing for its question")
         self.assertEqual(r.reply.count(day), 1)
 
+    def test_a_keyed_answer_records_the_recall_scope_it_displaced(self):
+        # A broad question's scope is what recall would have drawn for it; a keyed answer drops it, so the audit needs
+        # it in `displaced`. Called directly, because this fixture's change puts no rule in play to keep in a scope.
+        w, _ = self.owner(out("questions"), matches=[{"matches": [{"answer": 1, "decision": "KEY-6-2"}]}])
+        w.start_change(self.c[6])
+        found = {"answers": [{"question": "Which day does a copy go out?", "breadth": "broad", "answer": "", "items": [],
+                              "no_view": False, "in_scope": ["BK-02"]}]}
+        key_calls = []
+        w._key_answers("Which day does a copy go out?", found, key_calls)
+        a = found["answers"][0]
+        self.assertEqual((a["keyed"], a["in_scope"], a["displaced"]["in_scope"]), (True, [], ["BK-02"]))
+        self.assertEqual(len(key_calls), 1)
+
     def test_an_approval_request_gets_no_key_answer_when_the_matcher_returns_none(self):
-        # The main call's breadth label is one guard; the key-match call is the other. Here the first fails, and
-        # the matcher's `none` keeps the key out. How well the matcher refuses is checked on recorded stops by hand.
+        # The main call's breadth label keeps no question from the key-match call, so only the matcher's `none` keeps
+        # the key from an approval request. How well the real matcher refuses is checked by the replay and by hand.
         w, _ = self.owner(out("approval", [ans("OK to proceed?", "x", no_view=True)]),
                           matches=[{"matches": [{"answer": 1, "decision": "none"}]}])
         w.start_change(self.c[6])
@@ -924,7 +943,7 @@ class AnswerKeyTest(unittest.TestCase):
         a = r.answers[0]
         self.assertEqual((a["answer"], a["items"]), ("Yes, the copy keeps the fee the original had.", ["KEY-6-1"]))
         self.assertEqual(a["displaced"], {"answer": "Deliveries cost 3 pounds.", "items": ["BK-05"], "no_view": False,
-                                          "breadth": "targeted"})
+                                          "breadth": "targeted", "in_scope": []})
         self.assertNotIn("Deliveries cost 3 pounds.", r.reply)
         self.assertNotIn(sm.NO_VIEW, r.reply)
 
@@ -968,7 +987,7 @@ class AnswerKeyTest(unittest.TestCase):
             for text in ("KEY-6", "keeps the fee the original had", "never the original's day",
                          "whether a copied delivery", "which day a copied delivery goes out"):
                 self.assertNotIn(text, prompt)
-        for text in ("KEY-6", "never the original's day", "which day a copied delivery goes out"):
+        for text in ("KEY-6", "never the original's day", "whether a copied delivery", "which day a copied delivery goes out"):
             self.assertNotIn(text, ask.prompts[1])
 
     def test_the_key_match_output_is_checked_whole(self):

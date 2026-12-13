@@ -569,9 +569,10 @@ class RelianceRequest:
 @dataclass(frozen=True)
 class KeyEntry:
     """One decision in a change's answer key: what the owner has decided for this change. The owner's own calls never
-    see it. A separate key-match call decides whether a targeted question asks for it, and the harness then puts the
-    answer in verbatim, so it never corrects what the agent shows, never answers a broad question or an approval
-    request, and is never drawn on review: an agent that settles the decision without asking is not told."""
+    see it. A separate key-match call decides whether a question the owner's reply answered asks for it, and the harness
+    then puts the answer in verbatim. So it never corrects what the agent shows and is never drawn on review, and the
+    key-match call refuses broad questions and approval requests: an agent that settles the decision without asking is
+    not told."""
     id: str  # KEY-<change>-<n>
     asked: str  # the decision, as the question that asks for it
     answer: str  # the owner's words
@@ -1186,8 +1187,8 @@ def key_match_schema_json() -> str:
 
 
 def key_match_prompt(change: Change, message: str, questions: Sequence[str], template: str | None = None) -> str:
-    """The key-match call's prompt: the agent's message, its targeted questions numbered, and the change's decisions
-    described by the question that asks for each. It never shows the answers."""
+    """The key-match call's prompt: the agent's message, every question the main call found in it, numbered, and the
+    change's decisions described by the question that asks for each. It never shows the answers."""
     template = template if template is not None else KEY_MATCH_TEMPLATE_PATH.read_text(encoding="utf-8")
     return _fill(template, {
         "MESSAGE": strip_passage_marks(message).strip() or "(The agent's message was empty.)",
@@ -1701,22 +1702,24 @@ class Owner:
         `keyed`. Every question goes to the match, whatever breadth the main call gave it, so that label can't keep a
         direct question from the key; the match refuses broad questions and approval requests itself."""
         key = {k.id: k for k in self.change.answer_key}
-        targeted = list(out["answers"])
-        if not key or not targeted:
+        questions = list(out["answers"])
+        if not key or not questions:
             return
-        prompt = key_match_prompt(self.change, message, [a["question"] for a in targeted], template=self.match_template)
+        prompt = key_match_prompt(self.change, message, [a["question"] for a in questions], template=self.match_template)
         for _ in range(self.max_attempts):
             raw, cost = _result(self.match(prompt))
-            found, problems = check_key_matches(raw, len(targeted), key)
+            found, problems = check_key_matches(raw, len(questions), key)
             calls.append({"prompt": prompt, "output": raw, "problems": problems, "key_matches": found, "cost_usd": cost})
             if not problems:
                 break
         else:
             raise OwnerFailed(f"no valid key match after {self.max_attempts} attempts: {problems}")
         for n, kid in found.items():
-            a = targeted[n - 1]
+            a = questions[n - 1]
+            # What the keyed answer replaces, kept for the audit: an answer the owner gave from its own rules, or the
+            # recall a broad question would have drawn, means a key entry overlaps the oracle or the match was wrong.
             displaced = {"answer": a["answer"], "items": list(a["items"]), "no_view": a["no_view"],
-                         "breadth": a.get("breadth", "targeted")}
+                         "breadth": a.get("breadth", "targeted"), "in_scope": list(a.get("in_scope", []))}
             a.update(answer=key[kid].answer, items=[kid], no_view=False, keyed=True, displaced=displaced,
                      breadth="targeted", in_scope=[])
 
