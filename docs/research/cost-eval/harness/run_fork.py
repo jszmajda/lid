@@ -73,6 +73,7 @@ class Deps:
     touch: Callable | None = None
     trim: Callable | None = None
     check: Callable | None = None  # the owner's completion check
+    match: Callable | None = None  # the owner's key-match call, for a change with an answer key
     install_lid: Callable = trajectory.install_lid
 
 
@@ -280,7 +281,7 @@ def _role_calls(owner_model: str, costs: list[float]):
             return r.structured, cost
         return run
     return (call(simulator.schema_json()), call(simulator.touch_schema_json()), call(simulator.trim_schema_json()),
-            call(simulator.completion_schema_json()))
+            call(simulator.completion_schema_json()), call(simulator.key_match_schema_json()))
 
 
 def main(argv=None, *, deps: Deps | None = None) -> int:
@@ -427,14 +428,14 @@ def main(argv=None, *, deps: Deps | None = None) -> int:
         return 0
 
     costs: list[float] = []
-    ask, touch, trim, check = deps.ask, deps.touch, deps.trim, deps.check
+    ask, touch, trim, check, match = deps.ask, deps.touch, deps.trim, deps.check, deps.match
     if ask is None:
-        ask, touch, trim, check = _role_calls(args.owner_model, costs)
+        ask, touch, trim, check, match = _role_calls(args.owner_model, costs)
     # Each change forks from the final snapshot, so no earlier change happened: the owner holds the start's narrative
     # and items and this change's own, never another change's.
     owner = simulator.Owner(oracle=oracle, brief=brief, policy=args.policy, replicate=args.replicate, ask=ask,
                             touch=touch, trim=trim, model=owner_model, owner_items=owner_items, only_change=True,
-                            check=check)
+                            check=check, match=match)
     session = executor.ContainerSession(image=image, workspace_volume=ws_vol, config_volume=cfg_vol,
                                         model=args.model, claude_code_version=CLAUDE_CODE,
                                         expected_plugins=frozenset(arm.plugins), effort=args.effort,

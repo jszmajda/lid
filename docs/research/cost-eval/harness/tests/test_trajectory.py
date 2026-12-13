@@ -233,7 +233,7 @@ class ChangeLoopTest(unittest.TestCase):
         self.assertEqual([c["cost_usd"] for c in rec["calls"]], [0.03])
         self.assertEqual([c["cost_usd"] for c in rec["touch_calls"]], [0.01])
         self.assertIn("## What to report", rec["touch_calls"][0]["prompt"])
-        self.assertEqual(rec["costs"], {"main": 0.03, "touch": 0.01, "trim": 0.0, "check": 0.0})
+        self.assertEqual(rec["costs"], {"main": 0.03, "touch": 0.01, "trim": 0.0, "check": 0.0, "key_match": 0.0})
         self.assertEqual(rec["check_calls"], [])  # no owner check configured here
         self.assertEqual(r.owner[0]["costs"], rec["costs"])
         self.assertNotIn("touch_calls", r.owner[0])  # prompts stay in the per-stop file, as main calls do

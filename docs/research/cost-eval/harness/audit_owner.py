@@ -53,7 +53,8 @@ def main(argv=None) -> int:
         n = int(path.parent.name.split("-")[1])
         scripted = script[n].redirect.text if rec.get("redirect_event") == "delivered" and n in script and script[n].redirect else None
         # The judge is told which recall lines the harness drew, and for which items, so it licenses them.
-        jobs.append((path, rec, simulator.judge_prompt(prompt, rec["reply"], scripted, recalled=rec.get("recalled") or [])))
+        jobs.append((path, rec, simulator.judge_prompt(prompt, rec["reply"], scripted, recalled=rec.get("recalled") or [],
+                                                         keyed=[a for a in rec.get("answers") or [] if a.get("keyed")])))
 
     def go(job):
         path, rec, prompt = job

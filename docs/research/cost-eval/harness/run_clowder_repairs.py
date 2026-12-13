@@ -207,13 +207,13 @@ def _run_one(args, deps: rf.Deps) -> int:
     owner_model = owner_model_from_arg(None) if not arm_meta.get("owner_model_config") else \
         simulator.OwnerModel.from_config(arm_meta["owner_model_config"])
     costs: list[float] = []
-    ask, touch, trim, check = deps.ask, deps.touch, deps.trim, deps.check
+    ask, touch, trim, check, match = deps.ask, deps.touch, deps.trim, deps.check, getattr(deps, "match", None)
     if ask is None:
-        ask, touch, trim, check = rf._role_calls(arm_meta["owner_model"], costs)
+        ask, touch, trim, check, match = rf._role_calls(arm_meta["owner_model"], costs)
     replicate = f"{arm_meta['replicate']}{FIX}{args.item}"
     owner = simulator.Owner(oracle=oracle, brief=brief, policy=arm_meta["policy"], replicate=replicate, ask=ask,
                             touch=touch, trim=trim, model=owner_model, owner_items=owner_items, only_change=True,
-                            check=check)
+                            check=check, match=match)
     trajectory.restore_owner_state(owner, json.loads(state_path.read_text()))
     out.mkdir(parents=True, exist_ok=True)
     meta = {**{k: arm_meta.get(k) for k in ("fork_of", "arm", "seed", "change", "repeat", "model", "effort", "claude_code",

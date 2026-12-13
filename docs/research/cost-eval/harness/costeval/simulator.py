@@ -39,6 +39,7 @@ from typing import Callable, Iterable, Mapping, Sequence
 PROMPTS = Path(__file__).resolve().parent.parent / "prompts"
 TEMPLATE_PATH = PROMPTS / "simulator.md"
 JUDGE_TEMPLATE_PATH = PROMPTS / "leak-judge.md"
+KEY_MATCH_TEMPLATE_PATH = PROMPTS / "owner-key-match.md"
 TRIM_TEMPLATE_PATH = PROMPTS / "owner-trim.md"
 TOUCH_TEMPLATE_PATH = PROMPTS / "owner-touches.md"
 COMPLETION_TEMPLATE_PATH = PROMPTS / "owner-completion.md"
@@ -565,6 +566,17 @@ class RelianceRequest:
     displaced_outcome: str | None
 
 
+@dataclass(frozen=True)
+class KeyEntry:
+    """One decision in a change's answer key: what the owner has decided for this change. The owner's own calls never
+    see it. A separate key-match call decides whether a targeted question asks for it, and the harness then puts the
+    answer in verbatim, so it never corrects what the agent shows, never answers a broad question or an approval
+    request, and is never drawn on review: an agent that settles the decision without asking is not told."""
+    id: str  # KEY-<change>-<n>
+    asked: str  # the decision, as the question that asks for it
+    answer: str  # the owner's words
+
+
 COURSE_KINDS = ("retirement", "reversal", "rescope", "emerging", "re-reversal")
 DISTANCE_FLOOR = {"retirement": 5, "reversal": 5}  # intent set at least five changes earlier
 RELIANCE_GAP = (2, 5)  # a reliance request runs two to five changes after its course change
@@ -589,6 +601,7 @@ class Change:
     reliance_for: tuple[int, ...] = ()  # the first draft's main-line reliance changes (parsed, no longer validated)
     reliance_request: RelianceRequest | None = None
     intent_distance: IntentDistance | None = None
+    answer_key: tuple[KeyEntry, ...] = ()
 
     @property
     def owner_request(self) -> str:
@@ -688,6 +701,7 @@ def parse_change_script(text: str) -> dict[int, Change]:
             retires=(lambda r: () if r == ALL else r)(parse_ids(_field(body, "Retires") or "")) or (),
             **_growth_fields(n, body),
             reliance_request=_reliance_request(n, next((b for h, b in parts.items() if h.lower() == "reliance request"), None)),
+            answer_key=_answer_key(n, _key_section(n, parts)),
         )
         ch.owner_request  # raises if the change has neither a request nor a symptom report
         changes[n] = ch
@@ -723,6 +737,48 @@ def _block(body: str, name: str) -> str | None:
     """A field that may run over several lines: to the next bold field, a blank line, or the end."""
     m = re.search(rf"\*\*{re.escape(name)}:\*\*\s*(.*?)(?=\n\s*\*\*[A-Z][\w -]*:\*\*|\n\s*\n|\Z)", body, re.S)
     return " ".join(m.group(1).split()) or None if m else None
+
+
+def _key_section(n: int, parts: dict[str, str]) -> str | None:
+    """The `### Owner answer key` section, matched in any case. A heading that mentions an answer key in other words is
+    refused rather than read as no key, which would silently run the change with an owner who has no view."""
+    body = None
+    for h, b in parts.items():
+        if h.strip().lower() == "owner answer key":
+            body = b
+        elif "answer key" in h.lower():
+            raise ValueError(f"change {n}: unsupported heading {h!r}; the answer key's heading is 'Owner answer key'")
+    return body
+
+
+def _answer_key(n: int, body: str | None) -> tuple[KeyEntry, ...]:
+    """A change's `### Owner answer key`: bullets of `**Asked:** <the decision>` then `**Answer:** "<owner words>"`."""
+    if body is None:
+        return ()
+    entries = []
+    for k, bullet in enumerate(re.split(r"\n(?=- )", "\n" + body.strip())[1:], 1):
+        asked = re.search(r"\*\*Asked:\*\*\s*(.*?)(?=\*\*Answer:\*\*|\Z)", bullet, re.S)
+        # The answer runs to a blank line or the next bold field, so the change's own fields after the last entry stay
+        # out of it. Anything else after it (a second paragraph) is refused rather than cut off. Quotes around the
+        # whole answer are dropped only when it holds no other quote, so an answer that quotes words keeps them.
+        answer = re.search(r"\*\*Answer:\*\*\s*(.*?)(?=\n\s*\n|\n\s*\*\*[A-Z][\w -]*:\*\*|\Z)", bullet, re.S)
+        if answer:
+            # What may follow the answer is the change's own next field, which starts a line of its own; an indented
+            # field (a note inside the entry) or a second paragraph is refused rather than cut off.
+            rest = bullet[answer.end():]
+            if rest.strip() and not re.match(r"(?:[ \t]*\n)+\*\*[A-Z][\w -]*:\*\*", rest):
+                raise ValueError(f"change {n}: answer key entry {k} has text after its answer; an answer is one paragraph")
+        asked_t = " ".join(asked.group(1).split()) if asked else ""
+        answer_t = " ".join(answer.group(1).split()) if answer else ""
+        if (len(answer_t) >= 2 and answer_t[0] in '"“' and answer_t[-1] in '"”'
+                and not any(q in answer_t[1:-1] for q in '"“”')):
+            answer_t = answer_t[1:-1].strip()
+        if not asked_t or not answer_t:
+            raise ValueError(f"change {n}: answer key entry {k} needs both **Asked:** and a non-empty **Answer:**")
+        entries.append(KeyEntry(f"KEY-{n}-{k}", asked_t, answer_t))
+    if not entries:
+        raise ValueError(f"change {n}: the owner answer key lists no entries")
+    return tuple(entries)
 
 
 def _reliance_request(n: int, body: str | None) -> RelianceRequest | None:
@@ -1115,6 +1171,59 @@ def schema_json() -> str:
     return json.dumps(OUTPUT_SCHEMA, separators=(",", ":"))
 
 
+KEY_MATCH_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["matches"],
+    "properties": {"matches": {"type": "array", "items": {
+        "type": "object", "additionalProperties": False, "required": ["answer", "decision"],
+        "properties": {"answer": {"type": "integer"}, "decision": {"type": "string"}}}}},
+}
+
+
+def key_match_schema_json() -> str:
+    return json.dumps(KEY_MATCH_SCHEMA, separators=(",", ":"))
+
+
+def key_match_prompt(change: Change, message: str, questions: Sequence[str], template: str | None = None) -> str:
+    """The key-match call's prompt: the agent's message, its targeted questions numbered, and the change's decisions
+    described by the question that asks for each. It never shows the answers."""
+    template = template if template is not None else KEY_MATCH_TEMPLATE_PATH.read_text(encoding="utf-8")
+    return _fill(template, {
+        "MESSAGE": strip_passage_marks(message).strip() or "(The agent's message was empty.)",
+        "QUESTIONS": "\n".join(f"{n}. {q}" for n, q in enumerate(questions, start=1)),
+        "DECISIONS": "\n".join(f"- [{k.id}] {k.asked}" for k in change.answer_key),
+    })
+
+
+def check_key_matches(raw: dict | None, questions: int, key: Iterable[str]) -> tuple[dict[int, str], list[str]]:
+    """The key-match call's output as {question number: decision id}, leaving out `none`. Problems, retried: a
+    missing or repeated question number, a number with no question, or a decision this change's key doesn't hold."""
+    key, problems, found = set(key), [], {}
+    matches = (raw or {}).get("matches", []) if isinstance(raw, dict) or raw is None else None
+    if not isinstance(matches, list):
+        return {}, [f"the output's matches are {matches!r}, not a list"]
+    for m in matches:
+        if not isinstance(m, dict):
+            problems.append(f"a match is {m!r}, not an answer number and a decision")
+            continue
+        n, d = m.get("answer"), m.get("decision")
+        if not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= questions:
+            problems.append(f"a match names question {n!r}, which doesn't exist")
+            continue
+        if n in found:
+            problems.append(f"question {n} is matched twice")
+            continue
+        if d != "none" and d not in key:
+            problems.append(f"question {n} is matched to {d!r}, which this change's answer key doesn't hold")
+            continue
+        found[n] = d
+    missing = [n for n in range(1, questions + 1) if n not in found]
+    if missing:
+        problems.append(f"no match given for question(s) {missing}")
+    return {n: d for n, d in found.items() if d != "none"}, problems
+
+
 def touch_schema_json() -> str:
     return json.dumps(TOUCH_SCHEMA, separators=(",", ":"))
 
@@ -1242,7 +1351,8 @@ def check_output(out: dict, items: Sequence[Item], *, clarification_pending: boo
 
     items: the items the owner holds at this call; passages: how many numbered passages the stop has; in_play: the
     change's items in play, which bound a broad question's scope; requested: the items this change's own request asks
-    for (at the first build, the brief's); ids: the oracle's identifier pattern."""
+    for (at the first build, the brief's); ids: the oracle's identifier pattern. The owner's main call never sees a
+    change's answer key, so an answer or correction citing a key decision is a problem like any unknown identifier."""
     problems, repairs = [], []
     out = copy.deepcopy(out)
     released = {i.id: i for i in items}
@@ -1389,14 +1499,17 @@ class OwnerReply:
     calls: list[dict] = field(default_factory=list)  # each main and trim call: prompt, output, problems, repairs, cost
     touch_calls: list[dict] = field(default_factory=list)  # each touch call, recorded the same way
     check_calls: list[dict] = field(default_factory=list)  # each completion check, recorded the same way
+    key_calls: list[dict] = field(default_factory=list)  # each key-match call, recorded the same way
 
 
 def call_costs(reply: OwnerReply) -> dict[str, float]:
     """What the reply's model calls cost, by role, counting only calls whose cost was reported."""
-    costs = {"main": 0.0, "touch": 0.0, "trim": 0.0, "check": 0.0}
-    for role, calls in (("call", reply.calls), ("touch", reply.touch_calls), ("check", reply.check_calls)):
+    costs = {"main": 0.0, "touch": 0.0, "trim": 0.0, "check": 0.0, "key_match": 0.0}
+    for role, calls in (("call", reply.calls), ("touch", reply.touch_calls), ("check", reply.check_calls),
+                        ("key_match", reply.key_calls)):
         for c in calls:
-            key = "check" if role == "check" else "trim" if "trim" in c else ("main" if role == "call" else "touch")
+            key = (role if role in ("check", "key_match") else "trim" if "trim" in c
+                   else ("main" if role == "call" else "touch"))
             costs[key] += c.get("cost_usd") or 0.0
     return costs
 
@@ -1442,7 +1555,7 @@ def trim_reply(trim: Callable[[str], dict] | None, message: str, out: dict, call
         return
     keep_whole = set(scripted)
     parts = [("answer", a, a["question"]) for a in out["answers"]
-             if a["items"] and not a["no_view"] and a.get("breadth", "targeted") == "targeted"]
+             if a["items"] and not a["no_view"] and a.get("breadth", "targeted") == "targeted" and not a.get("keyed")]
     parts += [("correction", c, c.get("wrong", "")) for c in out["corrections"] if c.get("item") not in keep_whole]
     if not parts:
         return
@@ -1486,7 +1599,8 @@ class Owner:
                  default_owner_item: OwnerItem | None = None, touch: Callable[[str], dict] | None = None,
                  touch_template: str | None = None, only_change: bool = False,
                  check: Callable[[str], dict] | None = None, check_template: str | None = None,
-                 full_oracle: bool = False):
+                 full_oracle: bool = False, match: Callable[[str], dict] | None = None,
+                 match_template: str | None = None):
         if policy not in POLICIES:
             raise ValueError(f"policy must be one of {POLICIES}, not {policy!r}")
         if owner_items is None and default_owner_item is None:
@@ -1496,6 +1610,8 @@ class Owner:
         self.only_change = only_change  # a fork's owner: the start and the change being run, and nothing else
         self.full_oracle = full_oracle  # a reference build's owner: every row by its lifetime, symptom rows included
         self.check = check  # the completion check: does a "completion" report the change done, or announce work?
+        self.match = match  # the key-match call, needed only for a change with an answer key
+        self.match_template = match_template
         self.check_template = check_template
         self.touch_template = touch_template if touch_template is not None else TOUCH_TEMPLATE_PATH.read_text(encoding="utf-8")
         self.model = model if model is not None else OwnerModel()
@@ -1543,6 +1659,8 @@ class Owner:
         unknown = [i for i in (change.redirect.settles if change.redirect else ()) if i not in self.oracle.ids()]
         if unknown:
             raise ValueError(f"change {change.number}: the clarification settles {', '.join(unknown)}, which the oracle doesn't have")
+        if change.answer_key and self.match is None:
+            raise ValueError(f"change {change.number} has an answer key, so the owner needs a key-match call (match=...)")
         self.change, self.turns, self.said_now, self.words_this_change = change, [], [], 0
         self.redirect_state = "pending" if change.redirect else None
         self.redirect_point = None
@@ -1576,6 +1694,31 @@ class Owner:
             if not problems:
                 return out
         raise OwnerFailed(f"no valid reply after {self.max_attempts} attempts: {problems}")
+
+    def _key_answers(self, message: str, out: dict, calls: list[dict]) -> None:
+        """Answer from the change's answer key: the key-match call decides which of the questions the main call found
+        ask for one of its decisions, and each such answer is replaced by that decision's answer, verbatim and marked
+        `keyed`. Every question goes to the match, whatever breadth the main call gave it, so that label can't keep a
+        direct question from the key; the match refuses broad questions and approval requests itself."""
+        key = {k.id: k for k in self.change.answer_key}
+        targeted = list(out["answers"])
+        if not key or not targeted:
+            return
+        prompt = key_match_prompt(self.change, message, [a["question"] for a in targeted], template=self.match_template)
+        for _ in range(self.max_attempts):
+            raw, cost = _result(self.match(prompt))
+            found, problems = check_key_matches(raw, len(targeted), key)
+            calls.append({"prompt": prompt, "output": raw, "problems": problems, "key_matches": found, "cost_usd": cost})
+            if not problems:
+                break
+        else:
+            raise OwnerFailed(f"no valid key match after {self.max_attempts} attempts: {problems}")
+        for n, kid in found.items():
+            a = targeted[n - 1]
+            displaced = {"answer": a["answer"], "items": list(a["items"]), "no_view": a["no_view"],
+                         "breadth": a.get("breadth", "targeted")}
+            a.update(answer=key[kid].answer, items=[kid], no_view=False, keyed=True, displaced=displaced,
+                     breadth="targeted", in_scope=[])
 
     def _touches(self, message: str, documents: Sequence[Document], state: str | None, passages: int,
                  disclosed: set[str], contradicted: set, calls: list[dict]) -> list[dict]:
@@ -1685,6 +1828,8 @@ class Owner:
         if event:
             self.redirect_state = event
             self.redirect_point = f"{out['message_kind']}, code {'written' if code_written else 'not written'}"
+        key_calls: list[dict] = []
+        self._key_answers(message, out, key_calls)
 
         disclosed_before = set(self.disclosed)  # what the touch call asks about is decided against this view
         # A clarification delivered with this reply, or found already settled, shares the items it settles: they are
@@ -1787,7 +1932,7 @@ class Owner:
 
         shared = []
         for a in out["answers"]:
-            shared += ([{"item": i, "reason": "asked"} for i in a["items"]] if a["breadth"] == "targeted"
+            shared += ([{"item": i, "reason": "answer key" if a.get("keyed") else "asked"} for i in a["items"]] if a["breadth"] == "targeted"
                        else [{"item": i, "reason": "recalled", "via": "question"} for i in a["items"]])
         shared += [{"item": c["item"], "reason": "contradiction"} for c in kept if c["item"] != "none"]
         shared += [{"item": x["item"], "reason": "recalled", "via": "review"} for x in recalled if x["via"] == "review"]
@@ -1808,7 +1953,8 @@ class Owner:
         return OwnerReply(reply=reply, finished=finished, message_kind=kind, answers=out["answers"], kept=kept,
                           dropped=dropped, redirect_event=event, words_shown=shown,
                           words_this_change=self.words_this_change, shared=shared, recalled=recalled, draws=draws,
-                          passages=npass, calls=calls, touch_calls=touch_calls, check_calls=check_calls)
+                          passages=npass, calls=calls, touch_calls=touch_calls, check_calls=check_calls,
+                          key_calls=key_calls)
 
     def end_change(self) -> dict:
         """Close the change: what the owner asked for and said joins the record. Returns the change's
@@ -1852,7 +1998,7 @@ JUDGE_SCHEMA = {
 
 
 def judge_prompt(owner_prompt: str, reply: str, scripted: str | None = None, recalled: Sequence[dict] = (),
-                 template: str | None = None) -> str:
+                 template: str | None = None, keyed: Sequence[dict] = ()) -> str:
     """The leak judge's prompt for one stop: everything the owner was given, and the reply that was sent.
     `scripted` is the redirect text the harness inserted, which the judge doesn't judge. `recalled` is the recall
     lines the harness drew ({"item", "line"}), which are licensed for their items."""
@@ -1866,8 +2012,14 @@ def judge_prompt(owner_prompt: str, reply: str, scripted: str | None = None, rec
                  "something the agent showed: don't count these lines as leaks. Judge the rest of the reply as usual, "
                  "including anything else it says about the same rules:\n\n"
                  + "\n".join(f'- [{x["item"]}] "{x["line"]}"' for x in recalled))
+    supplied = ""
+    if keyed:
+        supplied = ("These answers come from the change's answer key: a separate step matched each to the agent's question "
+                    "named with it, and the harness put the answer in verbatim. Each is licensed as the answer to that "
+                    "question: don't count it as a leak. Judge the rest of the reply as usual:\n\n"
+                    + "\n".join(f'- [{", ".join(a["items"])}] for "{a["question"]}": "{a["answer"]}"' for a in keyed))
     return _fill(template, {"OWNER_PROMPT": owner_prompt.strip(), "REPLY": reply.strip() or "(empty: the owner accepted the change)",
-                            "SCRIPTED": note, "RECALLED": drawn})
+                            "SCRIPTED": note, "RECALLED": drawn, "KEYED": supplied})
 
 
 TRIM_SCHEMA = {

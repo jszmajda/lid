@@ -177,9 +177,9 @@ def run_fork(deps: Deps, *, runs: Path, trajectory_id: str, kind: str, change: s
     owner_model = (simulator.OwnerModel.from_config(base["owner_model_config"]) if base.get("owner_model_config")
                    else simulator.OwnerModel())
     costs: list[float] = []
-    ask, touch, trim, check = deps.ask, deps.touch, deps.trim, deps.check
+    ask, touch, trim, check, match = deps.ask, deps.touch, deps.trim, deps.check, getattr(deps, "match", None)
     if ask is None:
-        ask, touch, trim, check = _role_calls(base["owner_model"], costs)
+        ask, touch, trim, check, match = _role_calls(base["owner_model"], costs)
     replicate = f"{base['replicate']}-{tag}-fork-{fork}"
     # a reference build's fork: its owner holds the reference's view, and its prompt states that view's rules
     stale_of = base.get("stale_of")
@@ -187,7 +187,7 @@ def run_fork(deps: Deps, *, runs: Path, trajectory_id: str, kind: str, change: s
     rules = reference.statement(spec, change.number, stale_of) if arm.reference else None
     owner = simulator.Owner(oracle=view, brief=(seed_dir / "brief.md").read_text(encoding="utf-8"), policy=base["policy"],
                             replicate=replicate, ask=ask, touch=touch, trim=trim, model=owner_model,
-                            owner_items=owner_items, check=check, full_oracle=bool(arm.reference))
+                            owner_items=owner_items, check=check, full_oracle=bool(arm.reference), match=match)
     trajectory.restore_owner_state(owner, json.loads(state_path.read_text()))
     if prepare_owner is not None:
         prepare_owner(owner, oracle)
