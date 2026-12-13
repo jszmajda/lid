@@ -139,6 +139,7 @@ The `linked-intent-dev` workflow skill is pure prose — its `SKILL.md` is the a
 ## Decisions Other Nodes Rely On
 
 ### Declaring reliance
+- `[ ]` **LID-CORE-143**: The system SHALL treat a node as relying on a decision another node owns whenever something in the node is changed, behaves differently, or comes out otherwise because of that decision, whatever its medium: code that computes with a value, tests that use another node's test helpers, prose written in a voice another node defines.
 
 - `[ ]` **LID-CORE-097**: When a design doc relies on a decision another node owns, the system SHALL list that reliance in a `## Relies on` section of that design doc, SHALL include the section only when it has at least one entry, and SHALL NOT also record the reliance as a list of dependents in the owner's design doc.
 - `[ ]` **LID-CORE-098**: When writing a `## Relies on` entry, the system SHALL name the owning node, point to the decision by the heading it sits under in the owner's design doc together with the owner's spec IDs where they exist, and state in one line what the relying node does with it.
@@ -157,7 +158,7 @@ The `linked-intent-dev` workflow skill is pure prose — its `SKILL.md` is the a
 - `[ ]` **LID-CORE-108**: When writing a test that pins reliance, the system SHALL annotate it with the ID of the relying node's spec whose behaviour it pins, and not with the owner's spec ID, which would place the test in the owner's segment (LID-CORE-104); SHALL name in it the decision it pins; and SHALL name the test in the matching `## Relies on` entry.
 - `[ ]` **LID-CORE-109**: When writing a test that pins reliance, the system SHALL derive from the owner, through what the owner states, both the outcome the test expects and any test data whose size or shape the decision governs, so that the test still exercises the decision after it changes, and SHALL NOT copy the decision's current value into the test.
 - `[ ]` **LID-CORE-110**: The system SHALL write the test that pins a reliance in the change that declares the reliance, in Phase 5 with the node's other tests, or before the change completes when the reliance is first declared after Phase 5; this holds both when a change gives a node something new to depend on and when a cascade finds reliance that was never declared.
-- `[ ]` **LID-CORE-111**: Where no test can reach a reliance (a project without tests, reliance in prose, an external owner with no test double), the system SHALL say in the `## Relies on` entry that the reliance is unpinned.
+- `[ ]` **LID-CORE-111**: Where no test can reach a reliance (a project without tests; a node whose output is prose another node's intent shapes, as a voice guide shapes a book's chapters; an external owner with no test double), the system SHALL say in the `## Relies on` entry that the reliance is unpinned.
 - `[ ]` **LID-CORE-112**: When an owner's decision changes in a way a relying node does not absorb, the system SHALL update the relying node's behaviour and each test that pins that reliance to the new decision, and SHALL NOT loosen, skip, or delete such a test to let the change pass.
 
 ### Rules that bind many nodes
