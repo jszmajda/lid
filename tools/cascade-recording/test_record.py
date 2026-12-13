@@ -39,11 +39,13 @@ def section(src, name):
     return src[start:src.index("<!-- /section:%s -->" % name, start)]
 
 
+QUOTE_CARD = r'<figure class="file"><figcaption>([^<]+)</figcaption>\s*<pre>(.*?)</pre></figure>'
+
+
 def page_quotes():
     """The lines each narrowing card quotes, by the file path its caption shows."""
     quotes = {}
-    pattern = r'<figure class="file"><figcaption>([^<]+)</figcaption>\s*<pre>(.*?)</pre></figure>'
-    for path, pre in re.findall(pattern, section(page_source(), "narrowing"), re.S):
+    for path, pre in re.findall(QUOTE_CARD, section(page_source(), "narrowing"), re.S):
         text = html.unescape(re.sub(r"<[^>]+>", "", pre))
         quotes.setdefault(path, []).extend(line.strip() for line in text.splitlines() if line.strip())
     return quotes
@@ -65,19 +67,39 @@ class TrialProject(unittest.TestCase):
 
     # @spec ONB-REC-002
     def test_every_quoted_line_appears_in_the_project(self):
+        """Pins the trial project's reliance on the home page's narrowing explainer (`marketing-site`
+        § Page: Home, § Markup read from the page source; ONB-SITE-101, ONB-SITE-102, ONB-SITE-104,
+        ONB-SITE-141): every file the explainer quotes, at the path its caption gives, holds each line
+        quoted from it."""
         quotes = page_quotes()
-        self.assertEqual(set(quotes), {"docs/high-level-design.md", "docs/intent/trial/trial-design.md",
-                                       "docs/intent/trial/trial-specs.md", "tests/trial.test.ts"})
+        self.assertTrue(quotes, "the home page's narrowing explainer quotes no file (marketing-site § Markup "
+                                "read from the page source, ONB-SITE-141)")
+        narrowing = section(page_source(), "narrowing")
+        self.assertEqual(len(re.findall(QUOTE_CARD, narrowing, re.S)), narrowing.count("<figure class=\"file\""),
+                         "a card in the home page's narrowing explainer isn't read as a quote; its markup has "
+                         "changed (marketing-site § Markup read from the page source, ONB-SITE-141)")
         for path, lines in quotes.items():
+            self.assertTrue(lines, "the home page's narrowing explainer quotes %s but no line of it" % path)
+            self.assertTrue((TRIAL_APP / path).is_file(),
+                            "The trial project (cascade-recording, ONB-REC-002) has no %s, which the home "
+                            "page's narrowing explainer quotes" % path)
             have = plain_lines((TRIAL_APP / path).read_text())
             for line in lines:
-                self.assertIn(line, have, "%s: %s" % (path, line))
+                self.assertIn(line, have, "The trial project's %s (cascade-recording, ONB-REC-002) lacks a line "
+                                          "the home page's narrowing explainer quotes from it: %s" % (path, line))
 
     # @spec ONB-REC-003
     def test_types_the_change_the_page_shows(self):
+        """Pins the recorder's reliance on the home page's change explainer (`marketing-site` § Page: Home,
+        § Markup read from the page source; ONB-SITE-107, ONB-SITE-141): a take types the request the
+        explainer's first bubble shows."""
         bubble = re.search(r'<div class="bubble"><span class="who">[^<]*</span><p>(.*?)</p>',
                            section(page_source(), "change"), re.S)
-        self.assertEqual(rec.REQUEST, html.unescape(bubble.group(1)))
+        self.assertIsNotNone(bubble, "the home page's change explainer has no request bubble (marketing-site "
+                                     "§ Markup read from the page source, ONB-SITE-141)")
+        self.assertEqual(rec.REQUEST, html.unescape(bubble.group(1)),
+                         "A take (cascade-recording, ONB-REC-003) types a request other than the one the home "
+                         "page's change explainer shows")
 
     # @spec ONB-REC-004
     def test_sets_up_lid_at_the_shipped_version(self):

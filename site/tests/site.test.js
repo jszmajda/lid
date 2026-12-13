@@ -286,17 +286,30 @@ describe("home page", () => {
     assert.match(after, /each pause for review plays at full speed/);
   });
 
+  // Pins the site's reliance on the take the recorder leaves (`cascade-recording` § A take, § Timing,
+  // § What a take leaves; ONB-REC-003, ONB-REC-033, ONB-REC-037, ONB-REC-047): the embed loads a take of
+  // the change explainer's own request (003), whose recording carries the title a take's recording
+  // carries (033), from a take that completed (037), and opens on the poster frame the take's log names
+  // (047). The poster's form is the recorder's to keep (its own tests check it); the page passes it on.
   // @spec ONB-SITE-003, ONB-SITE-134
   it("embeds the committed recording of the change explainer's change", () => {
     const recordings = join(siteDir, "recordings");
     const log = JSON.parse(readFileSync(join(recordings, "cascade.take.json"), "utf8"));
     const id = log.published_url.match(/^https:\/\/asciinema\.org\/a\/([A-Za-z0-9]+)$/)[1];
-    assert.match(section("change"), new RegExp(`src="https://asciinema\\.org/a/${id}\\.js" id="asciicast-${id}"`));
-    assert.match(log.poster, /^npt:\d+:\d{2}$/);
-    assert.match(section("change"), new RegExp(`id="asciicast-${id}"[^>]*data-poster="${log.poster}"`));
+    const embed = section("change").match(new RegExp(`<script[^>]*src="https://asciinema\\.org/a/${id}\\.js" id="asciicast-${id}"[^>]*>`));
+    assert.ok(embed, `The home page (marketing-site) does not load the recording the take's log was uploaded to, ${log.published_url} (ONB-SITE-134)`);
+    assert.ok(embed[0].includes(`data-poster="${log.poster}"`),
+      `The home page (marketing-site) does not open the recording on the poster frame the take's log names, ${log.poster} (cascade-recording, ONB-REC-047)`);
     const header = JSON.parse(readFileSync(join(recordings, "cascade.cast"), "utf8").split("\n")[0]);
-    assert.equal(header.title, "LID cascade: end trials at local midnight");
-    assert.equal(log.request, "End trials at midnight in each user's own time zone.");
+    const specs = readFileSync(join(siteDir, "..", "docs/intent/onboarding/cascade-recording/cascade-recording-specs.md"), "utf8");
+    const title = specs.match(/\*\*ONB-REC-033\*\*[^\n]*?the title \\?"(.+?)\\?"/)?.[1];
+    assert.ok(title, "ONB-REC-033 states the title a take's recording carries");
+    assert.equal(header.title, title,
+      `The home page (marketing-site) embeds a recording whose title is not the one a take's recording carries (cascade-recording, ONB-REC-033)`);
+    const bubble = section("change").match(/<div class="bubble"><span class="who">[^<]*<\/span><p>([\s\S]*?)<\/p>/);
+    assert.ok(bubble, "the change explainer shows its request in a bubble");
+    assert.equal(log.request, text(bubble[1]),
+      `The home page (marketing-site) embeds a take of a request other than the one its change explainer shows (cascade-recording, ONB-REC-003)`);
     assert.equal(log.outcome.complete, true);
   });
 
@@ -413,6 +426,94 @@ describe("home page", () => {
     assert.equal(commands.length, 4);
     for (const command of commands) assert.ok(readme.includes(command), command);
     assert.match(section("hero"), /href="#quickstart"/);
+  });
+});
+
+// Each test here pins a decision another node owns that the site relies on, as the `## Relies on`
+// section of marketing-site-design.md lists it. It reads the decision from its owner and checks that
+// the site still agrees, so a change at the owner that the site has not taken up fails here.
+describe("decisions other nodes own", () => {
+  const repoRoot = join(siteDir, "..");
+  const readme = () => readFileSync(join(repoRoot, "README.md"), "utf8");
+
+  // Relies on the skills each plugin ships, invoked by their own names (`linked-intent-dev` § Plugin
+  // Structure): every skill command the Quickstart and the Start page give, anywhere in their text,
+  // names one of them.
+  // @spec ONB-SITE-006, ONB-SITE-011, ONB-SITE-052
+  it("names each skill by the name its plugin ships it under", () => {
+    const shipped = {};
+    for (const plugin of readdirSync(join(repoRoot, "plugins"))) {
+      const skills = join(repoRoot, "plugins", plugin, "skills");
+      if (!existsSync(skills)) continue;
+      for (const dir of readdirSync(skills)) {
+        const file = join(skills, dir, "SKILL.md");
+        if (!existsSync(file)) continue;
+        const name = readFileSync(file, "utf8").match(/^name:\s*"?([^"\n]+?)"?\s*$/m)?.[1];
+        // A skill is invoked as /<skill> or /<plugin>:<skill>, with the plugin's name from its manifest.
+        const manifest = join(repoRoot, "plugins", plugin, ".claude-plugin", "plugin.json");
+        const pluginName = existsSync(manifest) ? JSON.parse(readFileSync(manifest, "utf8")).name : plugin;
+        if (name) (shipped[name] ??= []).push(pluginName);
+      }
+    }
+    const pages = { Quickstart: section("quickstart"), "Start page": html.Start.match(/<main[\s\S]*<\/main>/)[0] };
+    for (const [where, page] of Object.entries(pages)) {
+      let named = 0;
+      // A command is a slash and a name standing alone in the page's text, in any markup; paths and
+      // addresses (jszmajda/lid, linked-intent.dev/tour, /path/to) are not commands.
+      // Names are matched loosely (any case, underscores) so that a mistyped command is checked, not skipped.
+      for (const [command, first, second] of text(page).matchAll(/(?<![\w./:@-])\/([A-Za-z0-9_-]+)(?::([A-Za-z0-9_-]+))?(?![\w\/-])/g)) {
+        if (first === "plugin") continue; // /plugin is Claude Code's own command
+        const [plugin, skill] = second ? [first, second] : [null, first];
+        named += 1;
+        assert.ok((shipped[skill] ?? []).some((p) => !plugin || p === plugin),
+          `The ${where} (marketing-site) gives ${command}, but no plugin ships a skill by that name (linked-intent-dev § Plugin Structure)`);
+      }
+      assert.ok(named > 0, `the ${where} gives skill commands`);
+    }
+  });
+
+  // Relies on the marketplace's name and the plugins it lists (`project-structure` § Plugin
+  // marketplace manifests, PROJ-STRUCT-028, PROJ-STRUCT-029), read from .claude-plugin/marketplace.json.
+  // @spec ONB-SITE-006, ONB-SITE-008
+  it("installs plugins the marketplace manifest lists, from the marketplace it names", () => {
+    const manifest = JSON.parse(readFileSync(join(repoRoot, ".claude-plugin/marketplace.json"), "utf8"));
+    const listed = manifest.plugins.map((p) => p.name);
+    const commands = [
+      ...[...section("quickstart").matchAll(/<code>(\/plugin install [^<]+)<\/code>/g)].map((m) => ["Quickstart", m[1].trim()]),
+      ...[...readme().matchAll(/\/plugin install [^\s`'"<>)\]]+/g)].map((m) => ["README", m[0]]),
+    ];
+    for (const where of ["Quickstart", "README"]) {
+      assert.ok(commands.some(([w]) => w === where), `the ${where} gives install commands`);
+    }
+    // Every install command in the Quickstart's text is one the markup above read.
+    assert.equal(commands.filter(([w]) => w === "Quickstart").length, [...text(section("quickstart")).matchAll(/\/plugin install /g)].length,
+      "The Quickstart (marketing-site) gives an install command outside <code>, which this test can't read");
+    for (const [where, command] of commands) {
+      const [, plugin, marketplace] = command.match(/^\/plugin install ([^@\s]+)@(\S+)$/) ?? [];
+      assert.equal(marketplace, manifest.name,
+        `The ${where} (marketing-site) gives "${command}", but .claude-plugin/marketplace.json names the marketplace "${manifest.name}" (project-structure § Plugin marketplace manifests, PROJ-STRUCT-028)`);
+      assert.ok(listed.includes(plugin),
+        `The ${where} (marketing-site) gives "${command}", but .claude-plugin/marketplace.json lists ${listed.join(", ")} (project-structure § Plugin marketplace manifests, PROJ-STRUCT-029)`);
+    }
+  });
+
+  // Relies on the showcase file and the canonical topic as EXTENSIONS.md states them (`extensions`
+  // § The discovery convention, § EXTENSIONS.md; EXT-001, EXT-005).
+  // @spec ONB-SITE-054
+  it("links to EXTENSIONS.md and to the topic it names", () => {
+    const file = join(repoRoot, "EXTENSIONS.md");
+    assert.ok(existsSync(file), "The README and the home page's ecosystem section (marketing-site) link to EXTENSIONS.md at the repository root (extensions § EXTENSIONS.md, EXT-001), which is missing");
+    const topics = [...new Set([...readFileSync(file, "utf8").matchAll(/https:\/\/github\.com\/topics\/([A-Za-z0-9-]+)/g)].map((m) => m[1]))];
+    assert.equal(topics.length, 1, `EXTENSIONS.md names one canonical topic (extensions § The discovery convention, EXT-005); it names ${topics.length}`);
+    const [topic] = topics;
+    const topicUrl = `https://github.com/topics/${topic}`;
+    const ecosystem = section("ecosystem");
+    assert.ok(ecosystem.includes(`href="${topicUrl}"`) && ecosystem.includes(`<code>${topic}</code>`),
+      `The home page's ecosystem section (marketing-site) must name and link the topic EXTENSIONS.md names, ${topic} (extensions § The discovery convention, EXT-005)`);
+    assert.match(ecosystem, /href="[^"]*\/EXTENSIONS\.md"/, "The home page's ecosystem section (marketing-site) must link to EXTENSIONS.md (extensions § EXTENSIONS.md, EXT-001)");
+    assert.ok(readme().includes(`](${topicUrl})`),
+      `The README (marketing-site) must link the topic EXTENSIONS.md names, ${topicUrl} (extensions § The discovery convention, EXT-005)`);
+    assert.match(readme(), /\]\(EXTENSIONS\.md\)/, "The README (marketing-site) must link to EXTENSIONS.md (extensions § EXTENSIONS.md, EXT-001)");
   });
 });
 

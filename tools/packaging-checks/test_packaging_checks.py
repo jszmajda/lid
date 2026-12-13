@@ -12,6 +12,7 @@ container runtime, or network is needed.
 # @spec PKG-CHECK-037
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -471,6 +472,175 @@ class AssemblyTest(unittest.TestCase):
             self.assertLess(text.index("Appended reference: ears-syntax.md"),
                             text.index("Appended reference: lld-templates.md"))
             self.assertIn("No trailing newline.\n\n\n---\n\n<!-- Appended reference: lld-templates.md -->", text)
+        finally:
+            shutil.rmtree(tmp)
+
+
+def markdown_sections(text):
+    """[(heading, text)] for each `## ` section of a Markdown body, the text before the first heading
+    under None, each text stripped. Lines inside fenced code are never headings."""
+    out, heading, lines, fenced = [], None, [], False
+    for line in text.split("\n"):
+        if line.startswith("```"):
+            fenced = not fenced
+        if not fenced and line.startswith("## "):
+            out.append((heading, "\n".join(lines).strip()))
+            heading, lines = line[3:].strip(), []
+        else:
+            lines.append(line)
+    out.append((heading, "\n".join(lines).strip()))
+    return out
+
+
+class AssemblyRelianceTest(unittest.TestCase):
+    """The workflow-doc assembly relies on the core skill's layout (`core` § Skill layout, LID-CORE-142):
+    the core SKILL.md closes with a `## Reference files` list naming its reference files in the order
+    they are read, and holds what applies only inside LID's own repository in one section headed
+    `## LID-on-LID exception`. This reads that order and those sections from the shipped SKILL.md and
+    checks that the assembly agrees with them."""
+
+    DEPENDENT = "The workflow-doc assembly (packaging-checks, PKG-CHECK-036)"
+
+    def owner_headings(self):
+        """The two headings as core states them in LID-CORE-142, in the order it names them."""
+        specs = (REPO_ROOT / "docs/intent/linked-intent-dev/core/core-specs.md").read_text()
+        line = re.search(r"^.*\*\*LID-CORE-142\*\*.*$", specs, re.M)
+        self.assertTrue(line, "core's specs have no LID-CORE-142, which states the SKILL.md layout %s relies on"
+                        % self.DEPENDENT)
+        headings = re.findall(r"`## ([^`]+)`", line.group(0))
+        self.assertEqual(len(headings), 2, "LID-CORE-142 names %d `## ` headings; %s reads the list's and the "
+                         "exception's" % (len(headings), self.DEPENDENT))
+        return headings
+
+    def test_assembly_follows_the_core_skill_layout(self):
+        # @spec PKG-CHECK-036
+        self.LIST, self.EXCEPTION = self.owner_headings()
+        skill_dir = REPO_ROOT / pc.CORE_SKILL
+        text = (skill_dir / "SKILL.md").read_text()
+        self.assertTrue(text.startswith("---\n") and "\n---\n" in text,
+                        "%s reads %s/SKILL.md, which has no frontmatter block" % (self.DEPENDENT, pc.CORE_SKILL))
+        owner = markdown_sections(text.split("\n---\n", 1)[1])
+        headings = [heading for heading, _ in owner]
+        self.assertEqual(headings[-1], self.LIST,
+                         "%s relies on the core SKILL.md closing with its `## %s` list (core § Skill layout, "
+                         "LID-CORE-142); it closes with `## %s`" % (self.DEPENDENT, self.LIST, headings[-1]))
+        self.assertEqual(headings.count(self.EXCEPTION), 1,
+                         "%s relies on the core SKILL.md holding one section headed `## %s` (core § Skill "
+                         "layout, LID-CORE-142), and removes it by that heading; SKILL.md has %d"
+                         % (self.DEPENDENT, self.EXCEPTION, headings.count(self.EXCEPTION)))
+        listed = []
+        for item in re.findall(r"^\s*(?:[-*+]|\d+[.)])\s+(.*)$", owner[-1][1], re.M):
+            named = re.search(r"references/([^\s`)\]]+)", item)
+            if named:
+                listed.append(named.group(1))
+        self.assertTrue(listed, "the core SKILL.md's `## %s` list names no file under references/" % self.LIST)
+
+        doc = pc.assemble_workflow_doc(skill_dir, "0.0.0")
+        parts = re.split(r"\n---\n\n<!-- Appended reference: (.+) -->\n\n", doc)
+        appended = parts[1::2]
+        self.assertEqual(appended, listed,
+                         "%s appends %s, but the core SKILL.md's `## %s` list gives %s (core § Skill layout, "
+                         "LID-CORE-142)" % (self.DEPENDENT, appended, self.LIST, listed))
+        for name, content in zip(appended, parts[2::2]):
+            self.assertEqual(content.strip(), (skill_dir / "references" / name).read_text().strip(),
+                             "%s does not append references/%s whole" % (self.DEPENDENT, name))
+
+        header = pc.HEADER.replace("@VERSION@", "0.0.0")
+        self.assertTrue(parts[0].startswith(header))
+        kept = [(heading, body) for heading, body in owner if heading != self.EXCEPTION]
+        self.assertEqual(markdown_sections(parts[0][len(header):]), kept,
+                         "%s must carry the core SKILL.md body without its `## %s` section and with every "
+                         "other section whole (core § Skill layout, LID-CORE-142)" % (self.DEPENDENT, self.EXCEPTION))
+
+
+class SizeLimitRelianceTest(unittest.TestCase):
+    """The size check relies on the skill size and line limits (`linked-intent-dev` § Plugin Structure, *Size and
+    line limits*). This reads both limits from that paragraph and drives the check at each edge."""
+
+    DEPENDENT = "The size check (packaging-checks, PKG-CHECK-010, PKG-CHECK-011)"
+
+    def owner_limits(self):
+        design = (REPO_ROOT / "docs/intent/linked-intent-dev/linked-intent-dev-design.md").read_text()
+        para = re.search(r"^\*\*Size and line limits\.\*\*(.*)$", design, re.M)
+        self.assertTrue(para, "the linked-intent-dev design has no *Size and line limits* paragraph, which %s "
+                        "relies on" % self.DEPENDENT)
+        body = re.search(r"body stays under ([\d,]+) KB", para.group(1))
+        line = re.search(r"no line [^.]*? runs past ([\d,]+) characters", para.group(1))
+        self.assertTrue(body and line, "the *Size and line limits* paragraph no longer states a body limit in KB "
+                        "and a line limit in characters in words %s can read" % self.DEPENDENT)
+        return int(body.group(1).replace(",", "")) * 1000, int(line.group(1).replace(",", ""))
+
+    def tree(self, body):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        skill = tmp / "plugins" / "p" / "skills" / "s" / "SKILL.md"
+        skill.parent.mkdir(parents=True)
+        skill.write_text('---\nname: s\ndescription: "A skill."\n---\n' + body)
+        return tmp
+
+    def test_size_check_follows_the_skill_limits(self):
+        # @spec PKG-CHECK-010, PKG-CHECK-011
+        body_limit, line_limit = self.owner_limits()
+
+        def body(size):
+            # Lines kept well inside the line limit, whatever it is, so only the body size is under test.
+            line = "x" * (max(line_limit // 2, 1) - 1) + "\n"
+            text = line * (size // len(line))
+            return text + "x" * (size - len(text))
+        self.assertEqual(pc.size_findings(self.tree(body(body_limit - 1))), [],
+                         "%s fails a body one byte under the design's limit of %d bytes" % (self.DEPENDENT, body_limit))
+        self.assertTrue(pc.size_findings(self.tree(body(body_limit))),
+                        "%s passes a body of exactly %d bytes, which the design's \"under\" excludes"
+                        % (self.DEPENDENT, body_limit))
+        self.assertEqual(pc.size_findings(self.tree("y" * line_limit + "\n")), [],
+                         "%s fails a line of %d characters, the design's limit" % (self.DEPENDENT, line_limit))
+        self.assertTrue(pc.size_findings(self.tree("y" * (line_limit + 1) + "\n")),
+                        "%s passes a line past the design's limit of %d characters" % (self.DEPENDENT, line_limit))
+
+
+class TourFilesRelianceTest(unittest.TestCase):
+    """The workflow-doc assembly and the tour-file check rely on the tour's files as the tour states them
+    (`tour` § Component Variant, ONB-TOUR-001, ONB-TOUR-003): `tour-offer.md` holds the addresses of the
+    tour's other files, and those stay out of the core skill's reference list, and so out of the workflow
+    doc. This takes the files' names from the addresses in the shipped `tour-offer.md`."""
+
+    ADDRESS = r"https?://\S*?/plugins/linked-intent-dev/skills/linked-intent-dev/references/([A-Za-z0-9._-]+)"
+
+    def tour_files(self, skill_dir):
+        text = (skill_dir / "references" / "tour-offer.md").read_text()
+        names = []
+        for name in re.findall(self.ADDRESS, text):
+            if name not in names:
+                names.append(name)
+        # An address to the skill's references in another form would drop out of the list silently.
+        stray = [u for u in re.findall(r"https?://\S+", text) if "/references/" in u and not re.match(self.ADDRESS, u)]
+        self.assertEqual(stray, [], "tour-offer.md gives addresses to the tour's files that this test can't read")
+        return names
+
+    def test_keeps_out_the_tour_files_tour_offer_names(self):
+        # @spec PKG-CHECK-036, PKG-CHECK-039
+        skill_dir = REPO_ROOT / pc.CORE_SKILL
+        names = self.tour_files(skill_dir)
+        self.assertTrue(names, "tour-offer.md gives no address for the tour's other files (tour § Component "
+                               "Variant, ONB-TOUR-001)")
+        doc = pc.assemble_workflow_doc(skill_dir, "0.0.0")
+        for name in names:
+            self.assertNotIn("<!-- Appended reference: %s -->" % name, doc,
+                             "The workflow-doc assembly (packaging-checks, PKG-CHECK-036) carries references/%s, "
+                             "a tour file tour-offer.md names (tour § Component Variant, ONB-TOUR-003)" % name)
+        self.assertEqual([f.reason for f in pc.tour_reference_findings(REPO_ROOT)], [])
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            for name in names:
+                tree = tmp / name
+                shutil.copytree(skill_dir, tree / pc.CORE_SKILL, ignore=shutil.ignore_patterns("evals"))
+                skill = tree / pc.CORE_SKILL / "SKILL.md"
+                skill.write_text(skill.read_text().rstrip("\n") + "\n- `references/%s` — the tour.\n" % name)
+                self.assertTrue(any(re.search(r"references/%s(?![\w.-])" % re.escape(name), f.reason)
+                                    for f in pc.tour_reference_findings(tree)),
+                                "The tour-file check (packaging-checks, PKG-CHECK-039) does not fail when "
+                                "references/%s, a tour file tour-offer.md names, is in the core skill's reference "
+                                "list (tour § Component Variant, ONB-TOUR-001, ONB-TOUR-003)" % name)
         finally:
             shutil.rmtree(tmp)
 
