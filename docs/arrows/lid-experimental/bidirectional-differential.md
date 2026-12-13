@@ -4,7 +4,7 @@ The first `lid-experimental` experiment — audits EARS↔code coherence by spaw
 
 ## Status
 
-**MAPPED** — bootstrapped on 2026-04-25 (git SHA `b64c439`). All 22 BIDIFF specs implemented and marked `[x]`. One residual drift: EXP-BIDIFF-007's prose references a reference file (`stripping-rules.md`) that was consolidated into `audit-protocol.md`.
+**AUDITED** — last audited 2026-06-07 (git SHA `65a143750760`); bootstrapped 2026-04-25. All 23 EXP-BIDIFF specs `[x]`.
 
 ## References
 
@@ -19,8 +19,8 @@ The first `lid-experimental` experiment — audits EARS↔code coherence by spaw
 - `docs/intent/lid-experimental/bidirectional-differential/bidirectional-differential-specs.md` (23 specs, prefix `EXP-BIDIFF-*`)
 
 ### Tests / Evals
-- `plugins/lid-experimental/skills/bidirectional-differential/evals/evals.json` (3 baseline fixtures: `bd-coherent-bounded-matrix`, `bidirectional-drift-missing-subdecision`, `b-only-drift-unstated-invariant`)
-- `plugins/lid-experimental/skills/bidirectional-differential-workspace/iteration-1/` — workspace runs against the three eval fixtures
+- `plugins/lid-experimental/skills/bidirectional-differential/evals/evals.json` (4 fixtures: `bd-coherent-bounded-matrix`, `bidirectional-drift-missing-subdecision`, `b-only-drift-unstated-invariant`, `settled-possible-bug-starts-at-tests`; no run recorded in `tested_with`)
+- `plugins/lid-experimental/skills/bidirectional-differential-workspace/iteration-1/` — workspace runs against the first three eval fixtures (untracked)
 
 ### Code (skill prompt and references)
 - `plugins/lid-experimental/skills/bidirectional-differential/SKILL.md`
@@ -43,21 +43,18 @@ The first `lid-experimental` experiment — audits EARS↔code coherence by spaw
 
 | Category | Spec range | Implemented | Active gap | Deferred |
 |---|---|---|---|---|
-| All BIDIFF | EXP-BIDIFF-001..024 (no -004) | 21 | 2 | 0 |
+| All BIDIFF | EXP-BIDIFF-001..024 (no -004) | 23 | 0 | 0 |
 
-**Summary:** 21 of 23 active specs implemented; EXP-BIDIFF-023 as revised and 024 (findings the design docs settle are marked and offered as one repair change; #81/#135) are not yet in the skill. Reconciled in this audit run — markers had been stale since commit `b64c439`.
+**Summary:** 23 of 23 specs implemented, including EXP-BIDIFF-023 and 024: a finding's Action names the first layer its repair changes, and the summary marks the findings the design docs settle; command mode offers to carry their repair as one `linked-intent-dev` change, and ambient mode hands them to the change in progress, which repairs them before it completes.
 
 ## Key Findings
 
-1. **EXP-BIDIFF-007 spec text points at a non-existent reference file.** The spec says *"strip leaky identifiers from the code input per `references/stripping-rules.md`"*, but the stripping-rule content was consolidated into `references/audit-protocol.md` § *Step 2 / Stripping rule categories*. The behavior is implemented; the spec prose is stale. Recommended fix: reword EXP-BIDIFF-007 to reference `references/audit-protocol.md §Stripping rule categories`. Not auto-rewriting because spec edits should walk the LID arrow cascade with user confirmation.
-2. **Hard precondition exercised in this session.** Invoking `/differential-audit` with no overlay aborted with the prescribed message (EXP-BIDIFF-005, EXP-BIDIFF-019) and spawned no `claude -p` sessions — observable evidence the precondition behavior is correct.
-3. **Output namespace unused.** `docs/arrows/_experiments/bidirectional-differential/` does not yet exist in this repo. First real audit run will create it.
-4. **No skill-creator eval verification yet for this repo.** The three eval fixtures in `evals/evals.json` exist but have not been run against the current state. Workspace runs in `bidirectional-differential-workspace/iteration-1/` are from the implementation landing, not a post-spec-reconciliation run.
+1. **Hard precondition.** Invoking `/differential-audit` with no overlay aborts with the prescribed message (EXP-BIDIFF-005, EXP-BIDIFF-019) and spawns no `claude -p` sessions.
+2. **Output namespace unused.** `docs/arrows/_experiments/bidirectional-differential/` does not yet exist in this repo. The first real audit run creates it.
+3. **Reliance.** The `## Relies on` section declares reliance on the `arrow-maintenance` sub-HLD (the overlay's index, arrow docs, and reserved `_experiments/` subtree), `maintenance` (command mode creates a missing overlay), `update-lid` (the LID-ready state the abort sends the user to), and `core` (where EARS and `@spec` annotations live, the Phase 6 entry point, settled versus open findings, and the repair offered as one change), each unpinned since the segment's only checks are model-graded evals; and on Claude Code's print mode and Anthropic's API prices, owners outside the repository. So `blockedBy` holds `arrow-maintenance`, `core`, `maintenance`, and `update-lid`. Its `linked-intent-dev` edge is one no declared reliance implies (the entries name that sub-HLD's children), kept until the user answers. The tour's topic on the differential relies on this segment, so the reliance on `core`, `maintenance`, and `update-lid` closes cycles through `tour`; the edges core → tour and update-lid → tour, left out of the lists, break them.
+4. **No skill-creator eval verification yet.** The four fixtures in `evals/evals.json` have no run on record; the workspace runs in `bidirectional-differential-workspace/iteration-1/` are from the implementation landing.
 
 ## Work Required
 
-### Should Fix
-1. Reword EXP-BIDIFF-007 to point at `references/audit-protocol.md §Stripping rule categories` instead of the non-existent `references/stripping-rules.md`. Walk the cascade per `linked-intent-dev` (LLD check, then EARS rewrite — no test or code change required since behavior is unchanged).
-
 ### Nice to Have
-2. Run the eval suite (`plugins/lid-experimental/skills/bidirectional-differential/evals/evals.json`) to validate that the three baseline fixtures still classify as expected against the current SKILL.md.
+1. Run the eval suite (`plugins/lid-experimental/skills/bidirectional-differential/evals/evals.json`) to validate that the four fixtures classify as expected against the current SKILL.md.

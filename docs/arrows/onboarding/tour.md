@@ -4,7 +4,7 @@ The newcomer tour segment: the short introduction LID offers a person the first 
 
 ## Status
 
-**MAPPED**, landed with issue #84 in 1.4.3. All 129 specs implemented, including the by-eye render check (`ONB-TOUR-080`). Re-parented under the `onboarding` sub-HLD on 2026-11-15: its IDs moved from `TOUR-*` to `ONB-TOUR-*`, with every citation rewritten in the same change.
+**MAPPED**, landed with issue #84 in 1.4.3; not yet audited. All 133 specs implemented, including the by-eye render check (`ONB-TOUR-080`) and the markers the site's Tour page reads (`ONB-TOUR-130`–`133`). Re-parented under the `onboarding` sub-HLD on 2026-11-15: its IDs moved from `TOUR-*` to `ONB-TOUR-*`, with every citation rewritten in the same change.
 
 ## References
 
@@ -18,11 +18,12 @@ The newcomer tour segment: the short introduction LID offers a person the first 
 - `docs/intent/onboarding/tour/tour-design.md`
 
 ### EARS
-- `docs/intent/onboarding/tour/tour-specs.md` (129 specs, prefix `ONB-TOUR-*`)
+- `docs/intent/onboarding/tour/tour-specs.md` (133 specs, prefix `ONB-TOUR-*`)
 
 ### Tests / Evals
 - Scenario evals carrying `ONB-TOUR-*` IDs: `linked-intent-dev` evals 4–7, `update-lid` evals 21–23, `map-codebase` eval 3 (and one assertion on eval 2).
 - `PKG-CHECK-039` (packaging checks) keeps `tour.md` and `tour-topics.md` out of the workflow skill's reference list.
+- `marketing-site`'s `site/tests/site.test.js` ("renders the tour's steps and topics as the tour's files mark them") reads the markers `ONB-TOUR-130`–`133` state.
 - The content check: a blind reader given only the tour files and the specs checks the fixed text against the requirements.
 
 ### Code (owned artifacts)
@@ -53,12 +54,14 @@ The routes' own passages (the workflow skill, `update-lid`, `map-codebase`) and 
 | Claims and words | ONB-TOUR-062–072, 105, 124–128 | all `[x]` | 0 | 0 |
 | Looks | ONB-TOUR-073–080 | all `[x]` | 0 | 0 |
 | Recording and hosts without plugins | ONB-TOUR-081–088, 106–110 | all `[x]` | 0 | 0 |
+| Markers the Tour page reads | ONB-TOUR-130–133 | all `[x]` | 0 | 0 |
 
 ## Key Findings
 
-1. **The routes own *when*; this segment owns *how*.** Each route's passage only checks memory and points to `tour-offer.md`, so changes to the tour's wording never reach the routes, and the arrow index has no loop.
-2. **Two files ship to hosts without plugins differently.** `tour-offer.md` rides in the workflow doc; `tour.md` and `tour-topics.md` are fetched by link only when asked for.
-3. **The tour is downstream of the workflow and of every capability its topics describe.** Changes there review the matching tour text (`ONB-TOUR-098`, `ONB-TOUR-099`).
+1. **The routes own *when*; this segment owns *how*.** Each route's passage only checks memory and points to `tour-offer.md`, so changes to the tour's wording never reach the routes.
+2. **Reliance cycles with the routes.** `core`, `update-lid`, and `map-codebase` each show the offer as the tour states it, and the tour's topics explain each of them, so declared reliance forms a cycle with each. The edges core → tour, update-lid → tour, and map-codebase → tour are left out of `blockedBy` in `index.yaml` and named in those segments' `drift`; the cycles are open for the user to resolve.
+3. **Two files ship to hosts without plugins differently.** `tour-offer.md` rides in the workflow doc; `tour.md` and `tour-topics.md` are fetched by link only when asked for.
+4. **The tour is downstream of the workflow and of every capability its topics describe.** Changes there review the matching tour text (`ONB-TOUR-098`, `ONB-TOUR-099`). Its `blockedBy` holds the leaves its topics explain and the `linked-intent-dev` and `arrow-maintenance` sub-HLDs whose headings its `## Relies on` names; its `lid-experimental` edge is one no declared reliance implies (the reliance is on that sub-HLD's children), kept until the user answers.
 
 ## Work Required
 

@@ -4,7 +4,7 @@ The alternate-model eval runner — runs LID's existing behavioral eval suites o
 
 ## Status
 
-**MAPPED** — new leaf segment (#78), sampled 2026-09-27, not yet audited. 128 of 129 specs implemented; the `ALT-EVAL-REC` process specs are satisfied by `tested_with` entries: 001 to 004 by the 1.4.0 capability roster's, and `ALT-EVAL-REC-005` (recording a batch run on a copy with the capability subsystem removed) by the Gemini 4 Argon and Muse Glimmer 30B entries of 2026-10-16. `ALT-EVAL-REC-006` (cost probes are never graded or recorded) is marked once a recording follows it.
+**MAPPED** — leaf segment (#78), sampled 2026-09-27, not yet audited. 131 of 132 specs implemented, including the module interface the packaging checks use (`ALT-EVAL-API-001`–`003`); the `ALT-EVAL-REC` process specs are satisfied by `tested_with` entries: 001 to 004 by the 1.4.0 capability roster's, and `ALT-EVAL-REC-005` (recording a batch run on a copy with the capability subsystem removed) by the Gemini 4 Argon and Muse Glimmer 30B entries of 2026-10-16. `ALT-EVAL-REC-006` (cost probes are never graded or recorded) is marked once a recording follows it.
 
 ## References
 
@@ -15,10 +15,10 @@ The alternate-model eval runner — runs LID's existing behavioral eval suites o
 - `docs/intent/alt-model-evals/alt-model-evals-design.md`
 
 ### EARS
-- `docs/intent/alt-model-evals/alt-model-evals-specs.md` (129 specs, prefix `ALT-EVAL-*`, facets `CLI`, `KEY`, `STAGE`, `BOX`, `RUN`, `ROSTER`, `COST`, `OUT`, `REC`)
+- `docs/intent/alt-model-evals/alt-model-evals-specs.md` (132 specs, prefix `ALT-EVAL-*`, facets `CLI`, `KEY`, `STAGE`, `BOX`, `RUN`, `ROSTER`, `COST`, `OUT`, `API`, `REC`)
 
 ### Tests
-- `tools/alt-model-evals/test_run_eval.py` — 132 tests against a stub `docker`/`npx`/`git` (`testdata/stub_harness.py`) and a local copy of OpenRouter's model list, plus recorded opencode 1.18.32 event streams (`testdata/opencode-events-*.jsonl`). Run: `python3 tools/alt-model-evals/test_run_eval.py`.
+- `tools/alt-model-evals/test_run_eval.py` — 145 tests against a stub `docker`/`npx`/`git` (`testdata/stub_harness.py`) and a local copy of OpenRouter's model list, plus recorded opencode 1.18.32 event streams (`testdata/opencode-events-*.jsonl`). Run: `python3 tools/alt-model-evals/test_run_eval.py`.
 
 ### Code
 - `tools/alt-model-evals/run_eval.py` — the runner (stdlib Python, 3.9+)
@@ -49,15 +49,17 @@ The alternate-model eval runner — runs LID's existing behavioral eval suites o
 | Rosters | ALT-EVAL-ROSTER-001 to 012 | 12 | 0 |
 | Cost | ALT-EVAL-COST-001 to 020 | 20 | 0 |
 | Outputs | ALT-EVAL-OUT-001 to 022 | 22 | 0 |
+| Module interface | ALT-EVAL-API-001 to 003 | 3 | 0 |
 | Recording (process) | ALT-EVAL-REC-001 to 006 | 5 | 1 (REC-006, marked at the next recording) |
-| **Total** | | **128** | **1** |
+| **Total** | | **131** | **1** |
 
 ## Key Findings
 
 1. **The sandbox has to hold in both directions.** Capture runs in its own container because host git executes programs named in a repository's own config (`core.fsmonitor`, filter and diff drivers); the tests plant such a config and a symlinked `.git` and assert the host never touches them.
 2. **The event-stream parser is pinned to real output.** Recorded opencode 1.18.32 streams are committed test fixtures, so a harness bump that changes the stream's shape fails a test rather than silently mis-grading.
 3. **Spend tracks reasoning, not price.** Across the models run so far, spend on the same roster varied more than tenfold, mostly with how much a model reasons, so the runner estimates from a two-run paid probe rather than from earlier rosters' token counts.
-4. **Cross-segment obligations:** `linked-intent-dev` documents the `harness` field on `tested_with`, and its *Capability Flags* names the test projects the `capability` roster preset runs.
+4. **Reliance.** The runner reads eval suites in the shape `linked-intent-dev` § Eval Metadata Conventions defines and runs the test projects its § Capability Flags names (pinned by `test_shipped_suites_read_as_the_runner_reads_them`, `test_capability_preset_runs_the_flags_test_projects`, and `test_default_effort_is_the_evidence_effort`). Every `## Relies on` entry points to the `linked-intent-dev` sub-HLD, so `blockedBy: [linked-intent-dev]` stands as the index had it while how a sub-HLD owner maps to the lists is open.
+5. **Others rely on this segment.** The packaging checks run opencode in the runner's container through its stated module interface (`ALT-EVAL-API-001`–`003`); the `linked-intent-dev` sub-HLD's follow-up evals are graded on the runner's `changes1.patch` (`ALT-EVAL-OUT-017`); `project-structure` allows the runner's entry point (`ALT-EVAL-CLI-010`).
 
 ## Work Required
 
