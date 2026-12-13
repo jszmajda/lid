@@ -39,7 +39,7 @@ arrows:
     blockedBy: []
     detail: linked-intent-dev/core.md
     next: "Bring SKILL.md, the workflow doc, and the LLD/HLD templates in line with the reliance and cascade specs (#81, #135; PR #144)."
-    drift: "87 of 143 LID-CORE specs [x] (workflow skill; pure-prose guidance verified mainly by dogfooding, plus scenario evals for the decision-doc offer and the newcomer tour offer). 56 [ ]: LID-CORE-094..141, 143 and the revised 023, 028, 030, 031, 033, 035, 040 (declared and pinned reliance, cascade follows reliance, repairing found differences from intent, work ordering derived from reliance, co-change advice), not yet in SKILL.md."
+    drift: "87 of 144 LID-CORE specs [x] (workflow skill; pure-prose guidance verified mainly by dogfooding, plus scenario evals for the decision-doc offer and the newcomer tour offer). 57 [ ]: LID-CORE-094..141, 143, 144 and the revised 023, 028, 030, 031, 033, 035, 040 (declared and pinned reliance, cascade follows reliance, repairing found differences from intent, work ordering derived from reliance, co-change advice), not yet in SKILL.md."
 
   update-lid:
     status: AUDITED

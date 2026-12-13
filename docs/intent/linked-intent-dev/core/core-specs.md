@@ -160,6 +160,7 @@ The `linked-intent-dev` workflow skill is pure prose — its `SKILL.md` is the a
 - `[ ]` **LID-CORE-110**: The system SHALL write the test that pins a reliance in the change that declares the reliance, in Phase 5 with the node's other tests, or before the change completes when the reliance is first declared after Phase 5; this holds both when a change gives a node something new to depend on and when a cascade finds reliance that was never declared.
 - `[ ]` **LID-CORE-111**: Where no test can reach a reliance (a project without tests; a node whose output is prose another node's intent shapes, as a voice guide shapes a book's chapters; an external owner with no test double), the system SHALL say in the `## Relies on` entry that the reliance is unpinned.
 - `[ ]` **LID-CORE-112**: When an owner's decision changes in a way a relying node does not absorb, the system SHALL update the relying node's behaviour and each test that pins that reliance to the new decision, and SHALL NOT loosen, skip, or delete such a test to let the change pass.
+- `[ ]` **LID-CORE-144**: Where a node's tests rely on another node's test helpers, the system SHALL name in the `## Relies on` entry the node's tests that call them as the reliance's pin, and SHALL NOT add a test that re-checks what a helper does; where a node states test helpers for other nodes to use, the system SHALL check in that node's own tests that each helper does what the node states.
 
 ### Rules that bind many nodes
 
