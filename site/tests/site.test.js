@@ -287,10 +287,11 @@ describe("home page", () => {
   });
 
   // Pins the site's reliance on the take the recorder leaves (`cascade-recording` § A take, § Timing,
-  // § What a take leaves; ONB-REC-003, ONB-REC-033, ONB-REC-037, ONB-REC-047): the embed loads a take of
-  // the change explainer's own request (003), whose recording carries the title a take's recording
-  // carries (033), from a take that completed (037), and opens on the poster frame the take's log names
-  // (047). The poster's form is the recorder's to keep (its own tests check it); the page passes it on.
+  // § What a take leaves; ONB-REC-033, ONB-REC-037, ONB-REC-047): the embed loads a recording that
+  // carries the title a take's recording carries (033), from a take that completed (037), and opens on
+  // the poster frame the take's log names (047). That the take is of the change explainer's own request
+  // is this page's requirement (ONB-SITE-003). The poster's form is the recorder's to keep (its own tests
+  // check it); the page passes it on.
   // @spec ONB-SITE-003, ONB-SITE-134
   it("embeds the committed recording of the change explainer's change", () => {
     const recordings = join(siteDir, "recordings");
@@ -309,7 +310,7 @@ describe("home page", () => {
     const bubble = section("change").match(/<div class="bubble"><span class="who">[^<]*<\/span><p>([\s\S]*?)<\/p>/);
     assert.ok(bubble, "the change explainer shows its request in a bubble");
     assert.equal(log.request, text(bubble[1]),
-      `The home page (marketing-site) embeds a take of a request other than the one its change explainer shows (cascade-recording, ONB-REC-003)`);
+      `The home page (marketing-site) embeds a take of a request other than the one its change explainer shows (ONB-SITE-003)`);
     assert.equal(log.outcome.complete, true);
   });
 
