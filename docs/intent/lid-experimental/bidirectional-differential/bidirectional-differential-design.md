@@ -40,7 +40,7 @@ The **relationship between A's diff and B's diff** classifies the coherence of t
 | `BD-COHERENT` | Both directions converge on the real artifact. Intent and code are mutually self-reconstructable. | `acknowledged-coherent` |
 | `A-ONLY-DRIFT` | A-runs diverge from real code; B-runs converge on real EARS. EARS under-pins an arbitrary implementation choice. | `advisory` |
 | `B-ONLY-DRIFT` | A-runs converge on real code; B-runs elevate unstated invariants (order-preservation, empty-input behavior). Code encodes intent the EARS doesn't state. | `reconcile-EARS` |
-| `BIDIRECTIONAL-DRIFT` | Both directions disagree with ground truth in correlated ways. Missing sub-decision, operational halo, or decomposition gap. Highest-signal finding. | Triage per finding: possible-bug → `reconcile-code`; latent-refactor-hazard → `reconcile-EARS`; pure-doc → `reconcile-EARS`. |
+| `BIDIRECTIONAL-DRIFT` | Both directions disagree with ground truth in correlated ways. Missing sub-decision, operational halo, or decomposition gap. Highest-signal finding. | Triage per finding: possible-bug → `reconcile-code`, or `reconcile-tests` where the design docs settle it; latent-refactor-hazard → `reconcile-EARS`; pure-doc → `reconcile-EARS`. |
 | `INCONSISTENT-BLIND` | Within-direction variance too high to classify. EARS is under-specified. | `reconcile-EARS` (refine, re-audit) |
 | `UNANNOTATABLE` | EARS is a negative requirement with no `@spec` sink in production code. Out-of-scope for this technique. | Signpost: pair with unwanted-behavior EARS + test, or defer to a sibling absence-audit experiment. |
 
@@ -131,7 +131,7 @@ Record structure:
 **Git SHA at audit**: <commit>
 **Runs per direction**: <N>
 **Classification**: <code>
-**Action**: <reconcile-EARS | reconcile-code | advisory | acknowledged-coherent>
+**Action**: <reconcile-EARS | reconcile-tests | reconcile-code | advisory | acknowledged-coherent>
 
 ## EARS (verbatim)
 <paste>
