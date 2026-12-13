@@ -38,6 +38,7 @@ import traceback
 import urllib.request
 from pathlib import Path
 
+# @spec ALT-EVAL-API-001
 HARNESS_VERSION = "1.18.32"
 HARNESS = "opencode-ai@" + HARNESS_VERSION
 DEFAULT_EFFORT = "medium"
@@ -78,6 +79,7 @@ GIT_ENV_OVERRIDES = {
 }
 
 
+# @spec ALT-EVAL-API-001
 class UsageError(Exception):
     """A problem with the invocation or the suite, found before any run starts."""
 
@@ -119,6 +121,7 @@ def sanitize(text):
 
 # @spec ALT-EVAL-STAGE-007
 # @spec ALT-EVAL-CLI-012
+# @spec ALT-EVAL-API-002
 def opencode_config(plugins_dir, model, effort):
     openrouter = {"options": {"apiKey": "{env:OPENROUTER_API_KEY}"}}
     if effort != "default":
@@ -500,6 +503,7 @@ def scratch_root():
 
 
 # @spec ALT-EVAL-STAGE-001
+# @spec ALT-EVAL-API-001
 def make_scratch():
     root = scratch_root()
     root.mkdir(parents=True, exist_ok=True)
@@ -527,9 +531,10 @@ def stage_fixture(files, project):
 
 
 # @spec ALT-EVAL-STAGE-006
+# @spec ALT-EVAL-API-002
 def stage_plugins(repo_root, dest):
-    """A copy of repo_root's plugins/ minus evals/ and *-workspace/ directories. The packaging
-    checks stage a tree this way; the runner's own runs stage from its snapshot instead."""
+    """A copy of repo_root's plugins/ as it stands, minus evals/ and *-workspace/ directories,
+    links kept as links (design § Module interface). A run stages from its snapshot instead."""
     def skip(directory, names):
         return [n for n in names
                 if (n == "evals" or n.endswith("-workspace")) and os.path.isdir(os.path.join(directory, n))]
@@ -545,6 +550,7 @@ def stage_snapshot(snapshot, dest):
 # ------------------------------------------------------------ harness
 
 # @spec ALT-EVAL-BOX-006
+# @spec ALT-EVAL-API-001
 def check_docker():
     try:
         ok = subprocess.run(["docker", "info"], stdout=subprocess.DEVNULL,
@@ -576,6 +582,7 @@ def check_runtime_memory(lanes=1):
 
 
 # @spec ALT-EVAL-BOX-002, ALT-EVAL-BOX-003, ALT-EVAL-BOX-004
+# @spec ALT-EVAL-API-001
 def ensure_image():
     tag = image_tag(DOCKERFILE.read_bytes())
     exists = subprocess.run(["docker", "image", "inspect", tag], stdout=subprocess.DEVNULL,
@@ -612,6 +619,7 @@ def hardening_argv(scratch):
 
 # @spec ALT-EVAL-BOX-005, ALT-EVAL-BOX-007, ALT-EVAL-BOX-008, ALT-EVAL-BOX-012, ALT-EVAL-KEY-003
 # @spec ALT-EVAL-STAGE-012
+# @spec ALT-EVAL-API-003
 def docker_run_argv(name, image, scratch, model, prompt, variant=None, cont=False):
     return [
         "docker", "run", "--rm", "--name", name,
@@ -1436,5 +1444,6 @@ def main(argv):
     return 0
 
 
+# @spec ALT-EVAL-API-001 (loading the module starts no batch)
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))

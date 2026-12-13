@@ -26,12 +26,12 @@ The coach lives at `plugins/linked-intent-dev/skills/lid-coach/` with this shape
 
 - `SKILL.md` — principle content embedded directly (description, *why it matters*, audit signal per principle), dispatch table, review flow, scorecard format, advisory posture, conversational-guidance pointer. The principle body stays in `SKILL.md` because it's needed on every review; situational material moves to `references/` to keep the body within the sub-HLD's size limit (under 50 KB, no line over 2,000 characters).
 - `references/lid-faq.md` — load-on-demand conversational guidance covering common LID adoption patterns (multi-repo organization, where PRDs fit relative to the HLD, mode-fit changes, the upstream-ownership reframe, promoting an outgrown leaf LLD into a sub-HLD). Read by the coach when the user invokes `/lid-coach` with an adoption / pattern question rather than a project review.
-- `references/follow-up-turns.md` — the turns after the report: walking through findings, the detailed finding paragraph form, remedies for decision-capture and tenet-conflict findings (the fuller-row default, the decision-doc option, the user's choice of tenet remedy), and which command each kind of finding points to. Read when the user takes up the report's offer to help.
+- `references/follow-up-turns.md` — the turns after the report: walking through findings, the detailed finding paragraph form, remedies for decision-capture and tenet-conflict findings (the fuller-row default, the decision-doc option, the user's choice of tenet remedy), remedies for reliance and rule-placement findings (citing instead of restating, adding or repairing a `## Relies on` entry, the two remedies for reliance on an owner's internals, adding a pin, stating a rule that binds a class of nodes once), and which command each kind of finding points to. Read when the user takes up the report's offer to help.
 - `references/conversational-guidance.md` — how to engage when `/lid-coach` is asked how to use LID rather than for a review; read with `lid-faq.md`.
-- `references/sampling.md` — arrow-path sampling for large projects and index-guided sampling when the overlay is present. Read before the inputs when the project has more than 15 LLDs or 200 `@spec` files, or carries the overlay.
+- `references/sampling.md` — arrow-path sampling for large projects and index-guided sampling when the overlay is present, including reading the index's `blocks`/`blockedBy` lists as derived from the design docs' `## Relies on` sections, so that reliance kept in the index by hand is reported under *verticalize intent*. Read before the inputs when the project has more than 15 LLDs or 200 `@spec` files, or carries the overlay.
+- `evals/evals.json` — per the eval-metadata convention specified in `docs/intent/linked-intent-dev/linked-intent-dev-design.md § Eval Metadata Conventions`.
 
 What stays in `SKILL.md` is what every review uses: dispatch, inputs, the principle body, the review dimensions, the review steps, and the report format. Material needed only in some situations lives in `references/`, which keeps `SKILL.md` within the plugin's size limit (see the sub-HLD's *Plugin Structure*).
-- `evals/evals.json` — per the eval-metadata convention specified in `docs/intent/linked-intent-dev/linked-intent-dev-design.md § Eval Metadata Conventions`.
 
 The skill is directly invokable as `/lid-coach` — no command file is needed. A skill named `lid-coach` is reachable as `/lid-coach` from the slash menu, and a command file of the same name would hide the skill on a host where the command wins (`project-structure` § *Skill and command files*: one file per invocable name).
 
@@ -262,6 +262,13 @@ The coach is a behavioral skill; its arrow is `HLD → LLD → EARS → evals + 
 2. **Sampling strategy for large projects.** For projects beyond a single context window's worth of LID artifacts, what does the coach sample and how? Candidates: read all docs + sample code, read recent-change areas, read overlay-flagged areas first, ask the user to nominate a slice. To be refined after running the coach on real projects.
 3. **Output persistence.** Inline-only is the default; some users may want the report as a file for later reference. Whether `/lid-coach --save-report <path>` or similar grows as an affordance is deferred.
 4. **Scorecard dimensions — fixed vs. project-adaptive.** The current LLD says the coach picks 4–6 dimensions most salient for the project under review. Whether to standardize a fixed dimension list (composable but possibly noisy) or keep project-adaptive selection (more legible per-run but less comparable across runs) is to be settled after seeing real reports.
+
+## Relies on
+
+- Judges a project's `## Relies on` sections, the spec lines that cite another node's decision, and the tests that pin reliance, by the workflow's rules for declaring and pinning reliance (`core` § Decisions other nodes rely on; LID-CORE-097, LID-CORE-098, LID-CORE-100, LID-CORE-101, LID-CORE-102, LID-CORE-103, LID-CORE-105, LID-CORE-107, LID-CORE-109, LID-CORE-111, LID-CORE-143, LID-CORE-144). Unpinned: the coach is prose these decisions shape.
+- Judges where a rule that binds a class of nodes belongs, and gives the remedy for one stated too low, by the workflow's rules for such rules (`core` § Decisions other nodes rely on; LID-CORE-113, LID-CORE-114). Unpinned: the coach is prose these decisions shape.
+- Judges cascade health, and where a decision a sibling relies on belongs, by the workflow's cascade rules (`core` § Cascade discipline, § Decisions other nodes rely on; LID-CORE-028, LID-CORE-030, LID-CORE-125). Unpinned: the coach is prose these decisions shape.
+- Marks drift the design docs settle and offers its repair as one change through the workflow, by the workflow's rules for repairing an inconsistent arrow (`core` § Cascade discipline; LID-CORE-033, LID-CORE-129, LID-CORE-140). Unpinned: the coach is prose these decisions shape.
 
 ## References
 

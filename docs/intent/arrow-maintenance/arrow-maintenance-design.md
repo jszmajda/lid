@@ -16,7 +16,7 @@ This document is a **sub-HLD**: an HLD-shaped node in LID's recursive design tre
 
 The plugin roots the `SCALE` segment prefix. Neither this sub-HLD nor the prefix itself owns EARS directly; the two leaf segments (`SCALE-MAINT`, `SCALE-MAP`) own the behavioral specs, so a `grep SCALE` gathers the whole subtree by construction. Terms like *arrow*, *segment*, *drift*, *coherence*, and *cascade* are defined in the HLD's Glossary section.
 
-The overlay is anchored at the project root (`docs/arrows/`), same scope as the `## LID` block's `- Mode:` marker in `CLAUDE.md`. There is one overlay per project, not one per scope.
+The overlay is anchored at the project root (`docs/arrows/`), same scope as the `## LID` block's `- Mode:` marker in the project's instruction file. There is one overlay per project, not one per scope.
 
 **A note on actors.** As in `linked-intent-dev`, "the skill" refers to the prose guidance and the agent is the actor. All surfacing, audit-running, and map-generating happens through the agent acting on skill guidance.
 
@@ -63,7 +63,7 @@ An arrow-maintained project's `docs/arrows/` contains:
 
 - `README.md` — instructions for working with the overlay: loading order, `yq` query patterns, workflow for mapping/auditing/fixing/splitting/merging, status enum. Cloned from the skill's `references/` on bootstrap; the project may edit it.
 - `index.yaml` — the manifest of the design tree.
-- Per-segment arrow docs, nested in a folder structure that **mirrors the design tree under `docs/intent/`** — a leaf segment's arrow doc lives at the path mirroring its design doc (e.g., `docs/arrows/prompt-eval/runner.md` mirrors `docs/intent/prompt-eval/runner.md`), and sub-HLD (grouping) nodes are directories rather than arrow docs. At depth-2 this is a flat set of `{segment-name}.md` files.
+- Per-segment arrow docs, nested in a folder structure that **mirrors the design tree under `docs/intent/`** — a leaf segment's arrow doc lives at the path mirroring its design doc (e.g., `docs/arrows/prompt-eval/runner.md` mirrors `docs/intent/prompt-eval/runner/runner-design.md`), and sub-HLD (grouping) nodes are directories rather than arrow docs. At depth-2 this is a flat set of `{segment-name}.md` files.
 - `_experiments/` — *reserved namespace* for experiment-produced artifacts (see *Experiment-produced artifacts* below). Not owned or audited by either skill.
 - `_map-codebase/` — *reserved working area* for the brownfield bootstrap's sweep-handoff files (see the map-codebase LLD). Transient: removed at the end of a mapping run; never audited.
 
@@ -140,9 +140,11 @@ Segments evolve. The overlay supports five lifecycle events without erasing hist
 
 - **Split.** One arrow segment is discovered to contain two concerns. Create the new segment's arrow doc, move the relevant spec references and code pointers, update both docs to reference each other, record the split in `index.yaml`. If a split is detected while `linked-intent-dev` is mid-change on the affected segment, the skill asks whether to split now or defer; deferring is preferred — split at a clean break, not mid-edit.
 - **Merge.** Two segments are the same thing. Pick the primary, move references from the secondary into the primary, mark the secondary as `MERGED` with a `merged_into:` field pointing at the primary. Tombstone or delete the secondary's arrow doc.
-- **Rename.** A segment's name changes (e.g., `auth` → `identity`). When the segment is a leaf, its name is the leaf prefix of path-concatenated EARS IDs, so the rename rewrites every spec ID under it (`AUTH-UI-001` → `IDENTITY-UI-001`) across the spec files **and** every `@spec` annotation in code and tests that cites those IDs. Alongside the IDs, the arrow-doc filename changes, the `index.yaml` entry key changes, and every cross-reference elsewhere — `blocks`, `blockedBy`, `merged_into`, the `parent`/`children` tree links, the References sections of other segments' arrow docs, `taxonomy` membership — is updated in the same pass. Rename is not a rename-and-hope operation; the skill walks spec files, docs, `index.yaml`, and code annotations and updates them atomically within the session.
+- **Rename.** A segment's name changes (e.g., `auth` → `identity`). When the segment is a leaf, its name is the leaf prefix of path-concatenated EARS IDs, so the rename rewrites every spec ID under it (`AUTH-UI-001` → `IDENTITY-UI-001`) across the spec files **and** every `@spec` annotation in code and tests that cites those IDs. Alongside the IDs, the arrow-doc filename changes, the `index.yaml` entry key changes, and every cross-reference elsewhere — `merged_into`, the `parent`/`children` tree links, the References sections of other segments' arrow docs, `taxonomy` membership, and the `## Relies on` entries and citing spec lines that name the segment or its IDs — is updated in the same pass. Rename is not a rename-and-hope operation; the skill walks spec files, docs, `index.yaml`, and code annotations and updates them atomically within the session.
 - **Re-parent.** A subtree moves to a new parent in the design tree (e.g., the `runner` leaf moves from under `prompt-eval` to under `orchestration`). Because EARS IDs are the path from root to leaf, re-parenting rewrites the path-concatenated IDs of every spec in the moved subtree (`PEVAL-RUN-014` → `ORCH-RUN-014`) and every `@spec` annotation citing them across code, tests, and docs, plus the `parent`/`children` links in `index.yaml` for the moved node and both old and new parents. Like rename, this happens atomically in one session — spec files, docs, `index.yaml`, and code annotations move together or not at all.
 - **Status transition.** The natural progression is `UNMAPPED → MAPPED → AUDITED → OK`, with optional detours (`PARTIAL`, `BROKEN`, `STALE`, `OBSOLETE`). Timestamps (`sampled`, `audited`) and the `audited_sha` record when each transition happened so staleness can be measured.
+
+Split, merge, rename, and re-parent each move or rename decisions other nodes rely on. In the same pass, the owning node's name, the heading, and the spec IDs are rewritten in every `## Relies on` entry and every spec line that cites them, across the design docs and spec files, so each points to where its decision now lives. `blocks` and `blockedBy` are then regenerated from the entries (*Work ordering and readiness*), never edited directly.
 
 Rename and re-parent are the **tooled, atomic restructuring operation** the namespace decision assigns to this plugin: path-concatenated EARS IDs are stable under ordinary growth and change *only* under a deliberate re-parent or rename, and when they change this plugin is the owner that rewrites spec files, docs, `index.yaml`, and `@spec` annotations together. A partial application — IDs renamed in the spec file but not in code — is exactly the cross-reference rot the atomicity requirement exists to prevent.
 
@@ -176,7 +178,7 @@ When information is duplicated across artifacts, the authority rule is:
 - **Reliance between nodes** (a node depending on a decision another node owns) — the design docs' `## Relies on` sections are authoritative (HLD Key Design Decision *Decisions that other nodes rely on*). The index's `blocks`/`blockedBy` work ordering is derived from them (*Work ordering and readiness*), never written by hand. An edge no declared reliance implies is put to the human, who says whether it is reliance the design docs should declare or an ordering to drop.
 - **Per-segment arrow doc's `## References` section, `## Spec Coverage` table** — derived views. Regenerated from source-of-truth scans (grep for `@spec`, file existence checks, eval-citation checks) during audit. Never hand-edited to contradict the source scans.
 - **Spec-file header format** (the `LLD:` pointer and `Implementing artifacts:` list used in the LID-on-LID inversion) — defined authoritatively in `docs/intent/linked-intent-dev/linked-intent-dev-design.md`. The reference-coherence audit uses that schema; changes to the schema happen there and propagate here.
-- **`@spec` annotation placement rule** (entry point of the behavior's implementation graph) — also defined authoritatively in `docs/intent/linked-intent-dev/linked-intent-dev-design.md`.
+- **`@spec` annotation placement rule** — defined authoritatively in the `core` LLD (`docs/intent/linked-intent-dev/core/core-design.md` § The six phases, LID-CORE-022).
 - **`index.yaml` schema itself** — defined authoritatively in this sub-HLD. Cross-plugin updates defer to this document.
 
 ## Experiment-produced Artifacts (reserved namespace)
@@ -239,10 +241,17 @@ Active experiments at this document's current version:
 2. **Taxonomy evolution.** `index.yaml` taxonomy is human-authored at mapping time. How does it stay current as the project grows? Likely by `linked-intent-dev` nudging the user when a new segment doesn't fit the existing taxonomy, but the mechanics are undecided.
 3. **Orphan artifact handling at scale.** Bulk reporting is the direction, but sizing (how many orphans before the report needs pagination or grouping) matters. To be refined on a real mid-sized project.
 
+## Relies on
+
+- Derives each segment's `blocks`/`blockedBy` from the design docs' `## Relies on` sections, reading the owning node each entry names (`core` § Decisions other nodes rely on, *Declaring reliance*; LID-CORE-097, LID-CORE-098). Unpinned: reliance in prose.
+- Counts in a segment's `blockedBy` the owner an ancestor's entry points to for a rule that binds the segment (`core` § Decisions other nodes rely on, *Rules that bind many nodes*; LID-CORE-113, LID-CORE-114). Unpinned: reliance in prose.
+- The reference-coherence audit reads each LID-on-LID spec file's header for its design-doc pointer and implementing artifacts (`linked-intent-dev` § Spec-File Header Format). Unpinned: reliance in prose.
+- The audit looks for `@spec` annotations where the core workflow places them (`core` § The six phases, LID-CORE-022). Unpinned: reliance in prose.
+
 ## References
 
 - `docs/high-level-design.md` — the root HLD; describes when arrow-maintenance becomes load-bearing and its relationship to the core plugin.
 - `docs/intent/arrow-maintenance/maintenance/maintenance-design.md` — leaf LLD for the dual-mode `/arrow-maintenance` skill (segment `SCALE-MAINT`).
 - `docs/intent/arrow-maintenance/map-codebase/map-codebase-design.md` — leaf LLD for the `/map-codebase` brownfield-bootstrap skill (segment `SCALE-MAP`).
-- `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — core plugin LLD; the ownership split is specified there as well, and the spec-file header / `@spec` placement schemas this overlay's audit relies on are authoritative there.
+- `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — the core plugin's sub-HLD; its `core` leaf states the workflow's side of the ownership split (`core` § `index.yaml` Updates during Changes).
 - Threadkeeper's `docs/arrows/` overlay (a private project) — the working reference implementation this design is modeled on.

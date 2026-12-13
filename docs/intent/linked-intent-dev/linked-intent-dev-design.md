@@ -119,6 +119,8 @@ For behavioral skills, `evals/evals.json` and per-eval `eval_metadata.json` carr
 
 An eval may add a scripted second turn as `"follow_up": {"prompt": "...", "assertions": [...]}`: the harness sends the follow-up prompt in the same session after the first response, and grades its assertions against the reply. It exists for behavior a skill reserves for later turns, such as the coach's remedies, which its first report does not give.
 
+A follow-up eval can check what the first turn changed in the project, or left alone, before the user's second message. The alternate-model runner writes the project's changes as of the end of the first turn to `changes1.patch`, beside `changes.patch`, which holds every change by the end of the run (`alt-model-evals` § Outputs, § Follow-up turns; ALT-EVAL-OUT-007, ALT-EVAL-OUT-017), so such an assertion is graded on `changes1.patch`. An assertion graded on either patch names it, so the grader reads the right one.
+
 `spec_ids` is per-assertion, not per-eval — different assertions in one eval typically verify different specs. The grader produces `grading.json` with the standard `text`/`passed`/`evidence` fields; `spec_ids` travels with the assertion through grading so the benchmark viewer can display which specs an eval actually exercised.
 
 Coverage audit: every behavioral EARS spec should appear in at least one assertion's `spec_ids` across the eval suite. The `arrow-maintenance` overlay runs this audit when present. The pure-prose `linked-intent-dev` workflow skill (`LID-CORE`) is verified mainly by dogfooding: its behaviors are guidance the agent consults across a whole change, not one checkable run. It carries a small suite of **scenario evals** for the moments that do produce a checkable output, such as whether a decision doc is offered or withheld when the user settles a choice. Those use the same schema, usually with a `follow_up` turn for the user's side of the exchange. The coverage audit applies to the behavioral leaves (`LID-UPDATE`, `LID-COACH`) and to the core specs a scenario eval exercises; the rest of `LID-CORE` stays outside it.
@@ -157,8 +159,6 @@ LID's own evidence runs pin reasoning effort at `medium`, the most common defaul
 
 **Evidence runs exclude the capability subsystem.** A run that produces evidence for the list measures the model's own judgment, so the skill text the run gives the model carries no trace of the list. The run's copy of the skills drops `references/capability-flags.md` and every passage that mentions the list or its flags, wherever the model could read it: the skills, their references, the vendored workflow doc, the plugin's changelog. Files the run never gives the model, such as eval definitions and earlier run output, stay as shipped like everything else: eval definitions hold the assertions the run is graded by, so editing them would change what is measured. The subsystem is a handful of passages, so they are removed from the copy by hand. Before any run starts, a case-insensitive search for `capability` over the parts of the copy the model is given finds only uses unrelated to the list, and a diff of the whole copy against the commit it came from shows nothing changed but those passages. The run's results are recorded against that commit.
 
-The alternate-model runner's `capability` roster preset (`docs/intent/alt-model-evals/`) runs the test projects these flags and tendencies rest on, at 10 runs per project, so a change to which projects stand behind a flag changes that preset too.
-
 A configuration leaves a flag when a rerun at that configuration no longer clears the bar.
 
 ## Decisions & Alternatives
@@ -189,6 +189,10 @@ Skill-specific open questions live in each leaf LLD. Plugin-wide:
 2. ✅ Deleted spec IDs are not reused; git history preserves the old ID's meaning.
 3. ✅ Spec IDs are path-concatenated — the root-to-leaf path of the owning segment; the skill asks how to disambiguate when two segments would collide on a path prefix.
 4. Self-matching has no eval yet. Open: scenario evals checking that a model given only its context's stated ID finds the right row, inherits from an older or smaller tested model, does not lift a flag on self-belief alone (a cross-vendor impostor), and treats every flag as applying when no ID is stated.
+
+## Relies on
+
+- A follow-up eval's assertions on what the first turn changed are graded on `changes1.patch`, and assertions on the whole run on `changes.patch`, the patches the alternate-model runner writes (`alt-model-evals` § Outputs, § Follow-up turns; ALT-EVAL-OUT-007, ALT-EVAL-OUT-017). Unpinned: a model grades the evals, so no test holds the assertions to the runner's patches.
 
 ## References
 

@@ -10,6 +10,7 @@ container runtime, or network is needed.
 """
 
 # @spec PKG-CHECK-037
+import ast
 import json
 import os
 import re
@@ -19,6 +20,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent.parent
@@ -643,6 +645,122 @@ class TourFilesRelianceTest(unittest.TestCase):
                                 "list (tour § Component Variant, ONB-TOUR-001, ONB-TOUR-003)" % name)
         finally:
             shutil.rmtree(tmp)
+
+
+class RunnerInterfaceRelianceTest(unittest.TestCase):
+    """The opencode part relies on the alternate-model runner's module interface (`alt-model-evals` § Module
+    interface, ALT-EVAL-API-001 to ALT-EVAL-API-003): it loads run_eval.py by its path, stages the export's
+    plugins and the harness configuration with the runner's own functions, and runs opencode's skill report in
+    place of the harness command in the container the runner's argument list starts. This takes the
+    interface's names from those spec lines, and the mounts, the configuration's path, and the skills path from
+    what the runner itself builds; only the container runtime and opencode are stood in for."""
+
+    DEPENDENT = "The opencode part (packaging-checks, PKG-CHECK-027)"
+    OWNER_SPECS = REPO_ROOT / "docs/intent/alt-model-evals/alt-model-evals-specs.md"
+    IMAGE = "lid-alt-evals-test:image"
+
+    def stated_names(self):
+        lines = re.findall(r"^.*\*\*ALT-EVAL-API-\d+\*\*.*$", self.OWNER_SPECS.read_text(), re.M)
+        self.assertTrue(lines, "alt-model-evals states no module interface (ALT-EVAL-API), which %s relies on"
+                        % self.DEPENDENT)
+        names = set()
+        for line in lines:
+            names |= set(re.findall(r"`([A-Za-z_]\w*)\(", line))
+            names |= {n for n in re.findall(r"`([A-Za-z_]\w*)`", line) if not n.islower()}
+        return names
+
+    @staticmethod
+    def loads_runner(node):
+        return (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                and node.func.id == "_runner_module")
+
+    def used_names(self):
+        """Every attribute packaging_checks.py takes from the module `_runner_module()` returns."""
+        source = ast.parse((HERE / "packaging_checks.py").read_text())
+        used = set()
+        for fn in ast.walk(source):
+            if not isinstance(fn, ast.FunctionDef):
+                continue
+            bound = {target.id for node in ast.walk(fn)
+                     if isinstance(node, ast.Assign) and self.loads_runner(node.value)
+                     for target in node.targets if isinstance(target, ast.Name)}
+            for node in ast.walk(fn):
+                if isinstance(node, ast.Attribute) and (
+                        self.loads_runner(node.value)
+                        or (isinstance(node.value, ast.Name) and node.value.id in bound)):
+                    used.add(node.attr)
+        return used
+
+    def test_uses_only_the_runners_stated_interface(self):
+        # @spec PKG-CHECK-027
+        stated, used = self.stated_names(), self.used_names()
+        self.assertTrue(used, "%s takes nothing from the runner module; this test no longer finds how it loads it"
+                        % self.DEPENDENT)
+        self.assertEqual(sorted(used - stated), [],
+                         "%s uses names from run_eval.py that alt-model-evals does not state in its module "
+                         "interface (ALT-EVAL-API)" % self.DEPENDENT)
+        runner = pc._runner_module()
+        self.assertEqual([n for n in sorted(used) if not hasattr(runner, n)], [],
+                         "run_eval.py lacks names its module interface states and %s uses" % self.DEPENDENT)
+
+    def test_runs_opencode_in_the_runners_container(self):
+        # @spec PKG-CHECK-027
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        tree = build_tree(tmp / "tree")
+        runner = pc._runner_module()
+        runner.check_docker = lambda: None
+        runner.ensure_image = lambda: self.IMAGE
+        calls = []
+
+        def docker(cmd, **kwargs):
+            """A container runtime running opencode's skill report: opencode reads the configuration
+            OPENCODE_CONFIG names and loads every SKILL.md under its skills paths, as the container sees them."""
+            calls.append(cmd)
+            mounts = sorted(((value.split(":")[1], Path(value.split(":")[0]))
+                             for flag, value in zip(cmd, cmd[1:]) if flag == "-v"),
+                            key=lambda m: -len(m[0]))
+            env = dict(value.split("=", 1) for flag, value in zip(cmd, cmd[1:]) if flag == "-e" and "=" in value)
+
+            def on_host(path):
+                for inside, host in mounts:
+                    if path == inside or path.startswith(inside.rstrip("/") + "/"):
+                        return host / path[len(inside):].lstrip("/")
+                self.fail("%s uses %s inside the container, which no mount of the runner's container holds "
+                          "(alt-model-evals, ALT-EVAL-API-003)" % (self.DEPENDENT, path))
+
+            self.assertIn(self.IMAGE, cmd, "%s did not start the runner's image" % self.DEPENDENT)
+            command = cmd[cmd.index(self.IMAGE) + 1:]
+            self.assertEqual(command[:2], ["sh", "-c"],
+                             "%s did not put its command where the runner's harness command begins "
+                             "(alt-model-evals, ALT-EVAL-API-003); the container would run %s"
+                             % (self.DEPENDENT, command))
+            self.assertIn("OPENCODE_CONFIG", env, "the runner's container names no OPENCODE_CONFIG")
+            config = json.loads(on_host(env["OPENCODE_CONFIG"]).read_text())
+            report = []
+            for root in config["skills"]["paths"]:
+                base = on_host(root)
+                for skill in sorted(base.rglob("SKILL.md")):
+                    fm, body = pc.read_frontmatter(skill)
+                    report.append({"name": fm.get("name"), "description": fm.get("description"), "content": body,
+                                   "location": root.rstrip("/") + "/" + str(skill.relative_to(base))})
+            target = re.search(r">\s*(\S+)\s*$", command[2])
+            self.assertTrue(target, "%s's command writes opencode's report nowhere this test can read"
+                            % self.DEPENDENT)
+            on_host(target.group(1)).write_text(json.dumps(report))
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+
+        with mock.patch.object(pc, "_runner_module", lambda: runner), \
+                mock.patch.dict(os.environ, {"XDG_CACHE_HOME": str(tmp / "cache")}), \
+                mock.patch.object(pc.subprocess, "run", docker):
+            part = pc.opencode_part(tree)
+        self.assertEqual(len(calls), 1, "%s started %d containers" % (self.DEPENDENT, len(calls)))
+        self.assertEqual(part.state, "pass",
+                         "%s, run in the runner's container with the runner's staging and configuration, does "
+                         "not see the export's skills: %s" % (self.DEPENDENT, [f.reason for f in part.findings]))
+        self.assertIn(runner.HARNESS_VERSION, part.detail)
+        self.assertEqual(list((tmp / "cache").rglob("SKILL.md")), [],
+                         "%s left its scratch directory behind" % self.DEPENDENT)
 
 
 # ------------------------------------------------------------------ states

@@ -11,14 +11,14 @@ Sub-LLD under `docs/intent/lid-experimental/lid-experimental-design.md`. Experim
 
 Bidirectional differential runs two fresh Claude sessions in parallel against a single EARS-and-code pair. One reconstructs code from the EARS (A-direction); the other reconstructs the EARS from stripped code (B-direction). The relationship between A's diff against the real code and B's diff against the real EARS classifies the coherence of the pair. The audit surfaces intent the code encodes but the EARS doesn't state, and requirements the EARS states but the code under-pins.
 
-The mechanism is deliberately simple: plain text in, plain text out, language-agnostic, no binary to install beyond Claude Code itself. The audit is **advisory, not a gate** — findings concentrate human review on specific drift cases, and acting on findings is always user-judged.
+The mechanism is deliberately simple: plain text in, plain text out, language-agnostic, no binary to install beyond Claude Code itself. The audit is **advisory, not a gate** — findings concentrate human review on specific drift cases, acting on an open finding is always user-judged, and the audit itself edits nothing.
 
 Four principles shape every design choice below:
 
 1. **Scope is a user choice, not a heuristic.** The skill opens with a conversation because deciding what to audit is the user's judgment call — no auto-selection or prior-driven recommendation is applied. The conversation interprets natural-language descriptions ("the login flow") into concrete arrows and confirms alignment before spawning anything.
 2. **Arrow-maintenance is a hard precondition.** This skill is heavier maintenance than arrow-maintenance itself. A project without the discipline to keep arrow overlays clean will not act on differential audit findings either. The hard abort protects users from adopting this layer before the layer beneath it is in place.
 3. **Experiment artifacts live in a reserved sibling subtree.** Audit records land under `docs/arrows/_experiments/bidirectional-differential/` — they do not mutate existing arrow overlay files. Retirement is `rm -rf`; promotion is a single move.
-4. **Repair walks the full arrow.** The audit technique compares EARS and code, but the LID arrow is HLD → LLD → EARS → Tests → Code. When drift is found, the recommended repair path starts by validating the discovered intent with the user, then checks LLD coherence, then cascades EARS → Tests → Code. A finding the design docs already settle (a possible bug where the EARS and its LLD state the behavior the code misses) needs no validation: its repair starts at tests, then code. A finding's Action names the first layer its repair changes: the EARS, which takes the intent the user validates, or the tests, for a finding the design docs settle. The finding's severity, not its Action, says whether the code is likely wrong. The summary marks those findings, and the skill offers to carry their repairs straight away as one change through the `linked-intent-dev` workflow. Tests are a first-class layer; the skill does not recommend a code change without first ensuring tests exist to assert the intended behavior.
+4. **Repair walks the full arrow.** The audit technique compares EARS and code, but the LID arrow is HLD → LLD → EARS → Tests → Code. When drift is found, the recommended repair path starts by validating the discovered intent with the user, then checks LLD coherence, then cascades EARS → Tests → Code. A finding the design docs already settle (a possible bug where the EARS and its LLD state the behavior the code misses) needs no validation: its repair starts at tests, then code. A finding's Action names the first layer its repair changes: the EARS, which takes the intent the user validates, or the tests, for a finding the design docs settle. The finding's severity, not its Action, says whether the code is likely wrong. The summary marks those findings. In command mode the skill offers to carry their repairs straight away as one change through the `linked-intent-dev` workflow; in ambient mode it hands them to the change in progress, which repairs them before it completes. Tests are a first-class layer; the skill does not recommend a code change without first ensuring tests exist to assert the intended behavior.
 
 **Tool dependency.** The protocol shells out to `claude -p` for context-free subagent sessions. First-iteration support is Claude-Code-only; porting to other agentic coding tools depends on each tool exposing an equivalent one-shot mode.
 
@@ -129,32 +129,47 @@ Record structure:
 
 **Audit run**: <ISO timestamp>
 **Git SHA at audit**: <commit>
-**Runs per direction**: <N>
+**Runs per direction**: <N> (or <N> → <M> when the split-result rule re-ran a direction)
+**Model**: <model ID, where recorded>
 **Classification**: <code>
-**Action**: <reconcile-EARS | reconcile-tests | reconcile-code | advisory | acknowledged-coherent>
+**Default Action**: <reconcile-EARS | reconcile-tests | advisory | acknowledged-coherent>
+**Stripping spot-check**: <pass | suspected-leak (overlap X%)>
 
 ## EARS (verbatim)
 <paste>
 
 ## Code locations
-<file:line anchors, stripping applied to B-direction input>
+<file:line anchors of each @spec-annotated region; stripping applied to B-direction input>
 
 ## A-direction — EARS → code (N runs)
-<summary: convergent produced code; divergent choices; sub-decisions invented>
+<convergent behavior; divergent choices; sub-decisions invented; diff against the real code>
 
 ## B-direction — code → EARS (N runs)
-<summary: reconstructed EARS; elevated sub-decisions; cluster-splits if applicable>
+<reconstructed EARS; elevated invariants; cluster-splits if applicable; diff against the real EARS>
 
 ## Drift findings
-- <item>: surfaced by A / B / both; severity: possible-bug / latent-refactor-hazard / pure-documentation
+- <finding>: surfaced by A / B / both; severity: possible-bug / latent-refactor-hazard / pure-documentation; open, or settled by <EARS-ID> and <LLD section>; Action: <action>
 - ...
 
-## Recommended reconciliation
-- update EARS: <text>
-- update code: <change>
-- leave as-is: <justification>
-- add companion unwanted-behavior EARS for <halo>
+## Recommended reconciliations
+### <finding> — open
+1. Validate intent with the user
+2. Check LLD coherence
+3. Update EARS
+4. Update tests
+5. Adjust code (or: no change needed)
+
+### <finding> — settled by <EARS-ID> and <LLD section>
+1. Update tests
+2. Fix code
+
+(For an advisory or acknowledged-coherent result: leave as-is, with a one-line justification.)
+
+## Notes
+<optional>
 ```
+
+The record's Default Action comes from the classification table; a `BIDIRECTIONAL-DRIFT` record's findings are triaged one by one, so each finding names its own Action, and each finding is marked open or settled, which decides the shape of its reconciliation (EXP-BIDIFF-014, EXP-BIDIFF-023). The shipped template, with field-by-field guidance, is the skill's `references/audit-report-template.md`.
 
 New audits replace the file. Historical audits remain in git; before/after comparison uses `git diff` across audit commits.
 
@@ -164,7 +179,7 @@ The skill does not change the six phases. At **Phase 6 (code complete)** it offe
 
 > *"This change touches 3 EARS: `KWP-UE-004`, `KWP-UE-005`, `KWP-SCORE-001`. Run a differential audit? Bidirectional round-trip against the code you just wrote — surfaces EARS under-specification or code-sourced constraints that the EARS doesn't state. Reply `all`, `none`, a comma-separated subset, or `skip-arrow`."*
 
-Declining is free; the audit is advisory and does not gate completion.
+Declining is free, and an open finding does not gate completion: its repair waits on the user's ruling. A settled finding joins the change in progress, which repairs it before completing and shows the repair at its Phase 6 stop, as the core workflow repairs any drift the design docs settle. The audit itself edits nothing.
 
 Phase 6 is deliberately chosen over earlier phases. LID's ordering is EARS → Tests → Code. The audit's strongest claim — "code and EARS are mutually coherent" — requires both artifacts in final shape. Running pre-test or pre-code audits an incomplete arrow.
 
@@ -268,9 +283,21 @@ Promotion, retirement, and community feedback are governed by the parent LLD (§
 5. **Sibling `blind-overlay-audit` experiment.** The B8 blind re-authoring technique (entire overlay reconstruction rather than per-EARS) is a related but distinct experiment; proposed after this one gains traction.
 6. **Tool-agnostic subprocess abstraction.** Needed if the skill is ever ported to Cursor / Aider / Continue. Design deferred until promotion.
 
+## Relies on
+
+- The precondition looks for the overlay's index and arrow docs, and the scoping conversation reads the index and each arrow doc's description of its segment to map the user's words onto arrows (`arrow-maintenance` § Directory Contents, § `index.yaml` Schema, § Arrow Doc Format). Unpinned: the reliance lives in skill prose, and the segment's only checks are model-graded evals, so no test holds it to the owner.
+- Audit records go in the overlay's reserved subtree for experiments, laid out as that subtree's convention sets, where the arrow-maintenance audit leaves them alone (`arrow-maintenance` § Experiment-produced Artifacts (reserved namespace)). Unpinned, for the same reason.
+- The missing-overlay abort sends the user to `/arrow-maintenance`, whose command mode creates the overlay from a project's LID docs (`maintenance` § State dispatch (command mode); SCALE-MAINT-002). Unpinned, for the same reason.
+- The same abort sends the user to `/update-lid` first, to put the project into a LID-ready state (`update-lid` § Intent, § State dispatch; LID-UPDATE-001–003). Unpinned, for the same reason.
+- Each EARS's text comes from the spec file the core workflow keeps it in, and its code from the regions `@spec` annotations mark where the core workflow places them in code and tests (`core` § The six phases; LID-CORE-021, LID-CORE-022, LID-CORE-056). Unpinned, for the same reason.
+- The ambient hook makes its batched offer when the core workflow's Phase 6 completes the code; an open finding adds nothing to what that completion waits on, while the change repairs settled findings before it completes, as it repairs any drift the design docs settle (`core` § The six phases, § Coherence verification, § Cascade discipline, *Cascade and inconsistent arrows*; LID-CORE-023, LID-CORE-025, LID-CORE-033, LID-CORE-129). Unpinned, for the same reason.
+- Each finding is marked as settled by the design docs or left open by them, as the core workflow tells the two apart, which decides whether its reconciliation starts with the user's validation or at the tests (`core` § Cascade discipline, *Cascade and inconsistent arrows*; LID-CORE-033, LID-CORE-140). Unpinned, for the same reason.
+- In command mode, the repair of the settled findings is offered as one change through the core workflow, with its phase stops (`core` § Workflow checkpoints, § The six phases; LID-CORE-005). Unpinned, for the same reason.
+- Each blind reconstruction runs as a fresh one-shot session in Claude Code's print mode (Claude Code, by Anthropic: `claude -p`, in its CLI reference at code.claude.com/docs). Unpinned: no test double for Claude Code.
+- The cost estimate the scoping conversation shows before spawning any session follows Anthropic's API prices for the model the sessions run on (Anthropic: its published API pricing). Unpinned: the estimate is skill prose, and no test reaches the published prices.
+
 ## References
 
 - Parent LLD: `docs/intent/lid-experimental/lid-experimental-design.md`
-- Arrow-maintenance LLD: `docs/intent/arrow-maintenance/arrow-maintenance-design.md` §"Experiment-produced artifacts (reserved namespace)"
 - LID LLD template: `plugins/linked-intent-dev/skills/linked-intent-dev/references/lld-templates.md`
 - Research provenance: `docs/research/formal-verification-exploration.md` §11.4, §11.5, Appendix I; underlying experiments at `docs/research/experiments/{b1-differential-thr-det-021,b2-differential-llds-ears-primary,b8-blind-reauthoring,b9-bidirectional-differential-filter}/`

@@ -14,7 +14,7 @@ Status markers: `[x]` implemented · `[ ]` active gap · `[D]` deferred
 - `[x]` **ONB-REC-001**: The repository SHALL hold a starting project at `tools/cascade-recording/trial-app/` containing `docs/high-level-design.md`, `docs/intent/trial/trial-design.md`, `docs/intent/trial/trial-specs.md`, `tests/trial.test.ts`, `src/trial.ts`, `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`, `package.json`, and `package-lock.json`.
 - `[x]` **ONB-REC-002**: Every line that the home page's narrowing explainer quotes from `docs/high-level-design.md`, `docs/intent/trial/trial-design.md`, `docs/intent/trial/trial-specs.md`, or `tests/trial.test.ts` SHALL appear in the trial project's file at that path.
 - `[x]` **ONB-REC-003**: The change request a take types SHALL be the request the home page's change explainer shows.
-- `[x]` **ONB-REC-004**: The trial project's `AGENTS.md` SHALL carry a `## LID` block with `- Mode: Full` and `- Version:` set to the version in `plugins/linked-intent-dev/.claude-plugin/plugin.json`, and its `CLAUDE.md` SHALL be a symbolic link to `AGENTS.md`.
+- `[x]` **ONB-REC-004**: The trial project's `AGENTS.md` SHALL carry a `## LID` block with `- Mode: Full` and `- Version:` set to the version in `plugins/linked-intent-dev/.claude-plugin/plugin.json`, SHALL carry the LID directives `update-lid` writes into an instruction file for that mode and version, word for word and in the same order, and its `CLAUDE.md` SHALL be a symbolic link to `AGENTS.md`.
 - `[x]` **ONB-REC-005**: The trial project's tests SHALL run with Vitest through `npm test` and SHALL pass at the project's starting state.
 - `[x]` **ONB-REC-006**: The trial project's `src/trial.ts` and `tests/trial.test.ts` SHALL carry `@spec` comments citing `TRIAL-001`, `TRIAL-002`, and `TRIAL-003`, and every `TRIAL-` ID they cite SHALL be defined in its `trial-specs.md`.
 - `[x]` **ONB-REC-007**: The trial project's `.claude/settings.json` SHALL allow the project's tests, `grep`, and `git diff` to run without a permission prompt.
@@ -75,7 +75,7 @@ Status markers: `[x]` implemented · `[ ]` active gap · `[D]` deferred
 ## What a Take Leaves
 
 - `[x]` **ONB-REC-036**: Each take SHALL write a folder under `tools/cascade-recording/takes/`, named for the take's start time, holding the raw recording (`raw.cast`), the retimed recording (`cascade.cast`), the log (`take.json`), and the take folder's final diff (`diff.patch`).
-- `[x]` **ONB-REC-037**: The log SHALL record the Claude Code version, the model and effort, the `linked-intent-dev` version, each stop with the reply given, the take's real and retimed lengths, and whether the take completed or why it stopped.
-- `[x]` **ONB-REC-047**: The log SHALL name a poster frame, written as `npt:M:SS`, at the first whole second at or after the moment the request is sent to Claude Code, measured in the retimed recording.
+- `[x]` **ONB-REC-037**: The log SHALL record the Claude Code version (`claude_code_version`), the model and effort (`model`, `effort`), the `linked-intent-dev` version (`lid_version`), the change request the take typed (`request`), each stop with the reply given (`stops`), the take's real and retimed lengths (`real_length`, `retimed_length`), and whether the take completed or why it stopped (`outcome`, with `complete` and, for a take that did not complete, `reason`).
+- `[x]` **ONB-REC-047**: The log SHALL name a poster frame (`poster`), written as `npt:M:SS`, at the first whole second at or after the moment the request is sent to Claude Code, measured in the retimed recording.
 - `[x]` **ONB-REC-038**: Git SHALL ignore `tools/cascade-recording/takes/` and the trial project's `node_modules/`.
 - `[x]` **ONB-REC-039**: The tool SHALL NOT upload or publish a recording.

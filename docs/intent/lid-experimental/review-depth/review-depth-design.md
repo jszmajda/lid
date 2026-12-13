@@ -62,6 +62,11 @@ Rework cost at the consolidated boundary — not interrupt count alone — is th
 
 Eligibility is agent self-assessment. The fail-open triggers key on structural acts — an HLD edit, an LLD restructuring, a boundary crossing — so an architectural decision the agent does not recognize as architectural fires none of them and reaches the user inside the consolidated review. This is not designed away: detecting it would require the agent to notice what it failed to notice, and in practice agents tend to over-suggest HLD involvement rather than under-suggest it, which bounds the risk. The promotion evidence bar measures exactly this failure: a consolidated review that surfaces a correction a per-phase stop would have caught earlier counts against promotion.
 
+## Relies on
+
+- The fail-open rule reverts to per-phase stops when work cascades across a segment boundary, taking where one segment ends and another begins, and when a cascade crosses that boundary, from the core workflow (`core` § Cascade discipline, § Decisions other nodes rely on; LID-CORE-028, LID-CORE-029, LID-CORE-125). Unpinned: the rule is skill prose that core's decisions shape, which no test can reach.
+- Consolidating stops overlays the core workflow's stop at every phase, which core lets a declared opt-in experiment consolidate (`core` § Workflow checkpoints, § Specification and inspection instruments; LID-CORE-005). Unpinned, for the same reason.
+
 ## Decisions & Alternatives
 
 | Decision | Chosen | Alternatives Considered | Rationale |
@@ -80,5 +85,4 @@ Eligibility is agent self-assessment. The fail-open triggers key on structural a
 
 - `docs/intent/lid-experimental/lid-experimental-design.md` — parent sub-HLD.
 - `docs/decisions/inspection-instrument-selection.md` — the no-configuration decision this experiment's declaration form preserves.
-- `docs/intent/linked-intent-dev/core/core-design.md` — the stop discipline and instrument framing this experiment overlays.
 - `plugins/lid-experimental/skills/review-depth/SKILL.md` — the artifact.

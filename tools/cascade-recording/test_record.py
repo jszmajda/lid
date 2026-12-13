@@ -57,6 +57,44 @@ def plain_lines(text):
     return {line.strip() for line in text.splitlines()}
 
 
+DIRECTIVES_TEMPLATE = REPO_ROOT / "plugins/linked-intent-dev/skills/update-lid/references/agents-md-template.md"
+
+
+def level_two_sections(text):
+    """A Markdown file's `## ` sections in order, as (heading, body) pairs; deeper headings stay in the body."""
+    sections = []
+    for part in re.split(r"(?m)^(?=## )", text):
+        if part.startswith("## "):
+            heading, _, body = part.partition("\n")
+            sections.append((heading.strip(), body.strip()))
+    return sections
+
+
+def directives_update_lid_writes(mode, version, overlay, declined):
+    """The sections update-lid's template writes into an instruction file, filled with the project's mode and
+    version and with the template's include rules applied: the `## LID Scope` section only in Scoped mode, the
+    overlay's navigation row only when `docs/arrows/` exists, the decline bullet only after a decline, and no
+    `## LID Tooling` section for a project with no tooling to declare."""
+    template = DIRECTIVES_TEMPLATE.read_text().split("\n---\n", 1)[1]
+    sections = []
+    for heading, body in level_two_sections(template):
+        if (heading == "## LID Scope" and mode != "Scoped") or heading == "## LID Tooling":
+            continue
+        lines = []
+        for line in body.splitlines():
+            if line.startswith("- Workflow doc: declined"):
+                if not declined:
+                    continue
+                line = re.sub(r"\s*\*\(.*\)\*$", "", line)
+            if line.startswith("| Arrow of intent overlay |") and not overlay:
+                continue
+            lines.append(line)
+        body = "\n".join(lines).replace("{Full|Scoped}", mode)
+        body = body.replace("{linked-intent-dev plugin version}", version).replace("{Version}", version)
+        sections.append((heading, body))
+    return sections
+
+
 class TrialProject(unittest.TestCase):
     # @spec ONB-REC-001
     def test_holds_the_files_the_cards_show(self):
@@ -110,6 +148,35 @@ class TrialProject(unittest.TestCase):
         self.assertIn("- Version: %s" % shipped, block)
         self.assertTrue((TRIAL_APP / "CLAUDE.md").is_symlink())
         self.assertEqual(os.readlink(TRIAL_APP / "CLAUDE.md"), "AGENTS.md")
+
+    # @spec ONB-REC-004
+    def test_carries_the_directives_update_lid_writes(self):
+        """Pins the trial project's reliance on the LID directives `update-lid` writes into an instruction file
+        (`update-lid` § Instruction-file anchor, § Mode interaction, § Workflow-doc vendoring and sync,
+        § Arrow-maintenance coordination, § Memory→intent directive; LID-UPDATE-003, LID-UPDATE-009,
+        LID-UPDATE-025, LID-UPDATE-032, LID-UPDATE-036, LID-UPDATE-047, LID-UPDATE-048, LID-UPDATE-050): the
+        trial project's AGENTS.md carries each section the skill's template writes, filled with the mode and
+        version its own `## LID` block records."""
+        self.maxDiff = None
+        agents = (TRIAL_APP / "AGENTS.md").read_text()
+        have = level_two_sections(agents)
+        lid = dict(have).get("## LID", "")
+        mode = re.search(r"(?m)^- Mode: (.+)$", lid)
+        version = re.search(r"(?m)^- Version: (.+)$", lid)
+        self.assertTrue(mode and version, "The trial project's AGENTS.md (cascade-recording, ONB-REC-004) records "
+                                          "no mode or version in its `## LID` block")
+        expected = directives_update_lid_writes(mode.group(1).strip(), version.group(1).strip(),
+                                                overlay=(TRIAL_APP / "docs/arrows").exists(),
+                                                declined=bool(re.search(r"(?m)^- Workflow doc: declined", lid)))
+        template_headings = {heading for heading, _ in level_two_sections(DIRECTIVES_TEMPLATE.read_text())}
+        self.assertEqual([heading for heading, _ in expected],
+                         [heading for heading, _ in have if heading in template_headings],
+                         "The trial project's AGENTS.md (cascade-recording, ONB-REC-004) carries other sections "
+                         "than the ones update-lid's template writes for it")
+        for heading, body in expected:
+            self.assertEqual(body, dict(have)[heading],
+                             "The trial project's AGENTS.md (cascade-recording, ONB-REC-004) differs in its %s "
+                             "section from the directives update-lid's template writes" % heading)
 
     # @spec ONB-REC-005
     def test_tests_run_with_vitest_and_pass(self):
@@ -833,6 +900,7 @@ class WhatATakeLeaves(unittest.TestCase):
         self.assertEqual(saved["claude_code_version"], "2.1.321 (Claude Code)")
         self.assertEqual((saved["model"], saved["effort"]), ("claude-opus-5-5", "medium"))
         self.assertEqual(saved["lid_version"], shipped)
+        self.assertEqual(saved["request"], rec.REQUEST)
         self.assertEqual(saved["stops"], [{"at": 1.0, "reply": "approved"}])
         self.assertAlmostEqual(saved["real_length"], 6.0)
         self.assertAlmostEqual(saved["retimed_length"], 4.5)

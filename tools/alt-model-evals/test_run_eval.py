@@ -8,7 +8,10 @@ End-to-end tests copy the runner into a throwaway fake repository and put stub
 network, key, container runtime, or model is needed.
 """
 
+import contextlib
 import datetime
+import importlib.util
+import inspect
 import json
 import os
 import re
@@ -21,6 +24,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -1782,6 +1786,394 @@ class SnapshotTests(RepoTest):
         prompts = [c["argv"][-1] for c in self.repo.calls("harness")]
         self.assertEqual(len(prompts), 2)
         self.assertTrue(all("Do the first thing." in p and "CHANGED" not in p for p in prompts))
+
+
+# ------------------------------------------------------- module interface
+#
+# The runner states a module interface for other repository tools (design § Module interface,
+# ALT-EVAL-API-001 to ALT-EVAL-API-003). These tests check that each stated name does what the runner
+# states, called the way another tool calls it: on the module loaded from its file path.
+
+# Each stated name, with the parameters the interface gives it (None for a constant or a class).
+STATED_INTERFACE = {
+    "HARNESS_VERSION": None,
+    "UsageError": None,
+    "check_docker": [],
+    "ensure_image": [],
+    "make_scratch": [],
+    "stage_plugins": ["repo_root", "dest"],
+    "opencode_config": ["plugins_dir", "model", "effort"],
+    "docker_run_argv": ["name", "image", "scratch", "model", "prompt"],
+}
+
+# `docker run` options that take a value, as the tests below read an argument list.
+DOCKER_VALUE_OPTIONS = {"-v", "--volume", "--mount", "-e", "--env", "--env-file", "--name", "-w", "--workdir",
+                        "-u", "--user", "--tmpfs", "-m", "--memory", "--pids-limit", "--cap-add", "--cap-drop",
+                        "--security-opt", "--network", "--volumes-from"}
+
+
+def load_by_path(path=HERE / "run_eval.py"):
+    """The runner as another tool loads it: from its file path, under a module name of the caller's choosing."""
+    spec = importlib.util.spec_from_file_location("runner_by_path", str(path))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def docker_run_options(args):
+    """The (option, value) pairs of a `docker run` argument list's options; value is None for a flag."""
+    pairs, i = [], 0
+    while i < len(args):
+        option = args[i]
+        if not option.startswith("-"):
+            raise AssertionError("argument %r before the image is not an option" % option)
+        if option.startswith("--") and "=" in option:
+            pairs.append(tuple(option.split("=", 1)))
+            i += 1
+        elif option in DOCKER_VALUE_OPTIONS:
+            pairs.append((option, args[i + 1]))
+            i += 2
+        else:
+            pairs.append((option, None))
+            i += 1
+    return pairs
+
+
+def docker_bytes(size):
+    """A docker size (`2g`, `2048m`, `2147483648`) in bytes."""
+    m = re.fullmatch(r"(\d+)([bkmg]?)", size.lower())
+    return int(m.group(1)) * 1024 ** "bkmg".index(m.group(2) or "b")
+
+
+def tree_of(base):
+    """Every path under base: a link's target, a file's bytes, or that it is a directory. Links are not followed."""
+    out = {}
+    for dirpath, dirnames, filenames in os.walk(base):
+        for n in dirnames + filenames:
+            full = Path(dirpath) / n
+            rel = full.relative_to(base).as_posix()
+            if full.is_symlink():
+                out[rel] = ("link", os.readlink(full))
+            elif full.is_dir():
+                out[rel] = ("dir",)
+            else:
+                out[rel] = ("file", full.read_bytes())
+    return out
+
+
+class ModuleInterfaceTests(unittest.TestCase):
+    def setUp(self):
+        self.m = load_by_path()
+        self.tmp = Path(tempfile.mkdtemp(prefix="alt-eval-api-"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    # @spec ALT-EVAL-API-001, ALT-EVAL-API-002, ALT-EVAL-API-003
+    def test_keeps_the_stated_names(self):
+        missing = [n for n in STATED_INTERFACE if not hasattr(self.m, n)]
+        self.assertEqual(missing, [], "run_eval.py lacks names its module interface states")
+        self.assertIsInstance(self.m.HARNESS_VERSION, str)
+        self.assertTrue(issubclass(self.m.UsageError, Exception))
+        for name, params in STATED_INTERFACE.items():
+            if params is None:
+                continue
+            given = list(inspect.signature(getattr(self.m, name)).parameters.values())
+            self.assertEqual([p.name for p in given[:len(params)]], params, name)
+            self.assertTrue(all(p.default is not p.empty for p in given[len(params):]),
+                            "%s takes required parameters the interface does not state" % name)
+
+    # @spec ALT-EVAL-API-001
+    def test_harness_version_is_the_pinned_constant(self):
+        self.assertEqual(self.m.HARNESS, "opencode-ai@" + self.m.HARNESS_VERSION)
+        self.assertIn(self.m.HARNESS_VERSION, self.m.image_tag((HERE / "Dockerfile").read_bytes()))
+
+    # @spec ALT-EVAL-API-001
+    def test_make_scratch(self):
+        cache = self.tmp / "cache"
+        with mock.patch.dict(os.environ, {"XDG_CACHE_HOME": str(cache)}):
+            first, second = self.m.make_scratch(), self.m.make_scratch()
+        self.assertNotEqual(first, second)
+        for path in (first, second):
+            self.assertEqual(Path(path).parent, cache / "lid-alt-evals")
+            self.assertTrue(Path(path).is_dir())
+            self.assertEqual(list(Path(path).iterdir()), [])
+        home = self.tmp / "home"
+        environ = {k: v for k, v in os.environ.items() if k != "XDG_CACHE_HOME"}
+        environ["HOME"] = str(home)
+        with mock.patch.dict(os.environ, environ, clear=True):
+            third = self.m.make_scratch()
+        self.assertEqual(Path(third).parent, home / ".cache" / "lid-alt-evals")
+
+    # @spec ALT-EVAL-API-002
+    def test_stage_plugins(self):
+        root = self.tmp / "repo"
+        p = root / "plugins"
+        write(p / "one/.claude-plugin/plugin.json", "{}\n")
+        write(p / "one/skills/s/SKILL.md", "# S\n")
+        write(p / "one/skills/s/references/notes.md", "notes\n")
+        write(p / "one/skills/s/references/evals-guide.md", "kept: a file, not an evals directory\n")
+        write(p / "one/skills/s/evals/evals.json", "{}\n")
+        write(p / "one/skills/s/references/evals/deeper.json", "{}\n")
+        write(p / "one/skills/s-workspace/iteration-1/out.txt", "earlier run\n")
+        write(p / "one/skills/s/references/old-workspace/out.txt", "earlier run\n")
+        write(p / "two/skills/t/SKILL.md", "see ../../../one\n")
+        os.symlink("SKILL.md", str(p / "one/skills/s/link.md"))
+        os.symlink("../../one/skills/s", str(p / "two/skills/s-alias"))
+        os.symlink("../../../../nowhere.md", str(p / "two/skills/t/dangling.md"))
+        dest = self.tmp / "staged"
+        self.m.stage_plugins(root, dest)
+
+        def excluded(rel):
+            return any(part == "evals" or part.endswith("-workspace") for part in rel.split("/"))
+        expected = {rel: v for rel, v in tree_of(p).items() if not excluded(rel)}
+        self.assertIn("one/skills/s/references/evals-guide.md", expected)
+        self.assertEqual(tree_of(dest), expected)
+        for link in ("one/skills/s/link.md", "two/skills/s-alias", "two/skills/t/dangling.md"):
+            self.assertTrue((dest / link).is_symlink(), link)
+
+    # @spec ALT-EVAL-API-002
+    def test_opencode_config_for_any_plugins_dir(self):
+        for plugins_dir in ("/work/plugins", str(self.tmp / "elsewhere" / "plugins")):
+            for effort in ("medium", "high", "default"):
+                cfg = self.m.opencode_config(plugins_dir, "z-ai/glm-5.3", effort)
+                where = (plugins_dir, effort)
+                self.assertIsInstance(cfg, dict, where)
+                self.assertEqual(json.loads(json.dumps(cfg)), cfg, where)
+                self.assertEqual(sorted(cfg), ["agent", "autoupdate", "provider", "share", "skills"], where)
+                self.assertEqual(cfg["skills"], {"paths": [plugins_dir]}, where)
+                self.assertIs(cfg["autoupdate"], False, where)
+                self.assertEqual(cfg["share"], "disabled", where)
+                self.assertEqual(cfg["agent"], {"title": {"disable": True}}, where)
+                self.assertEqual(cfg["provider"]["openrouter"]["options"]["apiKey"], "{env:OPENROUTER_API_KEY}", where)
+
+    # @spec ALT-EVAL-API-003
+    def test_docker_run_argv(self):
+        scratch = self.tmp / "scratch"
+        scratch.mkdir()
+        name, image, model = "lid-eval-interface-test", "lid-alt-eval:interface-test", "z-ai/glm-5.3"
+        prompt = "do $(rm -rf /) `x`"
+        uid, gid = os.getuid(), os.getgid()
+        with mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": KEY}):
+            argv = self.m.docker_run_argv(name, image, scratch, model, prompt)
+        self.assertNotIn(KEY, " ".join(argv))
+        self.assertEqual(argv[:2], ["docker", "run"])
+        # The harness command of ALT-EVAL-BOX-001 ends the list, from its first element equal to `opencode`,
+        # straight after the image.
+        start = argv.index("opencode")
+        self.assertEqual(argv[start:], ["opencode", "run", "--pure", "--auto", "--format", "json",
+                                        "-m", "openrouter/" + model, prompt])
+        self.assertEqual(argv[start - 1], image)
+        opts = docker_run_options(argv[2:start - 1])
+        flags = [o for o, _ in opts]
+
+        def values(*names):
+            return [v for o, v in opts if o in names]
+
+        self.assertEqual(values("--name"), [name])
+        for absent in ("--mount", "--volumes-from", "--env-file", "--cap-add", "--privileged"):
+            self.assertNotIn(absent, flags)
+
+        # ALT-EVAL-BOX-007, ALT-EVAL-BOX-008: these mounts and no others, for this scratch directory.
+        mounts = {}
+        for spec in values("-v", "--volume"):
+            host, target, *mode = spec.split(":")
+            self.assertNotIn(target, mounts, "mounted twice: %s" % target)
+            mounts[target] = (host, mode)
+        self.assertEqual(set(mounts), {"/work/project", "/work/plugins", "/work/opencode.json", "/work/state",
+                                       "/etc/passwd", "/etc/group"})
+        for target, part in (("/work/project", "project"), ("/work/plugins", "plugins"),
+                             ("/work/opencode.json", "opencode.json"), ("/work/state", "state")):
+            self.assertEqual(mounts[target][0], str(scratch / part), target)
+        for target in ("/work/project", "/work/state"):
+            self.assertEqual(mounts[target][1], [], "%s is not read-write" % target)
+        for target in ("/work/plugins", "/work/opencode.json", "/etc/passwd", "/etc/group"):
+            self.assertEqual(mounts[target][1], ["ro"], "%s is not read-only" % target)
+        self.assertEqual(values("-w", "--workdir"), ["/work/project"])
+        passwd = Path(mounts["/etc/passwd"][0]).read_text().splitlines()
+        self.assertEqual(len(passwd), 1)
+        self.assertEqual(passwd[0].split(":")[2:4], [str(uid), str(gid)])
+        self.assertEqual(passwd[0].split(":")[5], "/home/eval")
+        group = Path(mounts["/etc/group"][0]).read_text().splitlines()
+        self.assertEqual(len(group), 1)
+        self.assertEqual(group[0].split(":")[2], str(gid))
+
+        # ALT-EVAL-BOX-009: a read-only root, with /home/eval and /tmp in memory and writable by the user.
+        self.assertIn("--read-only", flags)
+        tmpfs = dict(t.split(":", 1) if ":" in t else (t, "") for t in values("--tmpfs"))
+        for target in ("/home/eval", "/tmp"):
+            options = tmpfs[target].split(",")
+            self.assertNotIn("ro", options, target)
+            self.assertTrue("uid=%d" % uid in options or "mode=1777" in options or "mode=0777" in options,
+                            "%s is not writable by the invoking user: %s" % (target, tmpfs[target]))
+        # ALT-EVAL-BOX-010, ALT-EVAL-BOX-011
+        self.assertEqual(values("-u", "--user"), ["%d:%d" % (uid, gid)])
+        self.assertEqual(values("--cap-drop"), ["ALL"])
+        self.assertIn("no-new-privileges", values("--security-opt"))
+        self.assertEqual([docker_bytes(v) for v in values("-m", "--memory")], [2 * 1024 ** 3])
+        self.assertEqual(values("--pids-limit"), ["512"])
+
+        # ALT-EVAL-BOX-012: only these variables, the key passed by name alone.
+        envs = values("-e", "--env")
+        self.assertIn("OPENROUTER_API_KEY", envs)
+        names = {e.split("=", 1)[0] for e in envs}
+        locale = {n for n in names if n == "LANG" or n.startswith("LC_")}
+        self.assertEqual(names - locale, {"OPENROUTER_API_KEY", "HOME", "OPENCODE_CONFIG", "XDG_DATA_HOME",
+                                          "GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME",
+                                          "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"})
+        for pair in ("HOME=/home/eval", "OPENCODE_CONFIG=/work/opencode.json", "XDG_DATA_HOME=/work/state",
+                     "GIT_AUTHOR_NAME=eval", "GIT_COMMITTER_NAME=eval",
+                     "GIT_AUTHOR_EMAIL=eval@localhost", "GIT_COMMITTER_EMAIL=eval@localhost"):
+            self.assertIn(pair, envs)
+
+
+class ModuleInterfaceRuntimeTests(RepoTest):
+    """The interface's container-runtime names, against the stub `docker` first on PATH."""
+
+    def setUp(self):
+        super().setUp()
+        self.m = load_by_path()
+        path = mock.patch.dict(os.environ, {"PATH": "%s:%s" % (self.repo.bin, os.environ["PATH"])})
+        path.start()
+        self.addCleanup(path.stop)
+
+    @contextlib.contextmanager
+    def quiet_stderr(self):
+        # ensure_image() reports a build on stderr and sends the build's output there.
+        with open(self.repo.tmp / "stderr.log", "w") as f, mock.patch.object(sys, "stderr", f):
+            yield
+
+    # @spec ALT-EVAL-API-001
+    def test_loads_by_path_without_starting_a_batch(self):
+        # Loaded with a batch's arguments in sys.argv and the stub runtime and git first on PATH,
+        # a module that ran its command line on load would start that batch.
+        runner = self.repo.root / "tools/alt-model-evals/run_eval.py"
+        script = ("import importlib.util, json, sys\n"
+                  "sys.argv = [sys.argv[1], 'demo-skill', '1', 'm/x']\n"
+                  "spec = importlib.util.spec_from_file_location('runner_by_path', sys.argv[0])\n"
+                  "module = importlib.util.module_from_spec(spec)\n"
+                  "spec.loader.exec_module(module)\n"
+                  "print(json.dumps(sorted(n for n in %r if hasattr(module, n))))\n" % sorted(STATED_INTERFACE))
+        res = subprocess.run([sys.executable, "-c", script, str(runner)], cwd=str(self.repo.root),
+                             env=self.repo.env(), capture_output=True, text=True, timeout=60)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(res.stdout.strip(), json.dumps(sorted(STATED_INTERFACE)), res.stdout)
+        self.assertEqual(res.stderr, "")
+        self.assertEqual(self.repo.calls(), [])
+        self.assertEqual(self.repo.batch_dirs(), [])
+        self.assertFalse(self.repo.scratch_root().exists())
+
+    # @spec ALT-EVAL-API-001
+    def test_check_docker(self):
+        self.assertIsNone(self.m.check_docker())
+        self.assertEqual([c["argv"] for c in self.repo.calls("docker")], [["info"]])
+        (self.repo.state / "docker-info-fail").write_text("1")
+        with self.assertRaises(self.m.UsageError) as cm:
+            self.m.check_docker()
+        self.assertIn("no container runtime is reachable", str(cm.exception))
+        self.assertIn("--no-container", str(cm.exception))
+        empty = self.repo.tmp / "empty-bin"
+        empty.mkdir()
+        with mock.patch.dict(os.environ, {"PATH": str(empty)}):
+            with self.assertRaises(self.m.UsageError) as cm:
+                self.m.check_docker()
+        self.assertIn("no container runtime is reachable", str(cm.exception))
+
+    # @spec ALT-EVAL-API-001
+    def test_ensure_image_builds_only_when_missing_and_returns_the_tag(self):
+        with self.quiet_stderr():
+            tag = self.m.ensure_image()
+            again = self.m.ensure_image()
+        argvs = [c["argv"] for c in self.repo.calls("docker")]
+        builds = [a for a in argvs if a[0] == "build"]
+        self.assertEqual(len(builds), 1)
+        self.assertEqual(argvs.index(builds[0]), 1)
+        self.assertEqual(argvs[0], ["image", "inspect", tag])
+        self.assertEqual(argvs[2:], [["image", "inspect", tag]])
+        build = builds[0]
+        self.assertEqual(build[build.index("-t") + 1], tag)
+        self.assertIn("OPENCODE_VERSION=" + self.m.HARNESS_VERSION, build)
+        self.assertEqual(build[build.index("-f") + 1], str(HERE / "Dockerfile"))
+        self.assertEqual(tag, self.m.image_tag((HERE / "Dockerfile").read_bytes()))
+        self.assertEqual(again, tag)
+
+    # @spec ALT-EVAL-API-001
+    def test_ensure_image_raises_usage_error_when_it_cannot_build(self):
+        failing = self.repo.tmp / "failing-bin"
+        write(failing / "docker", "#!/bin/sh\nexit 1\n", 0o755)
+        with mock.patch.dict(os.environ, {"PATH": "%s:%s" % (failing, os.environ["PATH"])}), self.quiet_stderr():
+            with self.assertRaises(self.m.UsageError) as cm:
+                self.m.ensure_image()
+        self.assertIn("building the harness image failed", str(cm.exception))
+
+
+# ------------------------------------------------------------ reliance pins
+#
+# Decisions of the linked-intent-dev sub-HLD the runner relies on (design § Relies on), pinned against
+# what that node ships, so a change there that the runner does not absorb fails here.
+
+class RelianceTests(unittest.TestCase):
+    REPO = HERE.parent.parent
+    FLAGS = REPO / "plugins/linked-intent-dev/skills/linked-intent-dev/references/capability-flags.md"
+    # The keys of a suite, an eval, and a follow-up that the runner reads, and those it passes over on purpose.
+    SUITE_KEYS = {"evals"} | {"skill_name", "tested_with", "notes"}
+    EVAL_KEYS = {"id", "eval_name", "prompt", "files", "assertions", "follow_up"} | {"notes"}
+    FOLLOW_UP_KEYS = {"prompt", "assertions"}
+
+    # @spec ALT-EVAL-STAGE-015, ALT-EVAL-STAGE-008, ALT-EVAL-RUN-009, ALT-EVAL-OUT-004, ALT-EVAL-OUT-018
+    def test_shipped_suites_read_as_the_runner_reads_them(self):
+        """`linked-intent-dev` § Eval Metadata Conventions: every shipped evals.json, read through the runner's
+        own reader, gives each eval the id, eval_name, prompt, and assertions, and each follow-up the prompt
+        and assertions, that the runner selects, prompts, and records from, and carries no key the runner
+        neither reads nor passes over on purpose."""
+        paths = sorted(self.REPO.glob("plugins/*/skills/*/evals/evals.json"))
+        self.assertTrue(paths, "no shipped evals.json found")
+        suites = run_eval.Suites()
+        unread = "keys the runner neither reads nor passes over"
+        for path in paths:
+            rel = path.relative_to(self.REPO)
+            self.assertEqual(sorted(set(json.loads(path.read_text())) - self.SUITE_KEYS), [], "%s: %s" % (rel, unread))
+            skill_dir, by_id = suites.get(path.parent.parent.name)
+            self.assertEqual(skill_dir, path.parent.parent)
+            self.assertTrue(by_id, rel)
+            for eval_id, ev in by_id.items():
+                where = "%s, eval %s" % (rel, eval_id)
+                self.assertEqual(sorted(set(ev) - self.EVAL_KEYS), [], "%s: %s" % (where, unread))
+                self.assertEqual(run_eval.parse_selector(str(eval_id), list(by_id)), [eval_id], where)
+                for key, kind in (("eval_name", str), ("prompt", str), ("assertions", list)):
+                    self.assertIsInstance(ev.get(key), kind, "%s: %s" % (where, key))
+                if "follow_up" in ev:
+                    follow_up = ev["follow_up"]
+                    self.assertEqual(sorted(set(follow_up) - self.FOLLOW_UP_KEYS), [], "%s: %s" % (where, unread))
+                    self.assertIsInstance(follow_up.get("prompt"), str, "%s: follow_up prompt" % where)
+                    self.assertIsInstance(follow_up.get("assertions"), list, "%s: follow_up assertions" % where)
+
+    # @spec ALT-EVAL-ROSTER-001
+    def test_capability_preset_runs_the_flags_test_projects(self):
+        """`linked-intent-dev` § Capability Flags: the capability preset's batches of named evals hold exactly the
+        test projects the shipped capability-flag list names for its flags and tendencies, each at the runs per
+        test project its evidence rows rest on."""
+        text = self.FLAGS.read_text()
+        suite_of = {"core": "linked-intent-dev", "lid-coach": "lid-coach"}  # the list's names for the two suites
+        named = set()
+        for line in re.findall(r"^Test projects: (.*)$", text, re.M):
+            sentence = re.sub(r"\s*\([^)]*\)", "", line.split(". ")[0])
+            for suite, ids in re.findall(r"\b(core|lid-coach) evals? (\d+(?:(?:,? and |, )\d+)*)", sentence):
+                named |= {(suite_of[suite], int(i)) for i in re.findall(r"\d+", ids)}
+        self.assertTrue(named, "found no test projects in %s; this test no longer reads it" % self.FLAGS.name)
+        runs = re.search(r"^Every row: (\d+) runs per test project", text, re.M)
+        self.assertTrue(runs, "found no runs per test project in %s" % self.FLAGS.name)
+        preset = json.loads((HERE / "rosters.json").read_text())["capability"]
+        evidence = [b for b in preset["batches"] if b["evals"] != "all"]
+        self.assertEqual({(b["skill"], i) for b in evidence for i in b["evals"]}, named)
+        for b in evidence:
+            self.assertEqual(b["runs"], int(runs.group(1)), b)
+
+    # @spec ALT-EVAL-CLI-012
+    def test_default_effort_is_the_evidence_effort(self):
+        """`linked-intent-dev` § Capability Flags: --effort defaults to the reasoning effort the shipped
+        capability-flag list's evidence rows are measured at."""
+        effort = re.search(r"^Every row: .*?reasoning effort `([a-z]+)`", self.FLAGS.read_text(), re.M)
+        self.assertTrue(effort, "found no evidence effort in %s" % self.FLAGS.name)
+        self.assertEqual(run_eval.parse_args(["demo-skill", "1", "m/x"]).effort, effort.group(1))
 
 
 if __name__ == "__main__":

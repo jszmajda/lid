@@ -288,10 +288,11 @@ describe("home page", () => {
 
   // Pins the site's reliance on the take the recorder leaves (`cascade-recording` § A take, § Timing,
   // § What a take leaves; ONB-REC-033, ONB-REC-037, ONB-REC-047): the embed loads a recording that
-  // carries the title a take's recording carries (033), from a take that completed (037), and opens on
-  // the poster frame the take's log names (047). That the take is of the change explainer's own request
-  // is this page's requirement (ONB-SITE-003). The poster's form is the recorder's to keep (its own tests
-  // check it); the page passes it on.
+  // carries the title a take's recording carries (033), from a take that completed (037, `outcome`), and
+  // opens on the poster frame the take's log names (047, `poster`). That the take is of the change
+  // explainer's own request is this page's requirement (ONB-SITE-003), checked against the request the
+  // take's log records it typed (037, `request`). The poster's form is the recorder's to keep (its own
+  // tests check it); the page passes it on.
   // @spec ONB-SITE-003, ONB-SITE-134
   it("embeds the committed recording of the change explainer's change", () => {
     const recordings = join(siteDir, "recordings");
@@ -495,6 +496,84 @@ describe("decisions other nodes own", () => {
         `The ${where} (marketing-site) gives "${command}", but .claude-plugin/marketplace.json names the marketplace "${manifest.name}" (project-structure § Plugin marketplace manifests, PROJ-STRUCT-028)`);
       assert.ok(listed.includes(plugin),
         `The ${where} (marketing-site) gives "${command}", but .claude-plugin/marketplace.json lists ${listed.join(", ")} (project-structure § Plugin marketplace manifests, PROJ-STRUCT-029)`);
+    }
+  });
+
+  // Relies on how the tour's files mark the Tour page's parts (`tour` § The tour page; ONB-TOUR-004,
+  // ONB-TOUR-130 to ONB-TOUR-133). The markers are read from those spec lines, and the page must show the
+  // steps and topics the files hold inside their regions, in order, each topic under the anchor it gives,
+  // each step named in the sidebar by what it covers, and nothing the files mark as agent-only or keep
+  // outside the regions.
+  // @spec ONB-SITE-073, ONB-SITE-077, ONB-SITE-079, ONB-SITE-080
+  it("renders the tour's steps and topics as the tour's files mark them", () => {
+    const where = "The Tour page (marketing-site)";
+    const specs = readFileSync(join(repoRoot, "docs/intent/onboarding/tour/tour-specs.md"), "utf8");
+    const stated = (id) => {
+      const line = specs.match(new RegExp(`^.*\\*\\*${id}\\*\\*.*$`, "m"));
+      assert.ok(line, `the tour's specs have no ${id}, which ${where} relies on`);
+      const statement = line[0].slice(line[0].indexOf(`**${id}**`));
+      return [...statement.matchAll(/`([^`]+)`/g)].map((m) => m[1]).filter((code) => !code.endsWith(".md"));
+    };
+    const comments = (id) => stated(id).filter((code) => code.startsWith("<!--"));
+    const [stepsOpen, stepsClose, topicsOpen, topicsClose] = comments("ONB-TOUR-130");
+    const [agentOpen, agentClose] = comments("ONB-TOUR-131");
+    const [anchorForm] = comments("ONB-TOUR-132");
+    const [separator] = stated("ONB-TOUR-133");
+    assert.ok(topicsClose && agentClose && anchorForm?.includes("name") && separator,
+      "ONB-TOUR-130 to ONB-TOUR-133 no longer state the markers in a form this test can read");
+    const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const between = (open, close) => new RegExp(`^${escape(open)}\\n([\\s\\S]*?)^${escape(close)}$`, "gm");
+    const words = (s) => s.replace(/<[^>]+>/g, " ").replace(/&[a-z0-9#]+;/gi, " ").toLowerCase().match(/[a-z0-9]+/g)?.join(" ") ?? "";
+    const references = join(repoRoot, "plugins/linked-intent-dev/skills/linked-intent-dev/references");
+    const content = html.Tour.match(/<div class="tour-content">[\s\S]*<\/div>/)?.[0];
+    assert.ok(content, "the Tour page has its content block");
+    const page = words(content);
+
+    const read = (file, open, close) => {
+      const text = readFileSync(join(references, file), "utf8");
+      const regions = [...text.matchAll(between(open, close))];
+      assert.equal(regions.length, 1, `${file} holds one region between ${open} and ${close} (tour, ONB-TOUR-130)`);
+      const region = regions[0][1];
+      const agentOnly = [...region.matchAll(between(agentOpen, agentClose))].map((m) => m[1]);
+      const kept = region.replace(between(agentOpen, agentClose), "");
+      const sections = kept.split(/^## /m).slice(1).map((part) => {
+        const [title, ...body] = part.split("\n");
+        return { title: title.trim(), body: body.join("\n") };
+      });
+      const outside = text.replace(regions[0][0], "").match(/^## .*$/gm) ?? [];
+      return { sections, agentOnly, outside };
+    };
+
+    const steps = read("tour.md", stepsOpen, stepsClose);
+    const topics = read("tour-topics.md", topicsOpen, topicsClose);
+    const headings = [...content.matchAll(/<h2 id="step-\d+-h">([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]));
+    assert.deepEqual(headings, steps.sections.map((s) => s.title),
+      `${where} does not show the steps tour.md holds between ${stepsOpen} and ${stepsClose}, in order (tour, ONB-TOUR-130)`);
+    const labels = [...html.Tour.matchAll(/<ol class="tour-toc-steps">([\s\S]*?)<\/ol>/g)].flatMap((m) =>
+      [...m[1].matchAll(/<a href="#step-\d+">([\s\S]*?)<\/a>/g)].map((a) => text(a[1]).toLowerCase()));
+    assert.deepEqual(labels, steps.sections.map((s) => s.title.slice(s.title.indexOf(separator) + 1).trim().toLowerCase()),
+      `${where} does not name each step in its sidebar by what its heading says it covers (tour, ONB-TOUR-133)`);
+
+    const anchor = new RegExp(`^${escape(anchorForm).replace("name", "([a-z0-9-]+)")}$`, "m");
+    const shown = [...content.matchAll(/<section class="tour-topic" id="([^"]+)"[^>]*>\s*<h3[^>]*>([\s\S]*?)<\/h3>/g)].map((m) => [m[1], text(m[2])]);
+    assert.deepEqual(shown, topics.sections.map((s) => [s.body.match(anchor)?.[1], s.title]),
+      `${where} does not show the topics tour-topics.md holds, in order, each under the anchor it gives (tour, ONB-TOUR-130, ONB-TOUR-132)`);
+
+    for (const { file, parts } of [{ file: "tour.md", parts: steps }, { file: "tour-topics.md", parts: topics }]) {
+      for (const s of parts.sections) {
+        // A control for the absence checks below: each section's first line of prose is found the same way.
+        const prose = s.body.split("\n").find((l) => /^[A-Z]/.test(l));
+        if (prose) assert.ok(page.includes(words(prose)), `${where} does not show "${prose}" from ${file}`);
+      }
+      for (const block of parts.agentOnly) {
+        const longest = block.split("\n").reduce((a, b) => (words(b).length > words(a).length ? b : a), "");
+        assert.ok(!page.includes(words(longest)),
+          `${where} shows "${longest.trim()}", which ${file} marks as agent-only (tour, ONB-TOUR-131)`);
+      }
+      for (const heading of parts.outside) {
+        assert.ok(!page.includes(words(heading)),
+          `${where} shows "${heading}", which ${file} keeps outside its region (tour, ONB-TOUR-130)`);
+      }
     }
   });
 
