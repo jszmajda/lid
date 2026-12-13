@@ -51,7 +51,7 @@ Each section gives the decision rule, a worked example, and the default Action.
 
 **Classification**: `B-ONLY-DRIFT`. Order-preservation and empty-input stability are invariants the code guarantees but the EARS does not state.
 
-**Default Action**: `reconcile-EARS`. Update the EARS to cite the invariants B-runs elevated. The code is correct; the documentation lags.
+**Default Action**: `reconcile-EARS`. Once the user confirms the invariants B-runs elevated are intended, update the EARS to cite them. The code is then correct and the documentation lags.
 
 ---
 
@@ -67,14 +67,25 @@ Each section gives the decision rule, a worked example, and the default Action.
 
 **Classification**: `BIDIRECTIONAL-DRIFT`. The EARS under-specifies; the code makes a specific choice; A-direction invents different choices; B-direction names the choice as an invariant.
 
-**Triage per finding**:
-- If the code's specific choice is **wrong** (e.g., silently dropping items masks a real upstream bug) → `reconcile-code`.
-- If the code's choice is **correct but under-documented**, and changing it would break callers → `reconcile-EARS` (a *latent-refactor-hazard*).
-- If the choice is documented elsewhere (test comment, commit message) and no user-visible behavior changes → `reconcile-EARS` (pure-doc).
+**Example (settled possible bug)**:
+- EARS: *"When totalling an order, the system shall round the total to the nearest cent, rounding halves to even."* The LLD's pricing section states the same rule.
+- Code: `Math.round(total * 100) / 100` — halves round up.
+- A-runs: all implement round-half-to-even, unlike the real code.
+- B-runs: uniformly reconstruct *"shall round the order total to the nearest cent"*, with halves rounding up, unlike the real EARS.
 
-The drift-findings list in the audit record distinguishes these three severities.
+**Classification**: `BIDIRECTIONAL-DRIFT`. The finding is a possible bug the design docs settle: the EARS and its LLD both state half-to-even rounding, and the code misses it. Its repair needs no validation; it starts with tests that a half-cent total rounds to even, then fixes the code.
 
-**Default Action**: Triage required.
+**Triage per finding.** Tag each finding's severity (see `audit-report-template.md`), and mark it *settled* when the EARS and its LLD both state the behavior the code misses, *open* otherwise. Then:
+- **possible-bug, open** — the code's choice may be wrong (e.g., silently dropping items masks a real upstream bug), and the finding is not settled → `reconcile-EARS`. The user validates the intended behavior, which goes into the EARS; tests follow, and the code changes only if the validated intent differs from what it does now.
+- **possible-bug, settled** — the EARS and its LLD state a behavior the code misses → `reconcile-tests`. The repair adds tests asserting the stated behavior, then fixes the code; the EARS and LLD stay as they are.
+- **latent-refactor-hazard** — the code's choice is correct but under-documented, and changing it would break callers → `reconcile-EARS`.
+- **pure-documentation** — the choice is documented elsewhere (test comment, commit message) and no user-visible behavior changes → `reconcile-EARS`.
+
+The severity, not the Action, says whether the code is likely wrong. An open possible bug is `reconcile-EARS` because the first layer its repair changes, once the user has validated the intent, is the EARS.
+
+The drift-findings list in the audit record gives each finding's severity, whether it is settled, and its Action.
+
+**Default Action**: per finding, as triaged above.
 
 ---
 
@@ -120,10 +131,10 @@ The drift-findings list in the audit record distinguishes these three severities
 | `BD-COHERENT` | `acknowledged-coherent` | Nothing to reconcile. |
 | `A-ONLY-DRIFT` | `advisory` | Arbitrary implementation choice; usually fine. |
 | `B-ONLY-DRIFT` | `reconcile-EARS` | Code encodes real intent the EARS doesn't state. |
-| `BIDIRECTIONAL-DRIFT` | *triage required* | possible-bug → `reconcile-code`; latent-refactor-hazard → `reconcile-EARS`; pure-doc → `reconcile-EARS`. |
+| `BIDIRECTIONAL-DRIFT` | *per finding* | possible-bug → `reconcile-EARS`, or `reconcile-tests` where the design docs settle it; latent-refactor-hazard → `reconcile-EARS`; pure-doc → `reconcile-EARS`. |
 | `INCONSISTENT-BLIND` | `reconcile-EARS` (refine, re-audit) | EARS is the root cause of ambiguity. |
 | `UNANNOTATABLE` | `advisory` (signpost) | Out of technique; route to sibling mechanism. |
 
-The Action value names the layer the repair **starts with**. The actual repair walks the full arrow — HLD → LLD → EARS → Tests → Code — in that order, always beginning with validating the discovered intent with the user and checking LLD coherence before editing any EARS, tests, or code. See SKILL.md §"Repair path — cascade through the arrow" for the detailed flow.
+The Action value names the first layer the repair changes, after the user's validation where one is needed. From there the repair walks the arrow — HLD → LLD → EARS → Tests → Code — in order. An open finding's repair begins by validating the discovered intent with the user and checking LLD coherence before editing any EARS, tests, or code. A settled finding's repair starts at the tests, because the EARS and its LLD already state the intent. See SKILL.md §"Repair path — cascade through the arrow" for the detailed flow.
 
 Surface the default in the audit record; the user confirms or overrides before committing reconciliation work.

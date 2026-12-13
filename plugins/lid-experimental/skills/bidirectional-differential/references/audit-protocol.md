@@ -139,11 +139,19 @@ Convergent A-runs + Convergent B-runs + A matches real code + B elevates unstate
 
 Divergent A-runs (all valid) + Convergent B-runs + B matches real EARS → `A-ONLY-DRIFT`.
 
-Divergent A-runs + Divergent B-runs + correlated drift (A-runs miss what B-runs elevate) → `BIDIRECTIONAL-DRIFT`.
+A-runs diverge from real code + B-runs diverge from real EARS + correlated drift (A-runs miss what B-runs elevate) → `BIDIRECTIONAL-DRIFT`.
 
 High within-direction variance, no clean alignment → `INCONSISTENT-BLIND`.
 
 See `classification-codes.md` for decision rules with worked examples.
+
+### Triage findings
+
+For each drift finding:
+
+1. **Tag its severity**: `possible-bug`, `latent-refactor-hazard`, or `pure-documentation` (definitions in `audit-report-template.md`).
+2. **Mark it settled or open.** Read the LLD named in the spec file's `**LLD**:` line. The finding is *settled* when the EARS and that LLD both state the behavior the code misses; name the EARS ID and the LLD section. Any other finding is *open*. The LLD informs this triage and the reconciliation only; it never enters an A- or B-direction prompt.
+3. **Give it an Action** from the Classification → Action mapping in `classification-codes.md`. The Action names the first layer the finding's repair changes: for a possible bug, `reconcile-tests` when settled and `reconcile-EARS` when open.
 
 ## Step 6 — Write the audit record
 
@@ -163,8 +171,8 @@ Use the template in `audit-report-template.md`. Include:
 - Code-location anchors (file:line for each `@spec`-annotated region).
 - A-direction summary (convergent produced code; divergent choices; sub-decisions invented).
 - B-direction summary (reconstructed EARS; elevated sub-decisions; cluster-splits if applicable).
-- Drift findings tagged with severity: `possible-bug`, `latent-refactor-hazard`, or `pure-documentation`.
-- Recommended reconciliations.
+- Drift findings tagged with severity: `possible-bug`, `latent-refactor-hazard`, or `pure-documentation`; each marked settled or open, with its Action.
+- Recommended reconciliations, one per finding, shaped by whether it is settled (see SKILL.md §"Repair path — cascade through the arrow").
 
 **Mutation not accumulation.** A new audit for the same EARS replaces the file. Commit the prior audit before re-running if before/after comparison matters; use `git diff` across the two commits to compare.
 
@@ -175,9 +183,10 @@ Produce the user summary:
 - Per-arrow classification counts (e.g., `KWP-UE: 2 BD-COHERENT, 1 BIDIRECTIONAL-DRIFT, 1 B-ONLY-DRIFT`).
 - Top-priority drift findings across the audited scope (rank by severity: possible-bug > latent-refactor-hazard > pure-documentation).
 - Coverage gaps (EARS with no `@spec` annotation) and `UNANNOTATABLE` signposts.
-- Recommended reconciliations grouped by Action: `reconcile-code` first, then `reconcile-EARS`, then `advisory`, then `acknowledged-coherent`.
+- Recommended reconciliations grouped by Action: `reconcile-tests` first, then `reconcile-EARS`, then `advisory`, then `acknowledged-coherent`.
+- Settled findings marked as settled by the design docs, each naming the EARS and the LLD section that state the behavior. In command mode, follow them with one offer to carry the repair of every settled finding in the summary as one change through the `linked-intent-dev` workflow; make the offer only, and the change starts if the user accepts. In ambient mode, hand the settled findings to the change in progress instead: `linked-intent-dev` repairs them before that change completes and shows them at its Phase 6 stop. In either mode the audit itself changes no design docs, specs, tests, or code.
 
-For every non-`BD-COHERENT` finding, the recommendation begins with validating the discovered intent with the user and cascading through the arrow (HLD → LLD → EARS → Tests → Code). The Action names the starting layer; the cascade walks all downstream layers in order. See SKILL.md §"Repair path — cascade through the arrow".
+For every non-`BD-COHERENT` finding, the recommendation cascades through the arrow (HLD → LLD → EARS → Tests → Code). An open finding's begins with validating the discovered intent with the user; a settled finding's skips the validation and starts at the tests. The Action names the first layer the reconciliation changes, after the user's validation where one is needed; the cascade walks all downstream layers in order. See SKILL.md §"Repair path — cascade through the arrow".
 
 ## Failure modes to watch for
 

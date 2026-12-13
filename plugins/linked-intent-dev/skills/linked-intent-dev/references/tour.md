@@ -198,7 +198,7 @@ For the rest of a session in which the person saw at least the first step of the
 - **First test written before its code:**
   > 💡 **First test.** This test fails right now on purpose, because the code it checks doesn't exist yet.
 - **First edit to an existing higher document that's carried down to the lower ones** (if one happens):
-  > 💡 **Carrying a change down.** I'm updating the requirements, tests, and code under this document now, so they still agree with it. If the change would reach another part of the project, I'll stop and ask you first, because that part may be described less fully and a change pushed into it unchecked can spread mistakes.
+  > 💡 **Carrying a change down.** I'm updating the requirements, tests, and code under this document now, and in any other part of the project that relies on it, so they all still agree with it. If the change would decide something new for another part, I'll stop and ask you first, because that part may be described less fully and a decision pushed into it unchecked can spread mistakes.
 - **End of the first change** (when the final checks pass): search for one of the change's requirement IDs, then give this note with the results in a text block below it. If the requirement, its test, or its code is missing because the person skipped that level, say which, in one more sentence.
   > 💡 **All linked.** When `<ID>` changes, searching for it is how I'll find everything that depends on it:
 

@@ -5,7 +5,7 @@ description: "Audit coherence across an arrow of intent by running two parallel 
 
 # Bidirectional Differential
 
-This skill runs a bidirectional differential audit on EARS↔code pairs. The audit is **advisory** — findings concentrate human review on specific cases, and acting on findings is always user-judged. When the audit surfaces drift, the recommended repair path walks the whole arrow: validate intent with the user, then cascade EARS → Tests → Code.
+This skill runs a bidirectional differential audit on EARS↔code pairs. The audit is **advisory** — findings concentrate human review on specific cases, and acting on an open finding is always user-judged; the audit itself edits nothing. When the audit surfaces drift, the recommended repair path walks the whole arrow: validate intent with the user, then cascade EARS → Tests → Code. Drift the design docs already settle needs no validation; its repair starts at the tests.
 
 ## When to act
 
@@ -15,7 +15,7 @@ This skill runs a bidirectional differential audit on EARS↔code pairs. The aud
 
 **Ambient mode** — at linked-intent-dev's Phase 6 boundary (code is complete for a change) in a project where arrow-maintenance's overlay exists and ambient triggering is not disabled. Emit **one batched prompt** listing every EARS the change touched, offering `all`, `none`, a comma-separated subset, or `skip-arrow`. If ambient is disabled in the project's `CLAUDE.md` (see §Configuration), do not fire.
 
-Ambient mode is advisory: declining, skipping, or any classification outcome MUST NOT block Phase 6 completion.
+Ambient mode is advisory: declining or skipping the audit, or an open finding of any classification, MUST NOT block Phase 6 completion. Settled findings go to the change in progress, which repairs them before it completes (see §Repair path).
 
 ## Hard precondition — arrow-maintenance overlay
 
@@ -49,6 +49,8 @@ For each scoped EARS, execute the six-step protocol in `references/audit-protoco
 5. **Compare and classify**. Within-direction variance first (do A-runs agree with each other; do B-runs agree with each other); between-direction alignment second (does A's diff against real code correspond to B's diff against real EARS). Pick one of the six codes:
    - `BD-COHERENT`, `A-ONLY-DRIFT`, `B-ONLY-DRIFT`, `BIDIRECTIONAL-DRIFT`, `INCONSISTENT-BLIND` — see `references/classification-codes.md` for decision rules and worked examples.
    - `UNANNOTATABLE` — signpost for negative requirements with no production sink (see §Unwanted below).
+
+   Then triage each drift finding: tag its severity, and mark it **settled** when the EARS and its LLD both state the behavior the code misses, or **open** otherwise. The LLD is the one the spec file's `**LLD**:` line names; neither blind direction sees it. Each finding's Action follows from its classification, severity, and whether it is settled (see `references/classification-codes.md`).
 6. **Write the per-EARS audit record** to `docs/arrows/_experiments/bidirectional-differential/{segment-name}/{EARS-ID}.md` using the template in `references/audit-report-template.md`. Re-running replaces the file (mutation, not accumulation — commit the old audit before re-running if before/after comparison matters).
 
 **Default N=3.** If within-direction runs split 2-vs-1 on the classification-relevant dimension, re-run the affected direction at N=5 and classify on the majority. If the 5-run result still splits or the split shape changes between runs, classify `INCONSISTENT-BLIND` — don't force a code.
@@ -67,7 +69,9 @@ docs/arrows/_experiments/bidirectional-differential/{segment-name}/{EARS-ID}.md
 
 ## Repair path — cascade through the arrow
 
-LID's arrow is HLD → LLD → EARS → Tests → Code. When the audit surfaces drift, the recommended repair path walks the arrow in order. Every reconciliation recommendation in the audit record (and every finding in the user summary) takes this shape:
+LID's arrow is HLD → LLD → EARS → Tests → Code. When the audit surfaces drift, the recommended repair path walks the arrow in order. Every reconciliation recommendation in the audit record (and every finding in the user summary) takes one of two shapes, depending on whether the design docs settle the finding. A finding is **settled** when the EARS and its LLD both state the behavior the code misses; any other finding is **open**.
+
+**Open finding:**
 
 1. **Validate the discovered intent with the user.** The B-direction's reconstructed EARS or the A-direction's divergent implementations represent *candidate* intent. The user decides which version matches what was actually meant. No edit happens before this confirmation.
 2. **Check LLD coherence.** Does the current LLD reflect the validated intent, or does the LLD itself need updating? An LLD that already captures the invariant makes the EARS edit mechanical; an LLD that does not is a cascade starting point.
@@ -75,14 +79,25 @@ LID's arrow is HLD → LLD → EARS → Tests → Code. When the audit surfaces 
 4. **Update the tests.** The updated EARS needs tests that assert it. If the test suite does not currently cover the validated invariant, adding test coverage is the *next* step, not an afterthought — this is LID's tests-first discipline applied retroactively.
 5. **Adjust the code only if needed.** If the validated intent matches current behavior, steps 1–4 leave the code untouched. If the validated intent differs (a real bug), the code change comes last, after the EARS and tests are updated to describe and assert the intended behavior.
 
-The default Action in the audit record (`reconcile-EARS`, `reconcile-code`, etc.) names which layer the cascade *starts with* — but the cascade always walks LLD → EARS → Tests → Code in order, not just the named layer.
+**Settled finding.** The intent is already written down, so there is nothing for the user to validate, and the repair starts at the tests:
+
+1. **Update the tests.** Add or change tests that assert the behavior the EARS and LLD state. They fail against the current code.
+2. **Fix the code** so those tests pass.
+
+The repair leaves the EARS and LLD as they are; it never rewrites them to match the code. A settled finding is a possible bug: the code misses behavior its EARS states.
+
+The Default Action value names the first layer the reconciliation changes, after the user's validation where one is needed; the cascade always walks the downstream layers in order, not just the named layer. An open finding that calls for repair is `reconcile-EARS`, because the intent the user validates goes into the EARS; a settled finding is `reconcile-tests`. The finding's severity, not its Action, says whether the code is likely wrong, so an open possible bug is still `reconcile-EARS`. `references/classification-codes.md` maps each classification to its default.
+
+**Open findings in the user summary.** Give each open finding's next steps in the record's order, shortened if you like but never reordered: the user's ruling first, then the LLD check, the EARS, the tests, and the code last, only if the ruling differs from what the code does.
+
+**Settled findings in the user summary.** Mark each settled finding as settled by the design docs, naming the EARS and the LLD section that state the behavior. In command mode, offer to carry the repair of every settled finding in the summary as one change through the `linked-intent-dev` workflow. Make the offer and stop: the change starts only if the user accepts. In ambient mode, hand the settled findings to the change in progress instead: `linked-intent-dev` repairs them before that change completes and shows them at its Phase 6 stop. In either mode the audit itself changes no design docs, specs, tests, or code. Open findings are not part of that offer or that hand-off; their repair starts with the user's ruling on the intent.
 
 ## Unwanted-condition handling
 
 - **Overlay absent** → abort with the §Hard precondition message. No sessions, no files.
 - **No `@spec` annotation for a scoped EARS** → emit a coverage-gap entry in the summary; do not spawn blind sessions for that EARS.
 - **Negative requirement with no production sink** (e.g., `shall NOT mutate the input`) → emit `UNANNOTATABLE` with a signpost recommending either (a) pair with an unwanted-behavior EARS and a test that asserts the negation — the test carries the `@spec`, and future audits target the test file — or (b) defer to a sibling absence-audit skill if one exists. Do not force a coherence classification code for such EARS.
-- **B-direction reconstruction word-overlap > ~70% with the real EARS** → flag as a *suspected stripping-rule failure*. Surface the spot-check in the audit record rather than silently emitting `BD-COHERENT`. A false coherent from leaked identifiers is this skill's most dangerous failure mode; the spot-check is the mitigation.
+- **B-direction reconstruction word-overlap > ~70% with the real EARS** → flag it as a *suspected stripping-rule failure* in the audit record, and surface the spot-check in the user summary, rather than silently emitting `BD-COHERENT`. A false coherent from leaked identifiers is this skill's most dangerous failure mode; the spot-check is the mitigation.
 
 ## Configuration
 
@@ -105,7 +120,7 @@ Absent keys use skill defaults. `--runs=N` on the command line overrides both pe
 | EARS authoring, `@spec` annotation placement, phase cascade | linked-intent-dev |
 | Phase 6 ambient trigger surface (this skill emits the prompt; linked-intent-dev sets the phase boundary) | bidirectional-differential (this skill) |
 | Audit record files under `docs/arrows/_experiments/bidirectional-differential/` | bidirectional-differential (this skill) |
-| Reconciliation cascade (validate → LLD → EARS → Tests → Code) | linked-intent-dev's phase workflow, triggered by the user after reviewing audit records |
+| Reconciliation cascade (validate → LLD → EARS → Tests → Code; Tests → Code for settled findings) | linked-intent-dev's phase workflow, started by the user after reviewing audit records, or by accepting this skill's offer to repair the settled findings as one change; in ambient mode, the change in progress repairs the settled findings |
 
 ## Subprocess invocation pattern
 
@@ -126,4 +141,4 @@ Each session is **fresh context**. Do not pass additional tools, MCP servers, or
 - `references/scoping-conversation.md` — conversation script: interpreting user descriptions, mapping to arrows, capturing scope and N.
 - `references/audit-report-template.md` — per-EARS audit-record output template.
 
-Test fixtures (3 baseline, more pending) live in `evals/evals.json`.
+Test fixtures live in `evals/evals.json`.

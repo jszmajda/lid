@@ -167,7 +167,7 @@ Tests reference specs too. This creates a traceable chain from requirements to c
 
 ### 4. Keep it coherent
 
-When requirements change (they always do), the workflow cascades changes downward: update the HLD → review LLDs → review specs → review tests → review code. Within one arrow segment (an LLD and its downstream), cascade runs freely. Across segment boundaries, pause and confirm — real LLDs are uneven, and aggressive cross-boundary cascade propagates incoherence. (On Claude Code the skill enforces the pause; elsewhere the agent honors it by reading `AGENTS.md`.)
+When requirements change (they always do), the workflow cascades changes downward: update the HLD → review LLDs → review specs → review tests → review code. Within one arrow segment (an LLD and its downstream), cascade runs freely. It also follows reliance across segments: the agent searches for whatever relies on what changed, including the `## Relies on` entries in other design docs, and adjusts those parts as part of the same change. It pauses to ask only when how a part should adjust is unclear, or before deciding something new for another part of the design — real LLDs are uneven, and a new decision pushed across a boundary spreads incoherence. (On Claude Code the skill enforces the pause; elsewhere the agent honors it by reading `AGENTS.md`.)
 
 Docs always reflect *current* intent, not history. Delete obsolete specs rather than marking them; git preserves history.
 

@@ -43,7 +43,7 @@ Every contribution walks an arrow, but the arrow shape varies by what is being c
   - *Pure-prose skill* (shapes how the agent approaches work, no verifiable output): `HLD → LLD → SKILL.md + references/`. Verification is dogfooding — the next LID operation in this repo is the integration test.
   - *Dual-mode skill* (auto-trigger and slash-command): EARS covers command-mode behavior; ambient-mode behavior is verified by dogfooding.
 - **Novel capability not in core** — does not land directly in a core plugin. Lands in [`plugins/lid-experimental/`](plugins/lid-experimental/) first, walking the standard arrow rooted in that plugin's LLD. Promotion into core is earned through community adoption and concrete value stories, not requested.
-- **HLD or methodology change** — cascade through every affected LLD and spec in the same PR. Cross-segment cascade pauses for verification (per the HLD tenet *within-segment cascade is free; across-segment cascade pauses*); call those pauses out in the PR description.
+- **HLD or methodology change** — cascade through every affected LLD and spec in the same PR. Cascade runs on into every segment that relies on what changed, and pauses before it pushes a new decision into another segment's own intent (per the HLD tenet *Cascade follows reliance; pause before deciding for another node*); list the dependents the change reached, and those pauses, in the PR description.
 - **Site, examples, or positioning content** — `HLD → LLD → EARS → content + assets`. Build-time link and structural checks substitute for evals.
 - **New first-class plugin host** (a tool with its own plugin/skill marketplace, e.g. Cursor) — add its marketplace manifest and per-plugin manifests reusing the existing `plugins/` source, plus a plugin-host section in [`docs/setup.md`](docs/setup.md). `HLD → LLD → EARS → content + assets`.
 - **New rule-file tool adapter** (Aider, Continue, etc.) — adapter file plus an entry in [`docs/setup.md`](docs/setup.md). The adapter points the agent at `AGENTS.md`; LID itself stays one source of truth.
@@ -76,11 +76,16 @@ Branch from `main`. Lead the PR description with what reviewers actually use:
 
 - **Why** — the motivation and impact: the problem, who it affects, why it's worth doing.
 - **What changed** — the substance.
-- **How it's been tested** — builds, evals, cold-reads, real-project checks, or the dogfooding scenarios a pure-prose change was exercised against.
+- **How it's been tested** — builds, evals, cold-reads, real-project checks.
 - **Packaging checks** — the result line of the packaging-checks run (below).
 - **Arrow touched** — a lightweight line naming the segments and EARS IDs (or that the change is trivial).
 
-Include the heavier gate items only when the change involves them: the minimum-surface gate answers when introducing new surface, and the cross-segment pause points (with what was verified at each) when a cascade crosses a boundary.
+Include the heavier items only when the change involves them:
+
+- **Minimum-surface gate answers**, when the change introduces new surface.
+- **Dogfooding scenarios** a pure-prose change was exercised against.
+- **Dependents reached** — the nodes outside the change's own segments that rely on a decision it altered, each with how it adjusted to stay true to what it relies on.
+- **Pauses** — any point where new intent crossed a segment boundary, with what was confirmed there before the cascade went on.
 
 These are conventions, not a template to copy-paste; [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) is the starting point.
 

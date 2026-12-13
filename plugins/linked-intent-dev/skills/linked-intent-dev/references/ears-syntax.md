@@ -112,6 +112,7 @@ A spec should be interpretable correctly even if found via grep without its surr
 1. **Name the scope in the WHEN clause.** If a spec applies to a specific mode, pass, or context, state it explicitly — don't rely on the section header.
 2. **Litmus test:** "If a second variant of this behavior existed, would this spec still be unambiguous?" If no, the scope is implicit and needs to be stated.
 3. **Cross-file domain concepts:** When a spec references a concept defined in another spec file, include a brief parenthetical — not a full definition, but enough to prevent a plausible-but-wrong implementation.
+4. **Decisions another node owns:** When a requirement is shaped by a decision another node owns, or by a rule an ancestor states, cite it — the owner's spec ID, or the heading it sits under where it has no ID — rather than restating its content. A restated decision gives a change at the owner nowhere to land. The citation leaves the spec in its own segment: segment membership follows the spec's own ID.
 
 ### Watch ubiquitous specs
 
@@ -137,6 +138,16 @@ Ubiquitous specs ("The system shall...") are most vulnerable — they have no WH
 **Good** — parenthetical prevents wrong interpretation:
 ```
 - **CART-API-012**: When processing retry queue items (failed payment attempts re-queued after gateway timeout), the system shall implement a 500ms delay between payment gateway requests.
+```
+
+**Bad** — restates a decision the payments node owns:
+```
+- **CART-API-013**: When a payment has failed 3 gateway attempts, the system shall remove it from the retry queue.
+```
+
+**Good** — cites the decision:
+```
+- **CART-API-013**: When a payment reaches the retry limit PAY-RETRY-002 sets, the system shall remove it from the retry queue.
 ```
 
 ---

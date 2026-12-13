@@ -17,7 +17,7 @@ One-line description of what this domain covers.
 - docs/high-level-design.md (relevant section)
 
 ### LLD
-- docs/intent/{name}.md
+- docs/intent/<segment-path>/{name}-design.md
 
 ### EARS
 - docs/intent/<segment-path>/{name}-specs.md (spec count)
