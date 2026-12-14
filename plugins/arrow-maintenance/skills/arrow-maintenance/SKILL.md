@@ -85,6 +85,7 @@ An entry still marked `[inferred]` (as `/map-codebase` leaves entries the user h
 `blocks` and `blockedBy` order work by reliance: a segment's work waits on the work of the segments whose decisions it relies on (`docs/intent/arrow-maintenance/arrow-maintenance-design.md § Work ordering and readiness`).
 
 - **Derived.** A segment's `blockedBy` lists the other segments it relies on: those its design doc's `## Relies on` entries point to, and those an ancestor's entry points to for a rule that binds the segment. `blocks` is the inverse. Ancestors and owners outside the repository never appear. Every audit, incremental or not, regenerates both lists from every design doc's `## Relies on`, and they are never edited any other way.
+- **Decisions of a grouping node.** A grouping node owns no specs, so an entry relying on one of its decisions gets its edges from the segments whose specs the entry cites as carrying the decision out, never from the grouping node itself. An entry that cites none adds no edge and is a finding: settled when a descendant's spec already carries the decision out (the repair adds its ID to the entry), open when none does (the decision is unrealized; name it in the relying segment's `drift`).
 - **Finished work keeps its edge.** An edge stays when the work it orders is done, and goes only when the reliance does.
 - **An edge no declared reliance implies.** Keep it until the user answers, and ask, one question per edge, whether it is reliance the design docs should declare, saying what the search found behind it. If yes, the edge stays and the declaration, in the relying node's design doc, joins the change offered for the settled findings; the audit does not write it. If no, drop the edge.
 - **Cycles.** When declared reliance forms a cycle, leave one of its edges out of both lists (the relying segment's `blockedBy` and the owner's `blocks`) so its segments can still become ready, name the left-out edge in the `drift` of the segment it would have blocked, and report the cycle for the user to resolve, usually by moving a decision to the node that should own it. Do not break the cycle by editing a `## Relies on` entry.
@@ -121,7 +122,7 @@ When information appears in multiple places, this is the authority rule:
 - **Reliance between nodes** lives in the design docs' `## Relies on` sections. The `blocks` / `blockedBy` work ordering in `index.yaml` is derived from them; never hand-edit it.
 - **Per-segment arrow doc's References and Spec Coverage** are *derived views* — regenerated from source scans during audit. Do not hand-edit them to contradict source.
 - **`index.yaml` schema** is defined authoritatively in `docs/intent/arrow-maintenance/arrow-maintenance-design.md` (the sub-HLD that owns the shared overlay); `references/index-schema.md` is the working copy. Cross-plugin schema changes defer to the sub-HLD.
-- **Spec-file header format** (the LID-on-LID inversion) is defined in `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — this skill reads from that schema.
+- **Spec-file header format** (the LID-on-LID inversion) is defined in `docs/intent/project-structure/project-structure-design.md` § Spec-file headers — this skill reads from that schema.
 - **`@spec` placement rule** (entry point of behavior's implementation graph) is defined in the `linked-intent-dev` skill.
 
 ## Arrow doc format

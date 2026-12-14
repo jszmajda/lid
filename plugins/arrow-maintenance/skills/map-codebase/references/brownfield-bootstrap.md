@@ -159,8 +159,8 @@ For each leaf segment, create an arrow doc at its **tree-mirrored path** under `
 
 **Before writing the first skeleton**, read the LLD template from the linked-intent-dev skill. Either invoke `/linked-intent-dev:linked-intent-dev` to load the skill into context, or directly read `references/lld-templates.md` from the linked-intent-dev plugin. A skeleton uses that template's frontmatter and sections; brownfield state lives in the content:
 
-- **Context and Design Philosophy, and the major sections** describe how the segment works today. Each claim is marked `[inferred]`, or the body is left empty where the sweep supports nothing. Where current behavior looks unintended, say so rather than presenting it as design.
-- **Decisions & Alternatives** records decisions observed in the code, each with `[inferred]` in the Rationale column and the evidence that shows it.
+- **Context and Design Philosophy, and the major sections** describe how the segment works today, as current reality, each claim traced to the code that shows it. Speculation is flagged as such, a design decision whose rationale you inferred is marked `[inferred]`, and a body is left empty where the sweep supports nothing. Where current behavior looks unintended, say so rather than presenting it as design.
+- **Decisions & Alternatives** records decisions observed in the code, each with the evidence that shows it, and `[inferred]` in the Rationale column unless a comment, doc, or commit message states the decision's intent plainly.
 - **Open Questions & Future Decisions** holds technical debt, inconsistencies, behavioral quirks that look intentional but are undocumented, things the code alone cannot explain, and dependencies on other segments' internals.
 - **`## Relies on`** holds the segment's reliance on decisions other segments' skeletons state, as SKILL.md's *Reliance between segments* sets out.
 - **References** lists the files in the segment and the external libraries and services it uses.

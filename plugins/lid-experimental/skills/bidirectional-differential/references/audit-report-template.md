@@ -15,7 +15,7 @@ Re-running an audit for the same EARS replaces this file. Commit the prior audit
 ```markdown
 # Differential audit — {EARS_ID}
 
-**Audit run**: {ISO-8601 timestamp}
+**Audit run**: {ISO-8601 date and time, e.g. 2026-12-14T15:04:05Z}
 **Git SHA at audit**: {full commit SHA from `git rev-parse HEAD`}
 **Runs per direction**: {N} (or "{N} → {M} after 2-vs-1 re-run" if the split-result rule fired)
 **Model**: {model ID if recorded}

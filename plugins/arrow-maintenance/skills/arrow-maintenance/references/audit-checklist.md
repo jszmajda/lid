@@ -87,7 +87,7 @@ One finding per relying node and decision, however many call sites or files it s
 - `{segment}: undeclared reliance on {owner} § {heading} ({spec IDs}) at {locations} — {settled | open}`.
 - `{segment}: reliance on {owner}'s internals — {what} at {locations} — open; the owner states it as a decision, or the dependent stops depending on it`.
 
-**Work ordering.** Regenerate every segment's `blocks` / `blockedBy` from the entries (see *Work ordering* in `SKILL.md`). For each edge no declared reliance implies, keep it and ask the user, one question per edge, whether it is reliance to declare. For each reliance cycle, leave one edge out of both the relying segment's `blockedBy` and the owner's `blocks`, name it in the `drift` of the segment it would have blocked, and report: `cycle: {segment} → {segment} → … → {segment}; edge kept out of the lists: {relying segment} → {owning segment} — open`.
+**Work ordering.** Regenerate every segment's `blocks` / `blockedBy` from the entries (see *Work ordering* in `SKILL.md`). An entry relying on a grouping node's decision takes its edges from the descendant specs it cites; one that cites none adds no edge and is reported: `{segment}: relies on {grouping node} § {heading} with no spec carrying it out cited — settled (cite {ID}) | open (unrealized)`. For each edge no declared reliance implies, keep it and ask the user, one question per edge, whether it is reliance to declare. For each reliance cycle, leave one edge out of both the relying segment's `blockedBy` and the owner's `blocks`, name it in the `drift` of the segment it would have blocked, and report: `cycle: {segment} → {segment} → … → {segment}; edge kept out of the lists: {relying segment} → {owning segment} — open`.
 
 ## 8. Arrow structure
 

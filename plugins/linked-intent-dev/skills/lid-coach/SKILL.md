@@ -238,7 +238,7 @@ Three elements, in order:
 
 #### 2. Findings inventory
 
-A tight list — one line per finding. **No detailed paragraphs.** Format: priority + title + the principle the finding cites (with gloss). The inventory's job is to show the surface area of what the coach noted; details come later if the user asks.
+One line per finding: priority + a short title + the principle it cites (with gloss). **No explanations, sub-lists, or detailed paragraphs**, even for one with parts, and no prose after the list. The inventory shows what the coach noted; evidence and the why come later, if the user asks.
 
 > **Findings (8 total · 3 high · 4 medium · 1 low)**
 > - **F1 (high):** the instruction file uses precursor "design-driven-dev" naming · *modes are declared, not inferred*

@@ -51,11 +51,11 @@ For each scoped EARS, execute the six-step protocol in `references/audit-protoco
    - `UNANNOTATABLE` — signpost for negative requirements with no production sink (see §Unwanted below).
 
    Then triage each drift finding: tag its severity, and mark it **settled** when the EARS and its LLD both state the behavior the code misses, or **open** otherwise. The LLD is the one the spec file's `**LLD**:` line names; neither blind direction sees it. Each finding's Action follows from its classification, severity, and whether it is settled (see `references/classification-codes.md`).
-6. **Write the per-EARS audit record** to `docs/arrows/_experiments/bidirectional-differential/{segment-name}/{EARS-ID}.md` using the template in `references/audit-report-template.md`. Re-running replaces the file (mutation, not accumulation — commit the old audit before re-running if before/after comparison matters).
+6. **Write the per-EARS audit record** to `docs/arrows/_experiments/bidirectional-differential/{segment-name}/{EARS-ID}.md` using the template in `references/audit-report-template.md`, stamped with the time of the run from `date -u +%Y-%m-%dT%H:%M:%SZ` and the SHA from `git rev-parse HEAD`. Re-running replaces the file (mutation, not accumulation — commit the old audit before re-running if before/after comparison matters).
 
 **Default N=3.** If within-direction runs split 2-vs-1 on the classification-relevant dimension, re-run the affected direction at N=5 and classify on the majority. If the 5-run result still splits or the split shape changes between runs, classify `INCONSISTENT-BLIND` — don't force a code.
 
-After per-EARS records are written, produce a **user summary** with per-arrow classification counts, top-priority drift findings across the audited scope, and recommended next steps per §Repair path.
+After per-EARS records are written, produce a **user summary** with per-arrow classification counts, naming each arrow even when one EARS was audited (`scoring: 1 BD-COHERENT`), top-priority drift findings across the audited scope, and recommended next steps per §Repair path.
 
 ## Output location
 

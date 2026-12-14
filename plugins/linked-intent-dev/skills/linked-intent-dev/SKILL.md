@@ -16,6 +16,7 @@ This skill guides a structured linked-intent development workflow. LID's goal is
 - Do the EARS specs trace to the current LLD?
 - Do the tests trace to the current EARS specs?
 - Does the LLD still reflect the HLD's architecture?
+- Does each of the segment's `## Relies on` entries still point to a heading and spec IDs the owner has?
 
 If drift is detected, fix the docs first, then implement (*Cascade and inconsistent arrows* says what you repair and what goes to the user). A resumption check prevents one session's drift from being compounded into the next session's change.
 
@@ -76,7 +77,7 @@ Every LID project declares its mode in its instruction file (the project's `AGEN
 
 LID offers a short introduction, the tour, to a person meeting it for the first time. How the offer looks, how to read the person's answer, and how to record it are in `references/tour-offer.md`. The tour itself is in `references/tour.md`, and the topics a person can go further into are in `references/tour-topics.md`.
 
-- **Offer it at first contact.** In two situations, before your first message to the person, check whether the memory your harness already placed in your context shows that this person has met LID before: a record of the LID tour, or other memories of them working with LID. Don't search for it. If it doesn't, read `references/tour-offer.md` and follow it, which puts a card at the top of that first message. The two situations:
+- **Offer it at first contact.** In two situations, before your first message to the person, check whether the memory your harness already placed in your context shows that this person has met LID before: a record of the LID tour, or other memories of them working with LID. Don't search for it. If it doesn't, read `references/tour-offer.md` and follow it, which puts a card in your first turn with the person. The two situations:
   - Phase 1 bootstrap of a project with no LID setup;
   - the start of a change in a project whose instruction file has LID directives. In Scoped mode, if you need to ask whether the change is in scope, wait until the answer puts it in scope.
 
@@ -256,8 +257,9 @@ Each decision has one owner, the design node that makes it. A node relies on a d
 
 - **The relying node declares it** in its own design doc's `## Relies on` section, which the doc carries only when it has an entry. An entry names the owning node (for an owner outside the repository, also where its decision is published), points to the decision by the heading it sits under in the owner's design doc together with the owner's spec IDs where they exist, says in one line what this node does with it, and names its pin or says it is unpinned. It never restates the decision's content. The owner keeps no list of the nodes that rely on it.
 - **Only what the owner states.** A node relies only on what the owner's design doc and specs state, never on its code (internal functions, private storage, file layout). Intent from ancestors, including rules an ancestor sets for some of its descendants, is traced in References, not listed under `## Relies on`.
-- **Entries stay true.** Repair a pointer that no longer resolves rather than drop the entry, as the reference's *Entries stay true* says; remove an entry only when the node no longer relies on the decision.
-- **A rule that binds many nodes** is stated once, as a decision of the lowest node whose subtree holds every node it binds, saying in the project's own words which descendants it binds; the nodes it binds cite it rather than restate it, in their design docs as in their specs, and a descendant it does not bind needs no mention of it.
+- **A grouping node's decisions** take effect through its descendants' specs, so an entry relying on one names the grouping node and its heading, and adds those specs' IDs. When no descendant's spec carries the decision out, it is unrealized: bring it to the user with a proposal for which descendant should, and hold the entry until then (the reference's *A decision no spec carries out*).
+- **Entries stay true.** Whenever you revise a design doc, check that its own entries still resolve. Repair a pointer that no longer resolves rather than drop the entry, as the reference's *Entries stay true* says; remove an entry only when the node no longer relies on the decision.
+- **A rule that binds many nodes** is stated once, as a decision of the lowest node whose subtree holds every node it binds, saying in the project's own words which descendants it binds; the nodes it binds cite it rather than restate it, in their design docs as in their specs, pin in their own tests any of its content another node owns that their behaviour depends on, and a descendant it does not bind needs no mention of it.
 
 ## Bug fixes
 
@@ -273,7 +275,7 @@ If the user says "skip EARS here," "skip tests for this change," or otherwise ov
 
 LLDs for reverse-engineered components use the **same template and section structure** as greenfield LLDs. What varies is the content's starting state:
 
-- **Decisions & Alternatives** table entries carry `[inferred]` in the Rationale column when the decision was observed in code rather than authored. As the user confirms or refutes the inference, the `[inferred]` marker is removed and the rationale is written out.
+- **Decisions & Alternatives** table entries carry `[inferred]` in the Rationale column when the decision was inferred from code rather than found written down; a decision whose intent a comment, doc, or commit message states plainly needs no marker. As the user confirms or refutes the inference, the `[inferred]` marker is removed and the rationale is written out.
 - **Open Questions & Future Decisions** holds observed-but-unexplained behaviors and technical debt found during reconnaissance.
 - **Major sections** may describe current state alongside intended behavior when they differ; flag divergence explicitly.
 
@@ -295,7 +297,7 @@ it('validates email format before submission', () => { ... });
 
 ## LID-on-LID exception
 
-Inside LID's own repository (when editing LID itself), `@spec` annotation direction inverts — `SKILL.md` bodies cannot host `@spec` without bending runtime behavior. Spec files carry the artifact pointer in their header; SKILL.md stays clean. This applies only inside the LID repo. See `docs/intent/linked-intent-dev/linked-intent-dev-design.md § Spec-File Header Format` for the schema.
+Inside LID's own repository (when editing LID itself), `@spec` annotation direction inverts — `SKILL.md` bodies cannot host `@spec` without bending runtime behavior. Spec files carry the artifact pointer in their header; SKILL.md stays clean. This applies only inside the LID repo. See `docs/intent/project-structure/project-structure-design.md § Spec-file headers` for the schema.
 
 ## Reference files
 

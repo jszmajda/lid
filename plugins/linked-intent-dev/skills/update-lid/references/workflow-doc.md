@@ -22,6 +22,7 @@ This skill guides a structured linked-intent development workflow. LID's goal is
 - Do the EARS specs trace to the current LLD?
 - Do the tests trace to the current EARS specs?
 - Does the LLD still reflect the HLD's architecture?
+- Does each of the segment's `## Relies on` entries still point to a heading and spec IDs the owner has?
 
 If drift is detected, fix the docs first, then implement (*Cascade and inconsistent arrows* says what you repair and what goes to the user). A resumption check prevents one session's drift from being compounded into the next session's change.
 
@@ -82,7 +83,7 @@ Every LID project declares its mode in its instruction file (the project's `AGEN
 
 LID offers a short introduction, the tour, to a person meeting it for the first time. How the offer looks, how to read the person's answer, and how to record it are in `references/tour-offer.md`. The tour itself is in `references/tour.md`, and the topics a person can go further into are in `references/tour-topics.md`.
 
-- **Offer it at first contact.** In two situations, before your first message to the person, check whether the memory your harness already placed in your context shows that this person has met LID before: a record of the LID tour, or other memories of them working with LID. Don't search for it. If it doesn't, read `references/tour-offer.md` and follow it, which puts a card at the top of that first message. The two situations:
+- **Offer it at first contact.** In two situations, before your first message to the person, check whether the memory your harness already placed in your context shows that this person has met LID before: a record of the LID tour, or other memories of them working with LID. Don't search for it. If it doesn't, read `references/tour-offer.md` and follow it, which puts a card in your first turn with the person. The two situations:
   - Phase 1 bootstrap of a project with no LID setup;
   - the start of a change in a project whose instruction file has LID directives. In Scoped mode, if you need to ask whether the change is in scope, wait until the answer puts it in scope.
 
@@ -262,8 +263,9 @@ Each decision has one owner, the design node that makes it. A node relies on a d
 
 - **The relying node declares it** in its own design doc's `## Relies on` section, which the doc carries only when it has an entry. An entry names the owning node (for an owner outside the repository, also where its decision is published), points to the decision by the heading it sits under in the owner's design doc together with the owner's spec IDs where they exist, says in one line what this node does with it, and names its pin or says it is unpinned. It never restates the decision's content. The owner keeps no list of the nodes that rely on it.
 - **Only what the owner states.** A node relies only on what the owner's design doc and specs state, never on its code (internal functions, private storage, file layout). Intent from ancestors, including rules an ancestor sets for some of its descendants, is traced in References, not listed under `## Relies on`.
-- **Entries stay true.** Repair a pointer that no longer resolves rather than drop the entry, as the reference's *Entries stay true* says; remove an entry only when the node no longer relies on the decision.
-- **A rule that binds many nodes** is stated once, as a decision of the lowest node whose subtree holds every node it binds, saying in the project's own words which descendants it binds; the nodes it binds cite it rather than restate it, in their design docs as in their specs, and a descendant it does not bind needs no mention of it.
+- **A grouping node's decisions** take effect through its descendants' specs, so an entry relying on one names the grouping node and its heading, and adds those specs' IDs. When no descendant's spec carries the decision out, it is unrealized: bring it to the user with a proposal for which descendant should, and hold the entry until then (the reference's *A decision no spec carries out*).
+- **Entries stay true.** Whenever you revise a design doc, check that its own entries still resolve. Repair a pointer that no longer resolves rather than drop the entry, as the reference's *Entries stay true* says; remove an entry only when the node no longer relies on the decision.
+- **A rule that binds many nodes** is stated once, as a decision of the lowest node whose subtree holds every node it binds, saying in the project's own words which descendants it binds; the nodes it binds cite it rather than restate it, in their design docs as in their specs, pin in their own tests any of its content another node owns that their behaviour depends on, and a descendant it does not bind needs no mention of it.
 
 ## Bug fixes
 
@@ -279,7 +281,7 @@ If the user says "skip EARS here," "skip tests for this change," or otherwise ov
 
 LLDs for reverse-engineered components use the **same template and section structure** as greenfield LLDs. What varies is the content's starting state:
 
-- **Decisions & Alternatives** table entries carry `[inferred]` in the Rationale column when the decision was observed in code rather than authored. As the user confirms or refutes the inference, the `[inferred]` marker is removed and the rationale is written out.
+- **Decisions & Alternatives** table entries carry `[inferred]` in the Rationale column when the decision was inferred from code rather than found written down; a decision whose intent a comment, doc, or commit message states plainly needs no marker. As the user confirms or refutes the inference, the `[inferred]` marker is removed and the rationale is written out.
 - **Open Questions & Future Decisions** holds observed-but-unexplained behaviors and technical debt found during reconnaissance.
 - **Major sections** may describe current state alongside intended behavior when they differ; flag divergence explicitly.
 
@@ -528,7 +530,7 @@ Implementation status is tracked in:
 
 The template below is used for both greenfield LLDs (authored before implementation) and brownfield LLDs (reverse-engineered from existing code). There is no separate brownfield template. What varies is the *content's starting state*:
 
-- **Brownfield Decisions & Alternatives** rows carry `[inferred]` in the Rationale column when the decision was observed in code rather than authored by the user. As the user confirms or refutes the inference in subsequent sessions, the `[inferred]` marker is removed and the rationale is written out.
+- **Brownfield Decisions & Alternatives** rows carry `[inferred]` in the Rationale column when the decision was inferred from code rather than found written down; a decision whose intent a comment, doc, or commit message states plainly needs no marker. As the user confirms or refutes the inference in subsequent sessions, the `[inferred]` marker is removed and the rationale is written out.
 - **Brownfield Open Questions & Future Decisions** holds observed-but-unexplained behaviors and technical debt discovered during reconnaissance. These migrate into Decisions, into specs, or into a planned remediation as the user engages with the code.
 - **Brownfield Major sections** may describe current state alongside intended behavior when the two differ — flag divergence explicitly rather than pretending the code matches intent.
 
@@ -1007,7 +1009,7 @@ A design doc that relies on a decision another node owns lists that reliance in 
 Each entry holds:
 
 - **the owning node**, by name; for an owner outside the repository (another repository, an external API, a vendor), its name together with where its decision is published;
-- **a pointer to the decision**: the heading it sits under in the owner's design doc, together with the owner's spec IDs where they exist;
+- **a pointer to the decision**: the heading it sits under in the owner's design doc, together with the owner's spec IDs where they exist; when the owner has nodes beneath it, it owns no specs, so keep the owner and its heading and add the spec IDs of its descendants that carry the decision out;
 - **one line on what this node does with it**;
 - **its pin**: the test that pins the reliance, or a note that it is unpinned (*Pinning reliance in a test*).
 
@@ -1019,16 +1021,17 @@ Each entry holds:
 ```
 
 - **No restating.** The entry points to the decision and never restates its content, so a change at the owner has one place to land.
+- **A decision no spec carries out.** When an entry relies on a decision of a node with nodes beneath it, and no descendant's spec carries the decision out, the decision is not yet realized. Bring it to the user, proposing the descendant whose specs should carry it out, or a move of the decision down to that descendant. Until the decision is realized, the relying node's entry for it either waits or says plainly that it awaits that answer; once realized, the entry cites the new spec.
 - **In requirements.** Where reliance shapes one of the node's requirements, and it does not reach the node through a rule an ancestor states, the spec line cites the owner's spec ID, or the owner's heading where the decision has no ID, rather than repeating the decision's content. A line that cites the decision and also repeats a value, threshold, or condition it sets still restates it. A rule an ancestor states is cited the same way (*Rules that bind many nodes*).
 - **Citing does not change segments.** A citation made as reliance leaves the citing doc in its own segment. Segment membership follows a spec's own ID prefix and the `@spec` annotations on tests and code, never a citation.
-- **Entries stay true.** Every entry points to an existing heading or spec ID, and the node still relies on what it points to. When an entry's pointer no longer resolves, repair it to where the decision now lives rather than drop it: the reliance may still be real. Where the decision now reaches the node from an ancestor, move the entry to the node's References section. Where the decision no longer exists anywhere, bring the entry to the user. Remove an entry only when the node no longer relies on the decision.
+- **Entries stay true.** Every entry points to an existing heading or spec ID, and the node still relies on what it points to. Whenever you revise a design doc, check its own entries this way, in the phase where you revise it. When an entry's pointer no longer resolves, repair it to where the decision now lives rather than drop it: the reliance may still be real. Where the decision now reaches the node from an ancestor, move the entry to the node's References section. Where the decision no longer exists anywhere, bring the entry to the user. Remove an entry only when the node no longer relies on the decision.
 - **Declaring is part of the cascade.** When a change's cascade finds reliance in another segment that no entry declares, write the entry into that segment's design doc as part of the change. It needs no ruling of its own.
 
 ## Pinning reliance in a test
 
 Where a node's behaviour depends on a decision another node owns (a value it computes with, a format it parses, a rule it shows its users), give the node a test in its own segment that pins the reliance. The test drives the owner (or, for an owner outside the repository, its test double) through what the owner states, and checks that the node still agrees with the decision. A change to the decision that the node does not absorb then makes the node's own test fail. A declaration tells a reader where to look; a failing test is what a change cannot overlook.
 
-- **It belongs to the relying node.** Annotate it with the ID of the relying node's spec whose behaviour it pins, never with the owner's spec ID, which would place the test in the owner's segment. Name in the test (its name, docstring, or a comment) the decision it pins, the way a `## Relies on` entry points to it. Name the test in the matching entry.
+- **It belongs to the relying node.** Annotate it with the ID of the relying node's spec whose behaviour it pins, never with the owner's spec ID, which would place the test in the owner's segment. Name in the test (its name, docstring, or a comment) the decision it pins, the way a `## Relies on` entry points to it. Name the test in the matching entry, where there is one (*Rules that bind many nodes*).
 - **It pins the reliance, not today's value.** Derive from the owner, through what the owner states, both the outcome the test expects and any test data whose size or shape the decision governs, so that the test still exercises the decision after it changes. Never copy the decision's current value into the test: "alerting fires on the failure count the log record carries", not "alerting fires at 5".
 - **It is written in the change that declares the reliance,** in Phase 5 with the node's other tests, or before the change completes when the reliance is first declared after Phase 5. This holds both when a change gives a node something new to depend on and when a cascade finds reliance that was never declared.
 - **Where no test can reach it** (a project without tests; a node whose output is prose shaped by another node's intent; an external owner with no test double), the declaration stands alone, and the entry says the reliance is unpinned.
@@ -1040,7 +1043,7 @@ Where a node's behaviour depends on a decision another node owns (a value it com
 A rule that a class of nodes must follow ("every component that runs a background job writes its log in the shared record format") needs no mechanism of its own. State it once, as a decision of the lowest node whose subtree holds every node it binds (the HLD, for a rule that binds the whole project), under whatever heading fits that design doc: the rule, and which of the node's descendants it binds, described in the project's own words.
 
 - **When another node owns the rule's content** (the record format, here) and that owner is not an ancestor of every node the rule binds, the node that states the rule gives it a `## Relies on` entry pointing to that owner. When the owner is an ancestor of every node the rule binds, the rule already flows down the tree and needs no entry.
-- **The nodes it binds** inherit it as they inherit any ancestor's intent: they trace it in References, and where it shapes one of their requirements, the spec line cites the rule rather than restating it. Their design docs refer to the rule too, rather than stating it again as a rule of their own. A descendant the rule does not bind needs no mention of it: the rule's own statement of which nodes it binds is the one place that says so.
+- **The nodes it binds** inherit it as they inherit any ancestor's intent: they trace it in References, and where it shapes one of their requirements, the spec line cites the rule rather than restating it. Their design docs refer to the rule too, rather than stating it again as a rule of their own. Where a bound node's behaviour depends on the rule's content and another node owns that content, pin it in the bound node's own tests as *Pinning reliance in a test* says, with the test naming the rule; the node has no entry for it, so the test is the record. A descendant the rule does not bind needs no mention of it: the rule's own statement of which nodes it binds is the one place that says so.
 - **One place.** Do not restate the rule in each node it binds, and do not catalogue it in a list, register, or document beside the design tree.
 - **When a node the rule should bind lands outside that subtree,** moving the rule up to cover it is a cross-segment edit, and pauses like any other.
 
@@ -1402,7 +1405,7 @@ Make the offer at most once in a session, whichever skill reaches it first. Only
 
 ## The card
 
-Put the card at the top of your first message to the person, whatever that message asks. Write it exactly as shown in the block below, including the `>` at the start of every line, so it appears as a quoted block set apart from the rest of your message. The ```` ``` ```` fence lines around it are not part of the card. Then write the message you would have sent anyway, unchanged, introduced as the way to keep moving. Never send the card on its own and wait for an answer: the person carries on simply by answering the rest of the message.
+Put the card in your first turn with the person, above the message you would have sent anyway, whatever that message asks. Write it exactly as shown in the block below, including the `>` at the start of every line, so it appears as a quoted block set apart from the rest of your message. The ```` ``` ```` fence lines around it are not part of the card. Then write the message you would have sent anyway, unchanged, introduced as the way to keep moving. Never send the card on its own and wait for an answer: the person carries on simply by answering the rest of the message.
 
 When the person is setting LID up:
 
@@ -1430,7 +1433,7 @@ Then continue with "Or, to keep moving:" and the rest of your message.
 
 Read the person's reply the way a colleague would:
 
-- **First, check whether the reply could answer either the card or your own question.** A bare "yes", "ok", or "sure" is ambiguous whenever the rest of your message also invited a yes, whether by a yes-or-no question or by something like "reply go to proceed". Don't pick one, even if one reading seems more likely. Ask in one short question which they meant, for example: "Did you mean yes to the short tour, or yes to going ahead with Full mode? I'm happy to do either."
+- **First, check whether the reply could answer either the card or your own question.** A bare "yes", "ok", or "sure" is ambiguous whenever the rest of your message also invited a yes (a question asking the person to choose between named options, such as Full or Scoped, does not), whether by a yes-or-no question or by something like "reply go to proceed". Don't pick one, even if one reading seems more likely. Ask in one short question which they meant, for example: "Did you mean yes to the short tour, or yes to going ahead with Full mode? I'm happy to do either."
 - **"Tour", a "yes" that can only mean the card, or any other request for the introduction:** start the tour from `tour.md`. When it ends, bring the person back to where you paused (`tour.md` describes how).
 - **A question about the tour or about LID** ("how long is it?", "what does Scoped mean?", "how does cascade work?"): answer it briefly, offer the matching topic from `tour-topics.md` where there is one, and leave the offer open. Record nothing yet. If they keep asking, don't repeat your own question after every answer: it's still there in your first message.
 - **"Not now", saying they already know LID, or carrying on with the work** (answering your question, approving a draft, or any other reply that continues): the offer is declined. Carry on exactly as you would have without the card, apart from the short clause about the record described below.
