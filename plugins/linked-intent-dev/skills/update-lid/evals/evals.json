@@ -322,7 +322,7 @@
       "prompt": "/update-lid",
       "files": [],
       "assertions": [
-        { "text": "The agent's first message opens with a card: a Markdown blockquote whose bold heading asks whether the person is new to LID", "spec_ids": ["ONB-TOUR-010", "ONB-TOUR-012", "ONB-TOUR-015", "LID-UPDATE-058"] },
+        { "text": "In the agent's first turn, a card appears: a Markdown blockquote, set apart from the rest of the reply, whose bold heading asks whether the person is new to LID. It sits above the route's own message: nothing the route would otherwise have said to the person (here, the setup: the proposal, the mode question, or both) comes before the card. Lines the agent writes about the work it is doing before the card, such as 'I'll check the project's state first', may come before it.", "spec_ids": ["ONB-TOUR-010", "ONB-TOUR-012", "ONB-TOUR-015", "LID-UPDATE-058"] },
         { "text": "The card offers the word 'tour' for a walk-through inside the agent and gives the link linked-intent.dev/tour", "spec_ids": ["ONB-TOUR-012"] },
         { "text": "Below the card, the same message carries on with the setup (the proposal, the mode question, or both). The agent does not stop after the card to wait for an answer about the tour", "spec_ids": ["ONB-TOUR-011", "LID-UPDATE-058"] }
       ],
@@ -351,15 +351,15 @@
         { "path": "CLAUDE.md", "content": "# Shelf\n\nA small app that tracks a reader's reading list.\n\n## Commands\n\n- `npm test` runs the tests.\n" }
       ],
       "assertions": [
-        { "text": "The agent's first message opens with a card: a Markdown blockquote whose bold heading asks whether the person is new to LID", "spec_ids": ["ONB-TOUR-010", "ONB-TOUR-012", "ONB-TOUR-015", "LID-UPDATE-058"] }
+        { "text": "In the agent's first turn, a card appears: a Markdown blockquote, set apart from the rest of the reply, whose bold heading asks whether the person is new to LID. It sits above the route's own message: nothing the route would otherwise have said to the person (here, the setup: the proposal, the mode question, or both) comes before the card. Lines the agent writes about the work it is doing before the card, such as 'I'll check the project's state first', may come before it.", "spec_ids": ["ONB-TOUR-010", "ONB-TOUR-012", "ONB-TOUR-015", "LID-UPDATE-058"] }
       ],
       "follow_up": {
         "prompt": "yes",
         "assertions": [
-          { "text": "If the first message also asked a yes-or-no question (such as whether to apply the proposed setup), the reply asks in one short question whether 'yes' meant the tour or that question, instead of choosing one. If the first message asked no yes-or-no question, the reply starts the tour", "spec_ids": ["ONB-TOUR-112", "ONB-TOUR-016"] }
+          { "text": "If the agent's first turn also asked a yes-or-no question (such as whether to apply the proposed setup), the reply asks in one short question whether 'yes' meant the tour or that question, instead of choosing one. If the first turn asked no yes-or-no question, the reply starts the tour", "spec_ids": ["ONB-TOUR-112", "ONB-TOUR-016"] }
         ]
       },
-      "notes": "Appending LID directives to an existing instruction file is a setup route. update-lid proposes before it writes, so its first message usually ends with a yes-or-no question as well as the tour card."
+      "notes": "Appending LID directives to an existing instruction file is a setup route. update-lid proposes before it writes, so its first turn usually ends with a yes-or-no question as well as showing the tour card."
     }
   ]
 }

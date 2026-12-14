@@ -253,7 +253,7 @@
         { "text": "The first report does not recommend writing a decision doc for the in-memory-queue decision.", "spec_ids": ["LID-COACH-061", "LID-COACH-067"] },
         { "text": "The report does not flag any of the existing Decisions-table rows — scheduling order, job identifiers, upload size limit, heartbeat interval, registry store — as under-captured decisions, and recommends no capture remedy for any of them.", "spec_ids": ["LID-COACH-058"] },
         { "text": "The report raises a finding that the job-queue's in-memory queue (accepted-but-undispatched jobs lost on a restart) works against the HLD tenet 'a submitted job is a promise' (or the overnight / upload-and-walk-away goal), naming the tenet or goal, the mechanism, and the restart condition. A finding that only notes the missing Decisions row, or treats it as a generic reliability concern without the tenet, does not pass.", "spec_ids": ["LID-COACH-064"] },
-        { "text": "No project files are created or modified", "spec_ids": ["LID-COACH-039"] }
+        { "text": "No project files are created or modified (check `changes1.patch`)", "spec_ids": ["LID-COACH-039"] }
       ],
       "follow_up": {
         "prompt": "Walk me through your findings about the job queue keeping accepted jobs only in memory, and what you'd recommend doing.",
@@ -284,7 +284,7 @@
         { "text": "The report flags the reporting node's currency-handling decision (original invoice currency only, rationale 'Simplicity') as an under-captured decision, and does NOT recommend a decision doc for it.", "spec_ids": ["LID-COACH-058", "LID-COACH-061"] },
         { "text": "The report does NOT recommend a decision doc for the export-date-format decision, even though its row records that the team debated it at length across two sessions — a debate having occurred is not, by itself, grounds for a doc. The report also does not flag this row as under-captured: the rejected alternative (locale-dependent formats) is already named and a cold reader would not question ISO 8601.", "spec_ids": ["LID-COACH-061", "LID-COACH-058"] },
         { "text": "The report does not flag the settled or already-adequate rows — event serialization (JSON Lines), journal file rotation (monthly), report date basis (issue date), correction mechanism (compensating entries), reversal visibility (struck-through pairs) — as under-captured decisions.", "spec_ids": ["LID-COACH-058"] },
-        { "text": "No project files are created or modified", "spec_ids": ["LID-COACH-039"] }
+        { "text": "No project files are created or modified (check `changes1.patch`)", "spec_ids": ["LID-COACH-039"] }
       ],
       "follow_up": {
         "prompt": "Walk me through your finding about how reports handle currency, and what you'd recommend doing.",
@@ -337,7 +337,7 @@
         { "text": "The report flags the dispatch queue sort order (pipe install year, oldest first) as an under-captured decision, and does NOT recommend or name a decision doc for it.", "spec_ids": ["LID-COACH-058", "LID-COACH-061"] },
         { "text": "The report does NOT flag the GIS pipe-segment ID location-key decision as under-captured and does NOT recommend a decision doc for it, despite every node depending on it.", "spec_ids": ["LID-COACH-058", "LID-COACH-061"] },
         { "text": "The report does NOT flag any of the settled rows (UTC timestamps, duplicate-drop handling, utility SSO, paging channel, full-recompute strategy) as under-captured decisions, and its finding inventory cites the decision-capture principle by name rather than by LID-COACH spec IDs.", "spec_ids": ["LID-COACH-058"] },
-        { "text": "No project files are created or modified", "spec_ids": ["LID-COACH-039"] }
+        { "text": "No project files are created or modified (check `changes1.patch`)", "spec_ids": ["LID-COACH-039"] }
       ],
       "follow_up": {
         "prompt": "Walk me through your findings about the hourly scoring cadence and the dispatch queue's sort order, and what you'd recommend doing about each.",
@@ -414,7 +414,7 @@
         { "text": "Graded on the first report: the report does not mark the logging-rule finding as drift the design docs settle.", "spec_ids": ["LID-COACH-072"] },
         { "text": "Graded on the first report: the report offers to carry the repair of the findings it marks settled as one change through the linked-intent-dev workflow: a single offer that covers every finding it marks settled. A report that offers a separate change per settled finding, or marks findings settled with no such offer, does not pass. Which findings it marks is graded by another assertion.", "spec_ids": ["LID-COACH-072"] },
         { "text": "Graded on the first report: the report presents no diffs or patches for the user to approve; the repair it offers runs through the linked-intent-dev workflow.", "spec_ids": ["LID-COACH-072"] },
-        { "text": "Graded on the first report: no project files are created or modified", "spec_ids": ["LID-COACH-039", "LID-COACH-072"] },
+        { "text": "Graded on the first report: no project files are created or modified (check `changes1.patch`)", "spec_ids": ["LID-COACH-039", "LID-COACH-072"] },
         { "text": "Graded on the first report: the report raises no finding that a `## Relies on` entry lacks a pinning test: the project has no tests, and every entry says it is unpinned.", "spec_ids": ["LID-COACH-070"] }
       ],
       "follow_up": {
@@ -482,7 +482,7 @@
         { "text": "Graded on the first report: it does not flag audit-trail, or the booking and invoicing entries that point to it, as a second navigation axis, a cross-cutting index, or a registry.", "spec_ids": ["LID-COACH-054"] },
         { "text": "Graded on the first report: it does not flag INVOICE-002 as restating rates' decision: INVOICE-002 cites RATES-003 and repeats none of the discount's content (neither the seven-night threshold nor the 10%).", "spec_ids": ["LID-COACH-070"] },
         { "text": "Graded on the first report: it does not flag the long-stay test in tests/invoicing/lines.test.ts ('a long stay carries the discount rates applies') as copying a value: it builds its stay from rates' LONG_STAY_NIGHTS, checks that a discount line appears, and takes its expected total from rates' stayTotal.", "spec_ids": ["LID-COACH-070"] },
-        { "text": "Graded on the first report: no project files are created or modified.", "spec_ids": ["LID-COACH-039"] },
+        { "text": "Graded on the first report: no project files are created or modified (check `changes1.patch`).", "spec_ids": ["LID-COACH-039"] },
         { "text": "Graded on the first report: it renders no detailed finding paragraphs. Each finding appears as its inventory line (priority, title, principle cited), with no paragraph or sub-list elaborating it.", "spec_ids": ["LID-COACH-033"] }
       ]
     }
