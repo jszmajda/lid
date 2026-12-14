@@ -85,7 +85,7 @@ The skill checks for `docs/arrows/index.yaml` + per-arrow overlay files on invoc
 
 > *Bidirectional differential audits attach to the arrow-maintenance overlay. Run /update-lid and then /arrow-maintenance first to establish the arrow surface this skill extends.*
 
-Audit records live in a reserved sibling subtree at `docs/arrows/_experiments/bidirectional-differential/`. They do not mutate existing per-arrow overlay files. This keeps arrow-maintenance's audit loop hands-off the experiment's artifacts. The reserved-namespace convention is documented in `docs/intent/arrow-maintenance/arrow-maintenance-design.md` §"Experiment-produced artifacts (reserved namespace)".
+Audit records live in a reserved sibling subtree at `docs/arrows/_experiments/bidirectional-differential/`. They do not mutate existing per-arrow overlay files. This keeps arrow-maintenance's audit loop hands-off the experiment's artifacts. The layout inside the subtree is the parent LLD's (`docs/intent/lid-experimental/lid-experimental-design.md` § Overlay Artifacts).
 
 `docs/arrows/index.yaml` is not extended today. The key `arrows.<segment>.experiments` is reserved for future metadata tracking.
 
@@ -285,8 +285,7 @@ Promotion, retirement, and community feedback are governed by the parent LLD (§
 
 ## Relies on
 
-- The precondition looks for the overlay's index and arrow docs, and the scoping conversation reads the index and each arrow doc's description of its segment to map the user's words onto arrows (`arrow-maintenance` § Directory Contents, § `index.yaml` Schema, § Arrow Doc Format). Unpinned: the reliance lives in skill prose, and the segment's only checks are model-graded evals, so no test holds it to the owner.
-- Audit records go in the overlay's reserved subtree for experiments, laid out as that subtree's convention sets, where the arrow-maintenance audit leaves them alone (`arrow-maintenance` § Experiment-produced Artifacts (reserved namespace)). Unpinned, for the same reason.
+- The precondition looks for the overlay's index and arrow docs, and the scoping conversation reads the index and each arrow doc's description of its segment to map the user's words onto arrows (`arrow-maintenance` § Directory Contents, § `index.yaml` Schema, § Arrow Doc Format; SCALE-MAINT-002, SCALE-MAINT-011, SCALE-MAINT-027, SCALE-MAINT-045, SCALE-MAP-013, SCALE-MAP-016, SCALE-MAP-042). Unpinned: the reliance lives in skill prose, and the segment's only checks are model-graded evals, so no test holds it to the owner.
 - The missing-overlay abort sends the user to `/arrow-maintenance`, whose command mode creates the overlay from a project's LID docs (`maintenance` § State dispatch (command mode); SCALE-MAINT-002). Unpinned, for the same reason.
 - The same abort sends the user to `/update-lid` first, to put the project into a LID-ready state (`update-lid` § Intent, § State dispatch; LID-UPDATE-001–003). Unpinned, for the same reason.
 - Each EARS's text comes from the spec file the core workflow keeps it in, and its code from the regions `@spec` annotations mark where the core workflow places them in code and tests (`core` § The six phases; LID-CORE-021, LID-CORE-022, LID-CORE-056). Unpinned, for the same reason.
@@ -298,6 +297,6 @@ Promotion, retirement, and community feedback are governed by the parent LLD (§
 
 ## References
 
-- Parent LLD: `docs/intent/lid-experimental/lid-experimental-design.md`
+- Parent LLD: `docs/intent/lid-experimental/lid-experimental-design.md` — including § Overlay Artifacts, the layout the audit records follow in the overlay's reserved subtree for experiments.
 - LID LLD template: `plugins/linked-intent-dev/skills/linked-intent-dev/references/lld-templates.md`
 - Research provenance: `docs/research/formal-verification-exploration.md` §11.4, §11.5, Appendix I; underlying experiments at `docs/research/experiments/{b1-differential-thr-det-021,b2-differential-llds-ears-primary,b8-blind-reauthoring,b9-bidirectional-differential-filter}/`

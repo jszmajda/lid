@@ -7,7 +7,7 @@ prefix: LID-UPDATE
 
 ## Context
 
-This leaf LLD covers the behavioral `update-lid` skill, which puts a project into a LID-ready state and reconciles its configuration over time. Plugin-level concerns shared across the core plugin's three skills — mode detection mechanics, spec-ID format, and eval-metadata conventions — live in the parent `LID` sub-HLD at `docs/intent/linked-intent-dev/linked-intent-dev-design.md`.
+This leaf LLD covers the behavioral `update-lid` skill, which puts a project into a LID-ready state and reconciles its configuration over time. Plugin-level concerns shared across the core plugin's three skills — mode detection mechanics and spec-ID format — live in the parent `LID` sub-HLD at `docs/intent/linked-intent-dev/linked-intent-dev-design.md`.
 
 ## The `update-lid` Skill (behavioral)
 
@@ -171,7 +171,7 @@ Notably, `docs/planning/` is **not** created. Plans are agent-native; LID does n
 
 ## References
 
-- `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — parent `LID` sub-HLD; holds plugin-level concerns shared across the plugin's three skills (mode detection mechanics, spec-ID format, eval-metadata conventions).
-- `docs/high-level-design.md` — the HLD this design traces from.
+- `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — parent `LID` sub-HLD; holds plugin-level concerns shared across the plugin's three skills (mode detection mechanics, spec-ID format).
+- `docs/high-level-design.md` — the HLD this design traces from; its Key Design Decision *Repository conventions every node follows* binds this node's spec file, skill, and eval suite, whose content `project-structure` states (§ Spec-file headers; § Skill and command files, *Size and line limits*; § Eval suites; PROJ-STRUCT-090–097).
 - `docs/intent/linked-intent-dev/core/core-design.md` — sibling leaf LLD covering the `linked-intent-dev` workflow skill.
 - `docs/intent/arrow-maintenance/arrow-maintenance-design.md` — sibling plugin LLD; arrow-overlay coordination behavior lives there.

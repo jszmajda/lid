@@ -556,15 +556,16 @@ class AssemblyRelianceTest(unittest.TestCase):
 
 
 class SizeLimitRelianceTest(unittest.TestCase):
-    """The size check relies on the skill size and line limits (`linked-intent-dev` § Plugin Structure, *Size and
-    line limits*). This reads both limits from that paragraph and drives the check at each edge."""
+    """The size check relies on the skill size and line limits (`project-structure` § Skill and command files, *Size
+    and line limits*; PROJ-STRUCT-092). This reads both limits from that paragraph and drives the check at each
+    edge."""
 
     DEPENDENT = "The size check (packaging-checks, PKG-CHECK-010, PKG-CHECK-011)"
 
     def owner_limits(self):
-        design = (REPO_ROOT / "docs/intent/linked-intent-dev/linked-intent-dev-design.md").read_text()
+        design = (REPO_ROOT / "docs/intent/project-structure/project-structure-design.md").read_text()
         para = re.search(r"^\*\*Size and line limits\.\*\*(.*)$", design, re.M)
-        self.assertTrue(para, "the linked-intent-dev design has no *Size and line limits* paragraph, which %s "
+        self.assertTrue(para, "the project-structure design has no *Size and line limits* paragraph, which %s "
                         "relies on" % self.DEPENDENT)
         body = re.search(r"body stays under ([\d,]+) KB", para.group(1))
         line = re.search(r"no line [^.]*? runs past ([\d,]+) characters", para.group(1))

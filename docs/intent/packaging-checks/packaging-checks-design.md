@@ -9,9 +9,7 @@ prefix: PKG-CHECK
 
 Users install LID's plugins from `main`, so a merge to `main` ships (HLD § Key Design Decisions / *Code and tests for LID*, test layer 3). The packaging checks confirm, before each merge, that what the plugins ship is well-formed and loads whole on a host that reads it.
 
-They enforce rules other segments own, and leave those rules with their owners:
-- the skill and command layout, the frontmatter form, the version and CHANGELOG rules, and the marketplace manifests, in `project-structure`;
-- the skill size limits, in the `linked-intent-dev` core design.
+They enforce rules `project-structure` owns — the skill and command layout, the frontmatter form, the skill size limits, the version and CHANGELOG rules, and the marketplace manifests — and leave those rules with their owner.
 
 The tool also assembles the shipped workflow doc, so the release step and the check use one recipe.
 
@@ -33,7 +31,7 @@ A run has three parts — **static**, **Claude Code**, and **opencode** — and 
 
 ## Static checks
 
-The static checks read files and need no model. They enforce the rules in `project-structure` § *Skill and command files*, § *Versions and releases*, and § *`CHANGELOG.md`*, and the core design's size limits.
+The static checks read files and need no model. They enforce the rules in `project-structure` § *Skill and command files* (its size and line limits among them), § *Versions and releases*, and § *`CHANGELOG.md`*.
 
 **Frontmatter.** These cover every file a plugin host reads to register a skill or command: each `plugins/<plugin>/skills/<skill>/SKILL.md` and each `plugins/<plugin>/commands/<name>.md`.
 
@@ -57,7 +55,7 @@ The checks therefore test outcomes, whatever scalar form a value is written in:
 
 When a host is found to misread frontmatter in a way these checks do not cover, the checks gain a rule for it, and `project-structure`'s preferred form is re-examined against the misreading.
 
-**Size.** Each `SKILL.md` body is under 50,000 bytes, and no line in a file under a skill's directory (its `evals/` aside) runs past 2,000 characters. These are the limits the `linked-intent-dev` core design sets so every harness loads a skill whole. The byte limit sits below opencode's 51,200-byte cut on a tool's output, leaving room for the wrapper a host puts around the body.
+**Size.** Each `SKILL.md` body is under 50,000 bytes, and no line in a file under a skill's directory (its `evals/` aside) runs past 2,000 characters. These are the limits `project-structure` sets so every harness loads a skill whole. The byte limit sits below opencode's 51,200-byte cut on a tool's output, leaving room for the wrapper a host puts around the body.
 
 **Versions.** "The version" below is the shared version, read from `linked-intent-dev`'s `plugin.json` even when the plugins disagree.
 
@@ -141,7 +139,7 @@ The release step runs it (`project-structure` § *Versions and releases*), and t
 
 - The static checks enforce the skill and command layout, the frontmatter rules, the shared version, the CHANGELOG, the marketplace manifests, and the `CLAUDE.md` symlink (`project-structure` § Skill and command files, § Versions and releases, § `CHANGELOG.md`, § Plugin marketplace manifests, § `AGENTS.md`; PROJ-STRUCT-020, -029, -030, -044–046, -054, -057, -058, -063, -073–075, -077, -078, -084). Unpinned: `project-structure` states these layouts, names and formats only in sentences, with no value or file a test could read from it, so a test could only copy them.
 - The opencode part loads the plugins through `skills.paths`, the way `docs/setup.md` tells opencode users to load them, but lists the parent `plugins/` folder so that the opt-in experimental plugin loads too (`project-structure` § `docs/setup.md`, PROJ-STRUCT-072). Unpinned.
-- The size check enforces the skill size and line limits (`linked-intent-dev` § Plugin Structure, *Size and line limits*). Pinned by `test_size_check_follows_the_skill_limits` in `tools/packaging-checks/test_packaging_checks.py`.
+- The size check enforces the skill size and line limits (`project-structure` § Skill and command files, *Size and line limits*; PROJ-STRUCT-092). Pinned by `test_size_check_follows_the_skill_limits` in `tools/packaging-checks/test_packaging_checks.py`.
 - The workflow-doc assembly appends the reference files in the order the workflow skill's list of them gives, and removes the section that holds guidance for LID's own repository (`core` § Skill layout, LID-CORE-142). Pinned by `test_assembly_follows_the_core_skill_layout` in `tools/packaging-checks/test_packaging_checks.py`.
 - The assembly leaves out the tour files whose addresses `tour-offer.md` gives, and a check fails when any of them is in the workflow skill's reference list (`tour` § Component Variant, ONB-TOUR-001, ONB-TOUR-003). Pinned by `test_keeps_out_the_tour_files_tour_offer_names` in `tools/packaging-checks/test_packaging_checks.py`.
 - The opencode part runs in the alternate-model eval runner's container, at its pinned opencode version, with the skill loading its staging sets up, through the runner's module interface (`alt-model-evals` § Module interface; ALT-EVAL-API-001–003). Pinned by `test_uses_only_the_runners_stated_interface` and `test_runs_opencode_in_the_runners_container` in `tools/packaging-checks/test_packaging_checks.py`.
@@ -165,7 +163,7 @@ The release step runs it (`project-structure` § *Versions and releases*), and t
 | Workflow-doc assembly | A deterministic assembly in this tool, run by the release step and re-run by the check | Assembly by hand at release, following a prose recipe | A hand assembly cannot be checked: a doc left stale after a later source edit still differs from `main` and carries the new stamp. One assembly serves both the release step and the check. It is repository tooling that ships in no plugin. |
 | Untagged version | The static checks fail when `main`'s version has no `v<version>` tag | Rely on the release step alone | A project's instruction file links to the workflow doc at the tag of its recorded version, so a missing tag is a broken link for every project recorded at that version. The next pull request's run is the first point a check can see it. |
 | Host parts after a static failure | Run anyway | Stop after the static part, with a state for "not run" | What a host loads from a tree with a known fault still tells the author something — often the same fault, seen from the host's side — and the host parts are cheap. Stopping early would need a seventh state for little gain. |
-| Size limit in bytes | A `SKILL.md` body under 50,000 bytes | 51,200 bytes (opencode's cut) | The hazard is opencode cutting a tool's output past 51,200 bytes, and that output wraps the body in the host's own text, so a body just under the cut would still lose its tail. 50,000 bytes reads the core design's "under 50 KB" in the way that leaves room for the wrapper. |
+| Size limit in bytes | A `SKILL.md` body under 50,000 bytes | 51,200 bytes (opencode's cut) | The hazard is opencode cutting a tool's output past 51,200 bytes, and that output wraps the body in the host's own text, so a body just under the cut would still lose its tail. 50,000 bytes reads `project-structure`'s "under 50 KB" in the way that leaves room for the wrapper. |
 | Line endings in frontmatter files | A line feed alone | Line feed or carriage return plus line feed | The check exists so a file loads the same on every host. A file saved with carriage returns is a host-by-host risk for no benefit, and every file in the repository uses line feeds. |
 
 ## Open Questions & Future Decisions
@@ -177,8 +175,8 @@ The release step runs it (`project-structure` § *Versions and releases*), and t
 ## References
 
 - `docs/high-level-design.md` — § Key Design Decisions / *Code and tests for LID* (test layer 3); Non-Goal *Not a linter or validator*; § Architecture / Distribution.
-- `docs/intent/project-structure/project-structure-design.md` — the layout, frontmatter, version, CHANGELOG, and manifest rules these checks enforce; `docs/setup.md`, which states opencode's setup and limits.
-- `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — the skill size limits; the core skill source the workflow doc is assembled from.
+- `docs/intent/project-structure/project-structure-design.md` — the layout, frontmatter, size, version, CHANGELOG, and manifest rules these checks enforce; `docs/setup.md`, which states opencode's setup and limits.
+- `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — the core skill source the workflow doc is assembled from.
 - `docs/intent/linked-intent-dev/update-lid/update-lid-design.md` — how projects vendor and re-sync the workflow doc; the version-walk that reads the CHANGELOG's migration sections.
 - `docs/intent/alt-model-evals/alt-model-evals-design.md` — the runner whose container and skill staging the opencode part reuses.
 - `tools/packaging-checks/` — the tool.

@@ -2120,7 +2120,7 @@ class RelianceTests(unittest.TestCase):
 
     # @spec ALT-EVAL-STAGE-015, ALT-EVAL-STAGE-008, ALT-EVAL-RUN-009, ALT-EVAL-OUT-004, ALT-EVAL-OUT-018
     def test_shipped_suites_read_as_the_runner_reads_them(self):
-        """`linked-intent-dev` § Eval Metadata Conventions: every shipped evals.json, read through the runner's
+        """`project-structure` § Eval suites: every shipped evals.json, read through the runner's
         own reader, gives each eval the id, eval_name, prompt, and assertions, and each follow-up the prompt
         and assertions, that the runner selects, prompts, and records from, and carries no key the runner
         neither reads nor passes over on purpose."""

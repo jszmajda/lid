@@ -104,6 +104,7 @@ The schema is intentionally minimal — agents query it with `yq` or simple read
 **Work ordering and readiness.** `blocks` and `blockedBy` order work by reliance: a node's work waits on the work of the nodes whose decisions it relies on.
 
 - **Derived, not written.** A segment's `blockedBy` lists the segments its design doc's `## Relies on` section points to, including reliance an ancestor declares for a class of nodes that binds it; `blocks` is the inverse. Ancestors and owners outside the repository never appear, since neither is ordered work in this index. The lists are regenerated from the design docs, during every audit and whenever a change edits a `## Relies on` section, and never edited by hand.
+- **Grouping nodes are never edges.** A grouping node owns no specs; its decisions take effect through its descendants' specs. An entry relying on a grouping node's decision orders work behind the segments whose specs the entry cites as carrying the decision out. An entry that cites none orders nothing: either a descendant's spec carries the decision out and the entry should cite it, or the decision is unrealized, which the relying segment's `drift` names until it is realized.
 - **Fixed until reliance changes.** An edge stays when the work it orders finishes, and goes only when the reliance does.
 - **Ready for work.** A segment is ready for active work when its status is not `OK`, `OBSOLETE`, or `MERGED`, it is not a grouping node (an entry with `children`), and every segment in its `blockedBy` is `OK` or `AUDITED`.
 - **Cycles.** When reliance forms a cycle, one of its edges is left out of the lists so the segments in it can still become ready. The left-out edge is named in the `drift` of the segment it would have blocked, and the cycle is reported for the human to resolve, usually by moving a decision to the node that should own it.
@@ -177,7 +178,7 @@ When information is duplicated across artifacts, the authority rule is:
 - **Segment status, `sampled`/`audited`/`audited_sha` timestamps, `next`, `drift`, `merged_into`** — `index.yaml` is authoritative.
 - **Reliance between nodes** (a node depending on a decision another node owns) — the design docs' `## Relies on` sections are authoritative (HLD Key Design Decision *Decisions that other nodes rely on*). The index's `blocks`/`blockedBy` work ordering is derived from them (*Work ordering and readiness*), never written by hand. An edge no declared reliance implies is put to the human, who says whether it is reliance the design docs should declare or an ordering to drop.
 - **Per-segment arrow doc's `## References` section, `## Spec Coverage` table** — derived views. Regenerated from source-of-truth scans (grep for `@spec`, file existence checks, eval-citation checks) during audit. Never hand-edited to contradict the source scans.
-- **Spec-file header format** (the `LLD:` pointer and `Implementing artifacts:` list used in the LID-on-LID inversion) — defined authoritatively in `docs/intent/linked-intent-dev/linked-intent-dev-design.md`. The reference-coherence audit uses that schema; changes to the schema happen there and propagate here.
+- **Spec-file header format** (the `LLD:` pointer and `Implementing artifacts:` list used in the LID-on-LID inversion) — defined authoritatively in `docs/intent/project-structure/project-structure-design.md` § Spec-file headers. The reference-coherence audit uses that schema; changes to the schema happen there and propagate here.
 - **`@spec` annotation placement rule** — defined authoritatively in the `core` LLD (`docs/intent/linked-intent-dev/core/core-design.md` § The six phases, LID-CORE-022).
 - **`index.yaml` schema itself** — defined authoritatively in this sub-HLD. Cross-plugin updates defer to this document.
 
@@ -187,26 +188,9 @@ The `docs/arrows/_experiments/` subtree is reserved for artifacts produced by `l
 
 The leading underscore keeps reserved overlay subtrees out of the segment namespace — segment names are never underscore-prefixed — so they cannot collide with a project's own segments now that intent nests. The same rule and audit exemption cover `docs/arrows/_map-codebase/`, the brownfield bootstrap's transient sweep-handoff area (owned by the map-codebase LLD, removed at the end of a mapping run).
 
-Convention:
-
-```
-docs/arrows/_experiments/<experiment-name>/<segment-path>/<artifact>.md
-```
-
-- `<experiment-name>` — the `lid-experimental` skill's directory name (e.g., `bidirectional-differential`). Each experiment gets its own peer directory.
-- `<segment-path>` — the arrow segment the artifact applies to, mirroring the tree-structured path used for the segment's arrow doc under `docs/arrows/`.
-- `<artifact>.md` — experiment-specific shape. Typically one file per EARS, but experiments may choose their own leaf structure.
-
 **Audit behavior**: the `maintenance` skill (both ambient and command modes) **ignores** the `_experiments/` subtree. It does not audit, clean up, or regenerate files under it. Reference-rot and spec-to-code drift checks scan arrow docs and code; they do not scan `_experiments/`.
 
-**Lifecycle**: when an experiment is retired, its entire `docs/arrows/_experiments/<experiment-name>/` subtree is removed in the same commit that removes the experiment from `lid-experimental`. When an experiment is promoted into a core plugin, the subtree either migrates into core ownership (this sub-HLD's schema gets extended to track the artifact type formally) or is removed in favor of a first-class schema entry. That decision is made at promotion time, not in advance.
-
 **`index.yaml` coordination**: `arrows.<segment>.experiments` is a reserved key. If a future experiment needs per-segment metadata tracked in `index.yaml` (e.g., "last audit date" for an experiment's artifacts), that experiment proposes the sub-schema at promotion review and this sub-HLD extends `index.yaml` then. Until then, experiments keep their state in the `_experiments/` subtree only.
-
-Active experiments at this document's current version:
-
-- `bidirectional-differential` — see `docs/intent/lid-experimental/bidirectional-differential/bidirectional-differential-design.md`. Uses `docs/arrows/_experiments/bidirectional-differential/<segment-name>/<EARS-ID>.md`.
-- `review-depth` — see `docs/intent/lid-experimental/review-depth/review-depth-design.md`. Uses `docs/arrows/_experiments/review-depth/<segment-name>/fork-log.md`.
 
 ## Decisions & Alternatives
 
@@ -245,7 +229,7 @@ Active experiments at this document's current version:
 
 - Derives each segment's `blocks`/`blockedBy` from the design docs' `## Relies on` sections, reading the owning node each entry names (`core` § Decisions other nodes rely on, *Declaring reliance*; LID-CORE-097, LID-CORE-098). Unpinned: reliance in prose.
 - Counts in a segment's `blockedBy` the owner an ancestor's entry points to for a rule that binds the segment (`core` § Decisions other nodes rely on, *Rules that bind many nodes*; LID-CORE-113, LID-CORE-114). Unpinned: reliance in prose.
-- The reference-coherence audit reads each LID-on-LID spec file's header for its design-doc pointer and implementing artifacts (`linked-intent-dev` § Spec-File Header Format). Unpinned: reliance in prose.
+- The reference-coherence audit reads each LID-on-LID spec file's header for its design-doc pointer and implementing artifacts (`project-structure` § Spec-file headers; PROJ-STRUCT-090). Unpinned: reliance in prose.
 - The audit looks for `@spec` annotations where the core workflow places them (`core` § The six phases, LID-CORE-022). Unpinned: reliance in prose.
 
 ## References

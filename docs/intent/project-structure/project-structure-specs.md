@@ -134,6 +134,20 @@ Status markers: `[x]` implemented · `[ ]` active gap · `[D]` deferred
 - `[x]` **PROJ-STRUCT-075**: Every skill and command `description` SHALL be at most 1,024 characters.
 - `[x]` **PROJ-STRUCT-084**: Every skill and command file SHALL open with its frontmatter block (`---` on the first line, no byte-order mark or blank line before it) and use line feeds alone; its frontmatter SHALL carry no YAML comments and a non-empty `description`; and `disable-model-invocation`, where set, SHALL be written as the literal `true` or `false`.
 - `[x]` **PROJ-STRUCT-076**: Every skill and command `description` SHOULD be written as a single-line double-quoted string containing no `"`, a literal `"` being reworded rather than escaped.
+- `[x]` **PROJ-STRUCT-092**: Every `SKILL.md` body SHALL stay under 50 KB, and no line in a shipped skill or reference file SHALL run past 2,000 characters.
+
+## Spec-File Headers
+
+- `[x]` **PROJ-STRUCT-090**: Every EARS spec file under `docs/intent/` SHALL carry, in its header, an `**LLD**:` line naming the design doc it belongs to and an `**Implementing artifacts**:` list naming the files that carry its specs out.
+- `[x]` **PROJ-STRUCT-091**: No `SKILL.md` or skill reference file SHALL carry an `@spec` annotation for the specs it implements; the link between a skill's files and their specs SHALL run through the spec file's `**Implementing artifacts**:` list.
+
+## Eval Suites
+
+- `[x]` **PROJ-STRUCT-093**: Every assertion in a skill's eval suite, in its first turn and in a `follow_up` turn, SHALL carry its own `spec_ids` list naming the EARS specs it verifies.
+- `[x]` **PROJ-STRUCT-094**: An eval's scripted second turn SHALL be written as `"follow_up": {"prompt": …, "assertions": […]}`, holding the prompt sent in the same session after the first response and the assertions on that turn.
+- `[ ]` **PROJ-STRUCT-095**: An assertion of a follow-up eval that checks what the first turn changed in the project, or left alone, SHALL name `changes1.patch` as what it is graded on, and an assertion graded on every change by the end of the run SHALL name `changes.patch`.
+- `[ ]` **PROJ-STRUCT-096**: Every behavioral EARS spec SHALL appear in the `spec_ids` of at least one assertion in its skill's eval suite; of the pure-prose `LID-CORE` specs, only those a scenario eval exercises SHALL be held to this.
+- `[ ]` **PROJ-STRUCT-097**: Every `evals.json` SHALL carry a top-level `tested_with` list, empty when no run is on record, each entry naming the exact model ID, the run date, the evals run, the with-skill pass count, and the reasoning effort, and, for a run outside Claude Code, the agent harness and its version; no entry SHALL name a model by a relative tier.
 
 ## CHANGELOG.md
 

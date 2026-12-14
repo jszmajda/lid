@@ -36,7 +36,7 @@ Status markers: `[x]` implemented and exercised by an eval assertion · `[ ]` in
 
 ## Principle Body
 
-- `[ ]` **LID-COACH-014**: The coach's principle content (each LID principle paired with drift/audit signals and a *why-it-matters* layer) SHALL be embedded directly in the coach's `SKILL.md` body rather than split into a separate `references/` file, with situational material moved to `references/` as needed to keep the body within the sub-HLD's size limit. A separate `references/` directory MAY exist for content that is genuinely load-on-demand (e.g., the `lid-faq.md` conversational-guidance resource); the principle body specifically belongs in `SKILL.md` because it is needed for every review.
+- `[ ]` **LID-COACH-014**: The coach's principle content (each LID principle paired with drift/audit signals and a *why-it-matters* layer) SHALL be embedded directly in the coach's `SKILL.md` body rather than split into a separate `references/` file, with situational material moved to `references/` as needed to keep the body within the skill size limits (PROJ-STRUCT-092). A separate `references/` directory MAY exist for content that is genuinely load-on-demand (e.g., the `lid-faq.md` conversational-guidance resource); the principle body specifically belongs in `SKILL.md` because it is needed for every review.
 - `[ ]` **LID-COACH-015**: The embedded principle content SHALL be a downstream artifact of LID's own `docs/high-level-design.md` — sourced from its Approach sections, Tenets, Goals, and key Design Decisions — and SHALL participate in LID-on-LID cascade when the HLD changes.
 
 ## Review Dimensions

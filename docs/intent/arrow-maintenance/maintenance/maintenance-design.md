@@ -155,7 +155,8 @@ The five lifecycle events (split, merge, rename, re-parent, status transition) a
 - Searches between segments for reliance no entry declares, counting reliance an ancestor's rule carries as declared, and for reliance on what an owner does not state, which it puts to the user with the two remedies the core workflow offers (`core` § Decisions other nodes rely on, *Declaring reliance*, *Rules that bind many nodes*, *Carrying the cascade*; LID-CORE-101, LID-CORE-102, LID-CORE-113, LID-CORE-114, LID-CORE-127, LID-CORE-143). Unpinned.
 - Replays the project's history for pairs of segments that meet the co-change signal, judging each on the window it uses (`core` § Decisions other nodes rely on, *Advice on boundaries*; LID-CORE-130–134). Unpinned.
 - Marks each finding as settled by the design docs or left open by them, as the core workflow tells the two apart, counting as settled the reliance repairs the core workflow makes without a ruling (`core` § Cascade discipline, *Cascade and inconsistent arrows*; § Decisions other nodes rely on, *Declaring reliance*, *Carrying the cascade*; LID-CORE-033, LID-CORE-105, LID-CORE-106, LID-CORE-129, LID-CORE-140). Unpinned.
-- The reference-coherence audit reads each LID-on-LID spec file's header for its design-doc pointer and implementing artifacts (`linked-intent-dev` § Spec-File Header Format). Unpinned.
+- The reference-coherence audit reads each LID-on-LID spec file's header for its design-doc pointer and implementing artifacts (`project-structure` § Spec-file headers; PROJ-STRUCT-090). Unpinned.
+- The coverage audit (SCALE-MAINT-005) counts a behavioral spec as covered when an eval assertion's `spec_ids` names it, and checks the specs the coverage rule reaches (`project-structure` § Eval suites; PROJ-STRUCT-093, PROJ-STRUCT-096). Unpinned.
 - The reference-coherence audit looks for `@spec` annotations where the core workflow places them (`core` § The six phases, LID-CORE-022). Unpinned.
 
 ## References

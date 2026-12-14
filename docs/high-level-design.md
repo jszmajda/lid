@@ -252,9 +252,19 @@ The pragmatic test: does the skill support both auto-trigger and explicit slash-
 
 In LID-on-LID, the `@spec` annotation direction inverts. A SKILL.md body is prompt; the model reads it as instruction, so embedding spec IDs in its prose would bend behavior at runtime. For LID's own skills, the upstream spec owns the pointer to its downstream artifact rather than the other way around — the authoritative end holds the linkage, and the artifact stays clean.
 
-The operational specifics — spec file header format, eval metadata schema, the clean-SKILL.md rule — live in the `linked-intent-dev` plugin LLD.
+The spec-file header that holds this pointer, and the rule that a skill file carries no `@spec`, are among the repository conventions below.
 
 This inversion is specific to prompt artifacts. In normal user projects where code is the artifact, the convention is standard: `@spec` annotations live in the code, and spec files do not carry downstream artifact pointers.
+
+### Repository conventions every node follows
+
+Three conventions bind every node of this repository's design tree, through the files the node has:
+
+- Each node's EARS spec file and skill files follow the spec-file header convention (`project-structure` § Spec-file headers).
+- Each node that ships a skill keeps it within the skill size and line limits (`project-structure` § Skill and command files, *Size and line limits*).
+- Each node whose skill has an eval suite keeps that suite in the eval-suite conventions (`project-structure` § Eval suites).
+
+`project-structure` owns what each convention says.
 
 ### Minimum-system discipline — the why
 
@@ -340,6 +350,10 @@ The first behavior that depends on a capability is the introduction's offer to a
 Some decisions are relied on beyond the node that makes them: a log format that alerting reads, a rule every background job must follow. LID keeps these in the one design tree. Each such decision has one owner (*One owner per decision*). Each node that relies on it, or an ancestor speaking for a class of nodes, declares that reliance in its own design doc. Where the node's behaviour depends on the decision, it also pins the reliance with a test of its own that fails when the decision changes under it: a declaration tells a reader where to look, but a failing test is what a change cannot overlook. When the decision changes, the nodes that rely on it are found by searching the project, not from a list the owner keeps; such a list goes stale while still reading as complete. They move with the change, because a dependent left out of step breaks the tree. How reliance is declared, pinned, and scoped, and how a change finds and carries what relies on it, belong to the core workflow design (`docs/intent/linked-intent-dev/core/core-design.md`).
 
 LID has no separate home for intent that spans nodes, neither a crosscutting tree nor a catalogue beside the design tree. Such a home becomes a junk drawer: agents especially tend to file whatever is hard to place there instead of finding the node that owns it, so intent that could be factored never is. It would also be a second navigation axis, against *Verticalize intent*. For the same reason, the arrow-maintenance index (`docs/arrows/index.yaml`) does not record reliance: the design docs alone define it, and anything the index holds about it is derived from them.
+
+## Relies on
+
+- The repository conventions every node follows take their content from `project-structure` (`project-structure` § Spec-file headers, § Skill and command files, *Size and line limits*, § Eval suites; PROJ-STRUCT-090–097). Unpinned: the HLD states the rule in prose and has no tests of its own.
 
 ## Glossary
 

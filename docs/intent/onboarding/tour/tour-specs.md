@@ -43,8 +43,8 @@ Terms used in the lines below:
 
 ## The offer card
 
-- `[x]` **ONB-TOUR-010**: The offer SHALL appear as a card at the top of the route's first message to the person, whatever that message asks.
-- `[x]` **ONB-TOUR-011**: The message the route would otherwise have sent SHALL follow the card in the same message, unchanged, introduced as the way to keep moving, so that the card never holds up the route, including in a session where nobody answers.
+- `[x]` **ONB-TOUR-010**: The offer SHALL appear in the route's first turn with the person, as a card set apart from the rest of the reply and placed above the route's own message, whatever that message asks.
+- `[x]` **ONB-TOUR-011**: The message the route would otherwise have sent SHALL follow the card in the same turn, unchanged, introduced as the way to keep moving, so that the card never holds up the route, including in a session where nobody answers.
 - `[x]` **ONB-TOUR-012**: The card SHALL contain, in order: a bold heading suited to the moment (asking whether the person is new to LID when they are setting LID up, or saying that the project uses LID when they are joining it); a short paragraph explaining what LID does; and a line giving the word **tour** for the walk-through in the agent and the link to the marketing site's tour page.
 - `[x]` **ONB-TOUR-013**: The card's paragraph SHALL explain, in full sentences, that before any code exists the agent writes the person's request down in layers and shows each layer to the person and waits for them, so that a wrong guess can be corrected while it is still a sentence, and that every test and every piece of code points back to the requirement it serves, so that when something changes later the agent can find every piece connected to it.
 - `[x]` **ONB-TOUR-014**: The card's paragraph SHALL run to about five sentences and SHALL use no LID term other than "LID".

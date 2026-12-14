@@ -7,7 +7,7 @@ prefix: PROJ-STRUCT
 
 ## Context and Design Philosophy
 
-Project Structure owns the repository's meta-artifacts — the documents and configuration that describe the project as a whole rather than any one piece of it — and the rules for how the plugins' files and versions are laid out for hosts, which the `packaging-checks` segment verifies before each merge. The artifacts fall into two groups.
+Project Structure owns the repository's meta-artifacts — the documents and configuration that describe the project as a whole rather than any one piece of it — the rules for how the plugins' files and versions are laid out for hosts, which the `packaging-checks` segment verifies before each merge, and the conventions every segment's spec files and eval suites follow. The artifacts fall into two groups.
 
 Repo-meta artifacts:
 
@@ -33,7 +33,7 @@ Three principles shape the component:
 - **Cross-tool one-source-of-truth.** Coding agents read different per-project rule files (Claude Code reads `CLAUDE.md`; many others read `AGENTS.md`; some need adapter snippets). The component resolves this with a single canonical `AGENTS.md`, `CLAUDE.md` as a zero-drift symlink, and `docs/setup.md` documenting per-tool adapter snippets that users drop into their own projects rather than shipping them from this repository.
 - **Contributor surface as the operational face of HLD principles.** `CONTRIBUTING.md` codifies HLD Goal 2 (minimum-system) as a contributor-facing test (the gate question quoted from § Key Design Decisions / *Minimum-system discipline — the why*) and surfaces the variant arrow shapes from § *The arrow for LID itself* as a decision tree contributors walk by change type.
 
-The component follows the content artifact pattern from HLD § Key Design Decisions / *The arrow for LID itself* (`HLD → LLD → EARS → content + assets`). Verification is the packaging checks (the `packaging-checks` segment: link integrity, JSON validity, symlink resolution, the frontmatter of shipped skill and command files, version agreement, and host loading) plus dogfooding review when upstream HLD/LLDs change.
+The component follows the content artifact pattern from HLD § Key Design Decisions / *The arrow for LID itself* (`HLD → LLD → EARS → content + assets`). Verification is the packaging checks (the `packaging-checks` segment: link integrity, JSON validity, symlink resolution, the frontmatter of shipped skill and command files, skill size and line length, version agreement, and host loading) plus dogfooding review when upstream HLD/LLDs change.
 
 ## Owned Artifacts
 
@@ -105,6 +105,64 @@ Each skill sits at `plugins/<plugin>/skills/<name>/SKILL.md` and is directly inv
 
 **Preferred frontmatter form.** Contributors write each `description` as a single-line double-quoted string (`description: "…"`), as `AGENTS.md`'s editing guidelines state. Inside double quotes `: ` and ` #` are literal, so neither of the frontmatter failures the packaging checks look for (the `packaging-checks` segment) can arise; a mistake in the form itself — an unescaped `"`, a missing closing quote — fails the parse instead of truncating silently; and a single line stays readable by tools that read frontmatter line by line. A literal `"` inside a description is reworded rather than escaped, because a line-by-line reader does not unescape it. The checks enforce the outcomes, not this form.
 
+**Size and line limits.** Every `SKILL.md` body stays under 50 KB, and no line in a shipped skill or reference file runs past 2,000 characters. Some agent harnesses cap what one tool call returns: opencode, for one, cuts any tool output past 51,200 bytes (its skill loader included) and any line past 2,000 characters when reading a file, without the model seeing more than a short notice. A skill over those limits silently loses its tail, or the end of its longest paragraphs, on those harnesses. What every invocation needs stays in `SKILL.md`; material a skill needs only in some situations moves to `references/`, which harnesses page through like any file. Long paragraphs break across lines rather than running on one. The packaging checks enforce both limits before each merge (the `packaging-checks` segment).
+
+### Spec-file headers
+
+In LID-on-LID, EARS spec files carry the downstream artifact pointer, because `SKILL.md` bodies cannot host `@spec` annotations without bending runtime behavior. Spec file header format:
+
+```markdown
+# {Feature} Specs
+
+**LLD**: docs/intent/{path-to-leaf}.md
+**Implementing artifacts**:
+- plugins/{plugin}/skills/{skill}/SKILL.md
+- plugins/{plugin}/skills/{skill}/references/{file}.md
+
+---
+
+## {Area}
+
+- `[x]` **{ROOT-TO-LEAF-PATH}-001**: When {condition}, the system SHALL {behavior}.
+- `[ ]` **{ROOT-TO-LEAF-PATH}-002**: ...
+```
+
+The `LLD` line points upstream to the authoritative design doc. The `Implementing artifacts` list points downstream to the compiled prompt files. An agent walking from a SKILL.md file to its specs does so by consulting this list in the relevant spec file, not by reading the SKILL.md body.
+
+This inversion applies **only** to LID-on-LID. Normal LID projects — where code is the artifact — follow the standard convention: `@spec` annotations live in code and tests, and spec files do not carry downstream artifact pointers.
+
+### Eval suites
+
+For behavioral skills, `evals/evals.json` and per-eval `eval_metadata.json` carry spec linkage at the assertion level. Schema extension beyond skill-creator's defaults:
+
+```json
+{
+  "eval_id": 0,
+  "eval_name": "bootstraps-fresh-project",
+  "prompt": "Set up LID in this empty directory",
+  "assertions": [
+    {
+      "text": "docs/intent/ directory exists",
+      "spec_ids": ["LID-UPDATE-002"]
+    },
+    {
+      "text": "the instruction file contains a '## LID' block with '- Mode: Full'",
+      "spec_ids": ["LID-UPDATE-004", "LID-UPDATE-007"]
+    }
+  ]
+}
+```
+
+An eval may add a scripted second turn as `"follow_up": {"prompt": "...", "assertions": [...]}`: the harness sends the follow-up prompt in the same session after the first response, and grades its assertions against the reply. It exists for behavior a skill reserves for later turns, such as the coach's remedies, which its first report does not give.
+
+A follow-up eval can check what the first turn changed in the project, or left alone, before the user's second message. The alternate-model runner writes the project's changes as of the end of the first turn to `changes1.patch`, beside `changes.patch`, which holds every change by the end of the run (`alt-model-evals` § Outputs, § Follow-up turns; ALT-EVAL-OUT-007, ALT-EVAL-OUT-017), so such an assertion is graded on `changes1.patch`. An assertion graded on either patch names it, so the grader reads the right one.
+
+`spec_ids` is per-assertion, not per-eval — different assertions in one eval typically verify different specs. The grader produces `grading.json` with the standard `text`/`passed`/`evidence` fields; `spec_ids` travels with the assertion through grading so the benchmark viewer can display which specs an eval actually exercised.
+
+Coverage: every behavioral EARS spec should appear in at least one assertion's `spec_ids` across its skill's eval suite. The pure-prose `linked-intent-dev` workflow skill (`LID-CORE`) is verified mainly by dogfooding: its behaviors are guidance the agent consults across a whole change, not one checkable run. It carries a small suite of **scenario evals** for the moments that do produce a checkable output, such as whether a decision doc is offered or withheld when the user settles a choice. Those use the same schema, usually with a `follow_up` turn for the user's side of the exchange. The coverage rule applies to the behavioral skills' specs (`LID-UPDATE`, `LID-COACH`, for instance) and to the core specs a scenario eval exercises; the rest of `LID-CORE` stays outside it.
+
+**Models tested.** Each `evals.json` carries a top-level `tested_with` list recording the runs its results rest on: the exact model ID, the run date, which evals ran, and the with-skill pass count — e.g. `{"model": "claude-sonnet-4-5", "date": "2026-09-25", "evals": "0-10", "passed": "48/51", "effort": "medium"}`. A run executed outside Claude Code also names its agent harness and version — e.g. `"harness": "opencode-ai@1.18.32"` for the alternate-model runner (`docs/intent/alt-model-evals/`); an entry without `harness` ran under Claude Code. Each entry names its reasoning effort — e.g. `"effort": "medium"` — because the same model at a different effort is a different configuration. Evals name models, never relative tiers ("floor", "frontier", "strong"): which model counts as strong changes as models change, and an exact ID stays true. A suite's results are a claim about the models it names; every other model is unsampled (HLD tenet *Design for the pair, not the model*). An empty list means no run is on record.
+
 ### `CHANGELOG.md`
 
 Release history and per-version migration notes for LID. The canonical file lives inside the core plugin at `plugins/linked-intent-dev/CHANGELOG.md`; the repository root `CHANGELOG.md` is a symlink alias resolving to it — the same canonical-plus-symlink pattern as `AGENTS.md`/`CLAUDE.md`. Shipping the changelog inside the plugin means it travels with the plugin into any project that installs `linked-intent-dev`, so the `update-lid` skill can read it wherever it runs.
@@ -164,7 +222,7 @@ GitHub-native templates that meet a contributor at the moment of filing, complem
 
 ## Relies on
 
-- `AGENTS.md` carries the `## LID` block whose `- Mode:` bullet the plugin's skills read to detect the project's mode (`linked-intent-dev` § Mode Detection Mechanics). Unpinned.
+- `AGENTS.md` carries the `## LID` block whose `- Mode:` bullet the plugin's skills read to detect the project's mode (`linked-intent-dev` § Mode Detection Mechanics; LID-CORE-147, LID-UPDATE-023, LID-UPDATE-046, LID-COACH-008). Unpinned.
 - `CONTRIBUTING.md`, `AGENTS.md`, and the pull-request template give the command that runs the packaging checks and the result line a pull request records, and the release step regenerates the workflow doc with the checks' assembly (`packaging-checks` § When it runs, and the record, § Workflow-doc assembly; PKG-CHECK-033, PKG-CHECK-036). Unpinned.
 - `.claude/settings.json` allows the alternate-model eval runner's entry point (`alt-model-evals` § Invocation, § Permissions; ALT-EVAL-CLI-010). Unpinned.
 - `CITATION.cff` carries the site's address, and `docs/setup.md` links to the site's Tour page (`marketing-site` § Hosting, § Page: Tour; ONB-SITE-072). Unpinned.
@@ -172,6 +230,7 @@ GitHub-native templates that meet a contributor at the moment of filing, complem
 - `docs/setup.md`'s skills-host section tells opencode users to list LID's plugins under `skills.paths` and states what opencode does not load from the plugin layer (opencode: its skills documentation at opencode.ai/docs/skills/). Unpinned in this segment; the `packaging-checks` segment's opencode run loads the plugins the same way and reports when opencode starts honoring the guard (PKG-CHECK-027, PKG-CHECK-029).
 - `docs/setup.md` names `lid-coach` among the skills a skills host that ignores the invocation guard leaves model-invocable (`lid-coach` § Invocation, LID-COACH-002). Unpinned.
 - `docs/setup.md` names `map-codebase` among the same skills (`map-codebase` § Invocation, SCALE-MAP-034). Unpinned.
+- A follow-up eval's assertions on what the first turn changed are graded on `changes1.patch`, and assertions on the whole run on `changes.patch`, the patches the alternate-model runner writes (`alt-model-evals` § Outputs, § Follow-up turns; ALT-EVAL-OUT-007, ALT-EVAL-OUT-017). Unpinned: a model grades the evals, so no test holds the assertions to the runner's patches.
 
 ## Decisions & Alternatives
 
@@ -208,6 +267,9 @@ GitHub-native templates that meet a contributor at the moment of filing, complem
 | Eval run-output fixtures (`skills/*-workspace/`) | Gitignored — excluded from the repo and therefore from both hosts' bundles | Keep committed; move to a top-level `eval-runs/` outside `plugins/` | The `*-workspace` trees are regenerable skill-creator run outputs (`iteration-N/eval-K/`), referenced by no `evals.json`, `SKILL.md`, or spec — pure accumulation, ~92% of plugin files. Gitignoring excludes them from both bundles with zero eval-runner breakage; the intent-bearing `evals/evals.json` definitions stay with each skill. Moving rather than removing preserves run history but keeps ~1.4 MB of scratch in the repo for no consumer. |
 | One file per invocable name | A command file only as an alias under a name no skill in its plugin uses | Command stubs beside same-named skills, routing each slash name to its skill; no command files at all | Measured on Claude Code 2.1.296: within a plugin, a same-named `commands/<name>.md` replaces `skills/<name>/SKILL.md` outright — the model is shown the stub's description, the Skill tool delivers the stub's body without the skill's base directory, and the skill's `disable-model-invocation` guard is lost — while in a project's `.claude/` directory the skill wins. The plugin-level precedence is undocumented, so a same-named pair is harmful where the command wins and redundant where the skill does. Every skill is already invocable by its own name, so a stub adds nothing; an alias under a different name (`/differential-audit`) collides with nothing and stays available. |
 | Preferred `description` form | Single-line double-quoted string | Plain (unquoted) scalar; single-quoted string; folded block (`>-`); literal block (`\|-`) | Double quotes make `: ` and ` #` literal, and a mistake in the form fails the parse rather than truncating. A plain scalar carries both hazards. Single quotes are as safe but escape an apostrophe by doubling it, and descriptions are prose full of apostrophes. Block scalars need no escaping, but a tool that reads frontmatter line by line (as the alternate-model eval runner reads a skill's `name`) sees only the `>-` or `\|-` indicator. |
+| Skill size and line length | `SKILL.md` body under 50 KB; no line over 2,000 characters; situational material in `references/` | No limit (each harness's problem); a smaller hard budget; splitting skills into more skills | Measured: opencode's skill tool cut the last 6 KB of a 57 KB `lid-coach` body, and its file reader cut the end of a 3,136-character principle line, with no visible loss to the model. Limits matching the strictest harness observed keep every harness on the full skill. Splitting a skill adds surface (*Minimum surface*); references keep one skill while letting harnesses page. |
+| EARS spec linkage direction for LID-on-LID | Spec file header points to artifacts (inverted) | `@spec` annotations in SKILL.md body; frontmatter `specs:` field | Prompt bodies cannot host annotations without instruction contamination. Spec-as-authoritative-end is philosophically cleaner than either alternative. |
+| Recording eval models | `tested_with` with exact model IDs, date, evals run, pass count | Tier labels ("floor", "frontier") | A tier is relative to the models of its day and silently goes stale; an exact ID stays true. |
 
 ## Open Questions & Future Decisions
 
@@ -237,3 +299,4 @@ GitHub-native templates that meet a contributor at the moment of filing, complem
 - `CONTRIBUTING.md`, `AGENTS.md`, `docs/setup.md`, `.claude-plugin/marketplace.json`, `CHANGELOG.md`, `LICENSE` — owned artifacts.
 - `plugins/linked-intent-dev/CHANGELOG.md` — canonical changelog (repo-root `CHANGELOG.md` is its symlink alias); each plugin's `.claude-plugin/plugin.json` carries the shared LID version its top entry tracks.
 - `plugins/linked-intent-dev/skills/linked-intent-dev/references/lld-templates.md` — LLD structure this document follows.
+- `skill-creator` plugin — eval harness used for behavioral-skill evals; the eval-suite schema extends its defaults.
