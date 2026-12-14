@@ -4,18 +4,18 @@ The repo-meta segment — owns the artifacts that describe the project itself ra
 
 ## Status
 
-**AUDITED** — last audited 2026-06-07 (git SHA `65a143750760`). All 84 active specs implemented, including the pull-request description and template asking for the dependents a change reached and any pause where new intent crossed a segment boundary (`PROJ-STRUCT-018`, `-053`). Four specs are `[D]`, superseded: the build-time checks `039`–`041` by the `packaging-checks` segment (`PKG-CHECK-018`–`020`), which now verifies this segment's rules, and `061` by the shared-version rule (`045`, `077`). `CONTRIBUTING.md`'s "Share a project you built" and the example pull-request template sit beside the default template (`087`–`089`); the template's contents belong to `examples-showcase`.
+**AUDITED** — last audited 2026-06-07 (git SHA `65a143750760`). 89 of 92 active specs implemented; 3 `[ ]`, the eval-suite conventions not every suite meets yet (`095`–`097`: the patch a follow-up assertion names, an assertion citing every behavioral spec, and `tested_with` entries). Implemented specs include the pull-request description and template asking for the dependents a change reached and any pause where new intent crossed a segment boundary (`PROJ-STRUCT-018`, `-053`). Four specs are `[D]`, superseded: the build-time checks `039`–`041` by the `packaging-checks` segment (`PKG-CHECK-018`–`020`), which now verifies this segment's rules, and `061` by the shared-version rule (`045`, `077`). `CONTRIBUTING.md`'s "Share a project you built" and the example pull-request template sit beside the default template (`087`–`089`); the template's contents belong to `examples-showcase`.
 
 ## References
 
 ### HLD
-- `docs/high-level-design.md` § Goal 2 (minimum-system); § Goal 4 (dogfooding); § Architecture / Methodology; § Architecture / Distribution; § Key Design Decisions / *The arrow for LID itself*; § Key Design Decisions / *Minimum-system discipline — the why*
+- `docs/high-level-design.md` § Goal 2 (minimum-system); § Goal 4 (dogfooding); § Architecture / Methodology; § Architecture / Distribution; § Key Design Decisions / *The arrow for LID itself*, *Linkage without prompt pollution*, *Repository conventions every node follows* (binds this segment's spec-file headers, skill size and line limits, and eval-suite conventions to every node); § Key Design Decisions / *Minimum-system discipline — the why*
 
 ### LLD
 - `docs/intent/project-structure/project-structure-design.md`
 
 ### EARS
-- `docs/intent/project-structure/project-structure-specs.md` (88 specs, prefix `PROJ-STRUCT-*`: 84 active, 4 `[D]` superseded (`-039`–`-041`, `-061`); `-014` retired)
+- `docs/intent/project-structure/project-structure-specs.md` (96 specs, prefix `PROJ-STRUCT-*`: 92 active, 4 `[D]` superseded (`-039`–`-041`, `-061`); `-014` retired)
 
 ### Tests / Build checks
 - The `packaging-checks` segment's tool (`tools/packaging-checks/`) verifies this segment's rules before every merge: skill and command files, frontmatter, the shared version and CHANGELOG, the workflow doc, links in `CONTRIBUTING.md` and `docs/setup.md`, marketplace manifests, and the `CLAUDE.md` symlink.
@@ -46,6 +46,7 @@ The repo-meta segment — owns the artifacts that describe the project itself ra
 3. **`docs/setup.md`** — two-layer per-tool guide: a table of tools that honor a repo-root `AGENTS.md` natively, and per-tool sections with adapter snippets for tools that need them. Repo does not ship adapter files itself.
 4. **`.claude-plugin/marketplace.json`** — declares the three first-party plugins (`linked-intent-dev`, `arrow-maintenance`, `lid-experimental`) with `source` paths matching directories under `plugins/`.
 5. **`LICENSE`** — MIT license at repo root.
+6. **Repository conventions every node follows** — the spec-file header (`090`, `091`), skill size and line limits (`092`), and eval suites (`093`–`097`). The HLD binds them to every node; this segment owns what each says.
 
 ## Spec Coverage
 
@@ -60,18 +61,20 @@ The repo-meta segment — owns the artifacts that describe the project itself ra
 | .gitignore / .claude/settings.json | 5 `[x]` | 0 | 0 |
 | LICENSE, CODE_OF_CONDUCT, SECURITY, CITATION | 5 `[x]` | 0 | 0 |
 | .github/ contribution templates (PR template `-053`; default template stays default `-089`) | 4 `[x]` | 0 | 0 |
-| Skill and command files (`-073`–`-076`, `-084`) | 5 `[x]` | 0 | 0 |
+| Skill and command files (`-073`–`-076`, `-084`, size and line limits `-092`) | 6 `[x]` | 0 | 0 |
+| Spec-file headers (`-090`, `-091`) | 2 `[x]` | 0 | 0 |
+| Eval suites (`-093`–`-097`) | 2 `[x]` | 3 (`-095`–`-097`) | 0 |
 | CHANGELOG, versions, releases (`-043`–`-046`, `-054`, `-063`, `-077`–`-081`) | 11 `[x]` | 0 | 0 |
 | Cascade obligations (incl. `-082`, `-083`, `-085`) | 9 `[x]` | 0 | 0 |
 | Arrow registration | 1 `[x]` | 0 | 0 |
 | Superseded (`-039`–`-041`, `-061`) | 0 | 0 | 4 `[D]` |
-| **Total** (recounted from the spec file) | **84** | **0** | **4** |
+| **Total** (recounted from the spec file) | **89** | **3** | **4** |
 
-**Summary:** 84 of 84 active specs implemented; 4 `[D]` superseded. The rules for skill and command files (`073`–`076`, `084`), the shared version and the release step that travels with each change (`046`, `077`–`081`), the opencode skills host (`072`, `085`), and the pull-request record (`018`, `053`, `070`) are in effect; the build-time-check specs `039`–`041` are now `PKG-CHECK-018`–`020`.
+**Summary:** 89 of 92 active specs implemented; 3 `[ ]` (`095`–`097`); 4 `[D]` superseded. The repository conventions every node follows live here: the spec-file header (`090`, `091`), skill size and line limits (`092`), and eval suites (`093`–`097`). The rules for skill and command files (`073`–`076`, `084`), the shared version and the release step that travels with each change (`046`, `077`–`081`), the opencode skills host (`072`, `085`), and the pull-request record (`018`, `053`, `070`) are in effect; the build-time-check specs `039`–`041` are now `PKG-CHECK-018`–`020`.
 
 ## Key Findings
 
-1. **Work ordering.** `blockedBy` holds what this segment's `## Relies on` points to: `alt-model-evals` (the runner's entry point in `.claude/settings.json`), `tour` (the setup guide's tour link), `lid-coach` and `map-codebase` (named among the skills a guard-ignoring host leaves model-invocable), and the `linked-intent-dev` sub-HLD (§ Mode Detection Mechanics). It also relies on `packaging-checks` (the check command and result line) and `marketing-site` (the site's address and Tour page), but each of those relies on this segment in turn (the checks enforce its rules; the install commands follow its manifests), so the edges project-structure → packaging-checks and project-structure → marketing-site are left out of the lists and the cycles are open for the user to resolve. `blocks` holds `packaging-checks`, `marketing-site`, and `examples-showcase` (the last an edge no declared reliance implies, kept until the user answers).
+1. **Work ordering.** The HLD binds this segment's repository conventions to every node, so every other segment's `blockedBy` holds `project-structure` and `blocks` lists them all. This segment's own `## Relies on` points to `core`, `update-lid`, and `lid-coach` (the `linked-intent-dev` sub-HLD's mode detection, carried out by LID-CORE-147, LID-UPDATE-023, 046, and LID-COACH-008), `packaging-checks` (the check command and result line), `alt-model-evals` (the runner's entry point and the patches follow-up evals are graded on), `marketing-site` (the site's address and Tour page), `tour` (the setup guide's tour link), and `lid-coach` and `map-codebase` (named among the skills a guard-ignoring host leaves model-invocable). Each of those segments relies on this one through the HLD's rule, so each edge closes a cycle: all eight are left out of the lists, `blockedBy` is empty, and the cycles are open for the user to resolve.
 2. **README ownership stays with `marketing-site`.** Each decision has one owner (HLD tenet *One owner per decision; dependents declare what they rely on*): `project-structure` references `README.md`'s existence (PROJ-STRUCT-031) but does not claim or duplicate its content, and the marketing-site LLD remains the single owner.
 3. **`CLAUDE.md` symlink is the zero-drift implementation of the cross-tool filename convention.** `AGENTS.md` is canonical (the cross-tool spec); `CLAUDE.md` resolves to it via symlink. The reverse-direction alternative (content in `CLAUDE.md`, `AGENTS.md` as `@CLAUDE.md` import) is documented in `docs/setup.md` for users whose Claude-Code-first projects prefer it, but is not used in this repo.
 4. **All cascade specs (PROJ-STRUCT-034 through 038) are review-discipline obligations.** They name the maintainer's responsibility to review owned artifacts when specific upstream sources change. They are marked `[x]` because the obligation is in effect once stated; their effectiveness is verified by the next dogfooding pass after each upstream change.
@@ -83,7 +86,7 @@ The repo-meta segment — owns the artifacts that describe the project itself ra
 *(none)*
 
 ### Should Fix
-*(none)*
+1. Close `PROJ-STRUCT-095`–`097` by bringing every skill's eval suite to the eval-suite conventions. The `map-codebase` suite has no `tested_with` list, the `arrow-maintenance` suite's 2026-08-08 entry names no effort, and several suites have behavioral specs no assertion cites.
 
 ### Nice to Have
 *(none yet)* — open questions in the LLD list CODE_OF_CONDUCT, governance, and contributor-licensing as future work that would fold into this segment, but only if a concrete need arises.

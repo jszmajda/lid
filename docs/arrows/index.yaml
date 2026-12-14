@@ -23,7 +23,7 @@ arrows:
     sampled: 2026-05-25
     audited: null
     audited_sha: null
-    blocks: [alt-model-evals, arrow-maintenance, bidirectional-differential, cascade-recording, extensions, lid-experimental, maintenance, map-codebase, marketing-site, onboarding, packaging-checks, project-structure, review-depth, tour]
+    blocks: []
     blockedBy: []
     detail: ../intent/linked-intent-dev/linked-intent-dev-design.md     # the doc to open on this node (sub-HLD design doc)
     next: null
@@ -35,11 +35,11 @@ arrows:
     sampled: 2026-05-25
     audited: 2026-06-07
     audited_sha: 65a143750760
-    blocks: [bidirectional-differential, cascade-recording, lid-coach, maintenance, map-codebase, marketing-site, packaging-checks, review-depth, tour]
-    blockedBy: []
+    blocks: [alt-model-evals, bidirectional-differential, cascade-recording, lid-coach, maintenance, map-codebase, marketing-site, packaging-checks, review-depth, tour]
+    blockedBy: [project-structure]
     detail: linked-intent-dev/core.md
     next: "Close LID-CORE-098, 100, 108 and 144: the form of a `## Relies on` entry, no restating in it, how a pinning test is annotated and named, and pins for reliance on another node's test helpers."
-    drift: "140 of 144 LID-CORE specs [x] (pure-prose workflow skill, verified mainly by dogfooding, plus 14 scenario evals: the decision-doc offer, the newcomer tour offer, and reliance and cascade); 4 [ ]: LID-CORE-098, 100, 108, 144. The edge core → tour (core shows the tour offer as the tour states it) is left out of blockedBy: it closes a reliance cycle with tour, which explains the workflow."
+    drift: "145 of 149 LID-CORE specs [x] (pure-prose workflow skill, verified mainly by dogfooding, plus 15 scenario evals: the decision-doc offer, the newcomer tour offer, and reliance and cascade); 4 [ ]: LID-CORE-098, 100, 108, 144. The edge core → tour (core shows the tour offer as the tour states it) is left out of blockedBy: it closes a reliance cycle with tour, which explains the workflow."
 
   update-lid:
     status: AUDITED
@@ -48,7 +48,7 @@ arrows:
     audited: 2026-06-07
     audited_sha: 65a143750760
     blocks: [bidirectional-differential, cascade-recording, map-codebase, marketing-site, tour]
-    blockedBy: []
+    blockedBy: [project-structure]
     detail: linked-intent-dev/update-lid.md
     next: null
     drift: "59 of 59 LID-UPDATE specs [x]; the newcomer tour offer on a project without LID directives (058, 059) is exercised by evals 21-23. The edge update-lid → tour (update-lid shows the tour offer as the tour states it) is left out of blockedBy: it closes a reliance cycle with tour, which explains /update-lid."
@@ -59,8 +59,8 @@ arrows:
     sampled: 2026-05-15
     audited: 2026-06-07
     audited_sha: 65a143750760
-    blocks: [marketing-site, project-structure, tour]
-    blockedBy: [core]
+    blocks: [marketing-site, tour]
+    blockedBy: [core, project-structure]
     detail: linked-intent-dev/lid-coach.md
     next: "Exercise the 37 [ ] LID-COACH specs in evals: 072 is cited by eval 17's assertions; the other 36 need fixtures (001, 004, 006-012, 014-018, 020-022, 024-025, 027-032, 036, 038, 041-042, 047-048, 051, 053, 055, 056, 062). 048 needs a >15-LLD fixture project; 053 needs a fixture with a tenet-less HLD and one with platitude tenets."
     drift: "35 of 72 LID-COACH specs [x] ([x] means exercised by an eval assertion, or for LID-COACH-002 by the packaging checks' guard check); 37 [ ], in the skill body but not yet exercised. LID-COACH-062 has had no fixture since eval 14's cadence assertions were retired. Capability roster (29 configurations; effort medium, 10 runs per project on evals 10, 11, 15, 16): see capability-flags.md."
@@ -71,8 +71,8 @@ arrows:
     sampled: 2026-04-25
     audited: null
     audited_sha: null
-    blocks: [bidirectional-differential, marketing-site, onboarding, tour]
-    blockedBy: [linked-intent-dev]
+    blocks: []
+    blockedBy: []
     detail: ../intent/arrow-maintenance/arrow-maintenance-design.md     # the doc to open on this node (sub-HLD design doc)
     next: "Run first /arrow-maintenance audit pass and refresh audited / audited_sha across the subtree."
     drift: null
@@ -83,11 +83,11 @@ arrows:
     sampled: 2026-04-25
     audited: null
     audited_sha: null
-    blocks: [bidirectional-differential, tour]
-    blockedBy: [core, linked-intent-dev]
+    blocks: [bidirectional-differential, review-depth, tour]
+    blockedBy: [core, project-structure]
     detail: arrow-maintenance/maintenance.md
     next: "Strengthen eval-3's misplaced-EARS assertions: the surfaced-finding and reference-not-flagged clauses pass baselines outright and the no-auto-move clause only stochastically (one baseline run moved the content, another didn't); add assertions for report-vs-state fidelity and for never flipping [x] markers unilaterally."
-    drift: "42 of 42 SCALE-MAINT specs [x] (there is no SCALE-MAINT-038). Suite: 7 evals; evals 4-6 cover audit checks 7 and 8, marking and carrying drift the design docs settle, and work ordering derived from reliance with readiness and cycles (SCALE-MAINT-032..043). Iteration-2 (2026-08-08) ran evals 0-3: 15/15 with-skill assertions. Eval-0's audited_sha assertion requires a git-initialized fixture project; the run harness seeds one. Eval 5 grades first-turn assertions on changes1.patch, the alternate-model runner's output (ALT-EVAL-OUT-017), which no ## Relies on entry in this segment or its ancestors declares."
+    drift: "45 of 45 SCALE-MAINT specs [x] (there is no SCALE-MAINT-038). Suite: 8 evals; evals 4-7 cover audit checks 7 and 8, marking and carrying drift the design docs settle, and work ordering derived from reliance, with readiness, cycles, and the edges for reliance on a grouping node's decision (SCALE-MAINT-032..044). Iteration-2 (2026-08-08) ran evals 0-3: 15/15 with-skill assertions; its tested_with entry names no effort (PROJ-STRUCT-097). Eval-0's audited_sha assertion requires a git-initialized fixture project; the run harness seeds one."
 
   map-codebase:
     status: MAPPED
@@ -95,11 +95,11 @@ arrows:
     sampled: 2026-04-25
     audited: null
     audited_sha: null
-    blocks: [marketing-site, project-structure, tour]
-    blockedBy: [core, linked-intent-dev, update-lid]
+    blocks: [bidirectional-differential, marketing-site, tour]
+    blockedBy: [core, project-structure, update-lid]
     detail: arrow-maintenance/map-codebase.md
-    next: null
-    drift: "40 of 41 SCALE-MAP specs [x]; SCALE-MAP-020 [D], superseded by SCALE-MAP-031. Eval 4 covers inferred ## Relies on entries in skeleton LLDs (SCALE-MAP-038..041). The edge map-codebase → tour (map-codebase shows the tour offer as the tour states it) is left out of blockedBy: it closes a reliance cycle with tour, which explains /map-codebase."
+    next: "Add the eval suite's top-level tested_with list (PROJ-STRUCT-097), empty until a run is on record."
+    drift: "41 of 42 SCALE-MAP specs [x]; SCALE-MAP-020 [D], superseded by SCALE-MAP-031. Eval 4 covers inferred ## Relies on entries in skeleton LLDs (SCALE-MAP-038..041). The eval suite has no tested_with list (PROJ-STRUCT-097). The edge map-codebase → tour (map-codebase shows the tour offer as the tour states it) is left out of blockedBy: it closes a reliance cycle with tour, which explains /map-codebase."
 
   lid-experimental:
     status: MAPPED
@@ -107,8 +107,8 @@ arrows:
     sampled: 2026-04-25
     audited: null
     audited_sha: null
-    blocks: [onboarding, tour]
-    blockedBy: [linked-intent-dev]
+    blocks: []
+    blockedBy: []
     detail: ../intent/lid-experimental/lid-experimental-design.md      # the doc to open on this node (sub-HLD design doc)
     next: "Container sub-HLD — no behavioral surface of its own. Add child segments as new experiments land."
     drift: null
@@ -120,10 +120,10 @@ arrows:
     audited: 2026-06-07
     audited_sha: 65a143750760
     blocks: [tour]
-    blockedBy: [arrow-maintenance, core, linked-intent-dev, maintenance, update-lid]
+    blockedBy: [core, maintenance, map-codebase, project-structure, update-lid]
     detail: lid-experimental/bidirectional-differential.md
     next: "Run skill-creator evals against the four fixtures."
-    drift: "23 of 23 EXP-BIDIFF specs [x]. blockedBy also holds linked-intent-dev, an edge no declared reliance implies (the ## Relies on entries name its children core and update-lid), kept until the user answers."
+    drift: "23 of 23 EXP-BIDIFF specs [x]."
 
   review-depth:
     status: MAPPED
@@ -132,7 +132,7 @@ arrows:
     audited: null
     audited_sha: null
     blocks: [tour]
-    blockedBy: [core, linked-intent-dev]
+    blockedBy: [core, maintenance, project-structure]
     detail: lid-experimental/review-depth.md
     next: "Dogfood on real declared-depth changes (this repo, Threadkeeper); fork taxonomy accretes from real logs. Promotion bar in the LLD."
     drift: "13 of 13 EXP-DEPTH specs [x] (pure-prose experiment skill; dogfooding verification). No gaps."
@@ -144,7 +144,7 @@ arrows:
     audited: null
     audited_sha: null
     blocks: []
-    blockedBy: [arrow-maintenance, extensions, lid-experimental, linked-intent-dev]
+    blockedBy: []
     detail: ../intent/onboarding/onboarding-design.md
     next: null
     drift: "New sub-HLD (2026-11-15): marketing-site, tour, and cascade-recording re-parented under it; their IDs moved from MKT-SITE, TOUR, and CASCADE-REC to ONB-SITE, ONB-TOUR, and ONB-REC. Holds the shared reader, voice, claims rule, the 30-day free-trial example, and the rule for content the site presents."
@@ -155,7 +155,7 @@ arrows:
     audited: 2026-06-07
     audited_sha: 65a143750760
     blocks: [cascade-recording, examples-showcase, research]
-    blockedBy: [arrow-maintenance, core, examples-showcase, extensions, lid-coach, linked-intent-dev, map-codebase, project-structure, research, tour, update-lid]
+    blockedBy: [core, examples-showcase, extensions, lid-coach, map-codebase, project-structure, research, tour, update-lid]
     parent: onboarding
     detail: onboarding/marketing-site.md
     next: "Close the 11 active ONB-SITE gaps, notably ONB-SITE-009 (README/Quickstart cascade) and the build-time checks -026/-027/-028/-029."
@@ -168,7 +168,7 @@ arrows:
     audited: null
     audited_sha: null
     blocks: [marketing-site]
-    blockedBy: [marketing-site]
+    blockedBy: [marketing-site, project-structure]
     detail: onboarding/research.md
     next: null
     drift: "42 of 43 ONB-RESEARCH specs [x]; ONB-RESEARCH-080 (the maintainer's review before an entry merges) is a process step. Reports: first-results, intent-recovery, mapping-an-existing-codebase, judgment-across-models, differential-catch-rate. blocks holds marketing-site, an edge no declared reliance implies; with this segment's declared reliance on marketing-site it forms a cycle in the lists."
@@ -183,26 +183,26 @@ arrows:
     blockedBy: [marketing-site, project-structure]
     detail: onboarding/examples-showcase.md
     next: "Redeploy the site when docs/intent/ changes, so LID's reference tree drawing never lags."
-    drift: "95 of 95 ONB-SHOWCASE specs [x]. Entries: compost, Clowder, portfolio-tracker, Threadkeeper. blockedBy holds project-structure and blocks holds marketing-site, edges no declared reliance implies; the second, with this segment's declared reliance on marketing-site, forms a cycle in the lists."
+    drift: "95 of 95 ONB-SHOWCASE specs [x]. Entries: compost, Clowder, portfolio-tracker, Threadkeeper. blocks holds marketing-site, an edge no declared reliance implies; with this segment's declared reliance on marketing-site it forms a cycle in the lists."
 
   project-structure:
     status: AUDITED
     sampled: 2026-05-05
     audited: 2026-06-07
     audited_sha: 65a143750760
-    blocks: [examples-showcase, marketing-site, packaging-checks]
-    blockedBy: [alt-model-evals, lid-coach, linked-intent-dev, map-codebase, tour]
+    blocks: [alt-model-evals, bidirectional-differential, cascade-recording, core, examples-showcase, extensions, lid-coach, maintenance, map-codebase, marketing-site, packaging-checks, research, review-depth, tour, update-lid]
+    blockedBy: []
     detail: project-structure.md
-    next: null
-    drift: "84 of 84 active PROJ-STRUCT specs [x]; 4 [D], superseded: 039-041 by the packaging-checks segment (PKG-CHECK-018-020), 061 by the shared-version rule (045, 077). The edges project-structure → packaging-checks and project-structure → marketing-site are left out of blockedBy: each closes a reliance cycle, with packaging-checks (which enforces this segment's rules) and with marketing-site (whose install commands follow this segment's manifests)."
+    next: "Close PROJ-STRUCT-095-097 by bringing every skill's eval suite to the eval-suite conventions: follow-up assertions that name the patch they are graded on, every behavioral spec cited by an assertion, and a tested_with list whose entries name their effort."
+    drift: "89 of 92 active PROJ-STRUCT specs [x]; 3 [ ]: the eval-suite conventions 095-097, which not every suite meets yet (map-codebase's suite has no tested_with list, one arrow-maintenance entry names no effort, and several suites have behavioral specs no assertion cites). 4 [D], superseded: 039-041 by the packaging-checks segment (PKG-CHECK-018-020), 061 by the shared-version rule (045, 077). The HLD binds this segment's repository conventions (spec-file headers, skill size and line limits, eval suites) to every node, so every other segment's blockedBy holds project-structure, and each segment this one relies on closes a cycle with it: the edges project-structure → alt-model-evals, core, lid-coach, map-codebase, marketing-site, packaging-checks, tour, and update-lid are left out of blockedBy."
 
   extensions:
     status: AUDITED
     sampled: 2026-06-07
     audited: 2026-06-07
     audited_sha: 65a143750760
-    blocks: [marketing-site, onboarding]
-    blockedBy: [linked-intent-dev]
+    blocks: [marketing-site]
+    blockedBy: [project-structure]
     detail: extensions.md
     next: "Wire EXT-007 (broken-link check on EXTENSIONS.md); the packaging checks' link check covers only CONTRIBUTING.md and docs/setup.md (PKG-CHECK-018). Firm up the link-back marker and EXTENSIONS.md inclusion bar as the ecosystem grows."
     drift: "6 of 7 EXT specs [x]; EXT-007 (link check) [ ]. EXT-007's text says it is tracked with the PROJ-STRUCT-039-041 build-check backlog, which is deferred, superseded by packaging-checks. Convention: GitHub topic linked-intent-development + link-back; EXTENSIONS.md curated showcase (currently EtaCassiopeia/lid-tooling)."
@@ -212,20 +212,20 @@ arrows:
     sampled: 2026-10-28
     audited: null
     audited_sha: null
-    blocks: [marketing-site, packaging-checks, project-structure]
-    blockedBy: [arrow-maintenance, bidirectional-differential, core, lid-coach, lid-experimental, linked-intent-dev, maintenance, map-codebase, review-depth, update-lid]
+    blocks: [marketing-site, packaging-checks]
+    blockedBy: [bidirectional-differential, core, lid-coach, maintenance, map-codebase, project-structure, review-depth, update-lid]
     parent: onboarding
     detail: onboarding/tour.md
     next: "Multi-model eval runs recorded in tested_with."
-    drift: "133 of 133 ONB-TOUR specs [x], including the markers the site's Tour page reads (130-133). Smoke-run evals on claude-sonnet-5-5 at medium pass except core 6 (answer longer than asked) and map-codebase 2 (pre-1.2 fixture never redirects). core, update-lid, and map-codebase rely on the tour's offer while the tour explains them; their edges to tour are left out (see their drift)."
+    drift: "133 of 133 ONB-TOUR specs [x], including the markers the site's Tour page reads (130-133). Smoke-run evals on claude-sonnet-5-5 at medium pass except core 6 (answer longer than asked) and map-codebase 2 (pre-1.2 fixture never redirects). core, update-lid, and map-codebase rely on the tour's offer while the tour explains them, and project-structure links to the tour page while the tour follows its conventions; their edges to tour are left out (see their drift)."
 
   alt-model-evals:
     status: MAPPED
     sampled: 2026-09-27
     audited: null
     audited_sha: null
-    blocks: [packaging-checks, project-structure]
-    blockedBy: [linked-intent-dev]
+    blocks: [packaging-checks]
+    blockedBy: [core, project-structure]
     detail: alt-model-evals.md
     next: null
     drift: "132 specs, 131 [x]; ALT-EVAL-REC-006 (a cost probe is never graded or recorded) is marked at the next recording. The module interface the packaging checks use (ALT-EVAL-API-001-003) is stated as specs. 145 runner tests; runs stop on a 10-minute inactivity limit or a 30-minute run limit; every run is priced from OpenRouter's model list, the capability roster preset runs a model's evidence roster in lanes, and --estimate projects its cost from a two-run probe. Used for the 1.4.0 capability roster on six OpenRouter models and for fourteen more from 2026-10-16 to 2026-11-20."
@@ -236,7 +236,7 @@ arrows:
     audited: null
     audited_sha: null
     blocks: []
-    blockedBy: [alt-model-evals, core, linked-intent-dev, project-structure, tour]
+    blockedBy: [alt-model-evals, core, project-structure, tour]
     detail: packaging-checks.md
     next: null
     drift: "38 of 38 PKG-CHECK specs [x]; 76 tests. PR-process obligations live in project-structure (PROJ-STRUCT-070, 079)."
@@ -247,7 +247,7 @@ arrows:
     audited: null
     audited_sha: null
     blocks: []
-    blockedBy: [core, linked-intent-dev, marketing-site, update-lid]
+    blockedBy: [core, marketing-site, project-structure, update-lid]
     parent: onboarding
     detail: onboarding/cascade-recording.md
     next: "When the LID skills change materially, make new takes, pick one, upload it, and replace site/recordings/cascade.cast, its log, and the home page embed (ONB-SITE-035)."

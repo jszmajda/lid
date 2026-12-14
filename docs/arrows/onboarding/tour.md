@@ -38,7 +38,7 @@ The routes' own passages (the workflow skill, `update-lid`, `map-codebase`) and 
 **Purpose:** Give a person meeting LID for the first time a short, friendly introduction at the moment they meet it, without holding up their work, and keep that introduction coherent with the HLD.
 
 **Key Components:**
-1. **The offer card**: a quoted card at the top of the route's first message, with the route's own message below it. Carrying on declines it.
+1. **The offer card**: a quoted card in the route's first turn, set apart from the rest of the reply and placed above the route's own message, which follows it unchanged. Carrying on declines it.
 2. **The opening**: five steps, one per message, built on a 30-day free-trial example.
 3. **Topics**: short, self-contained explanations of LID's other capabilities, reachable during the tour or at any time.
 4. **The record**: one fact in the harness's per-person memory, never in the project's files.
@@ -59,9 +59,9 @@ The routes' own passages (the workflow skill, `update-lid`, `map-codebase`) and 
 ## Key Findings
 
 1. **The routes own *when*; this segment owns *how*.** Each route's passage only checks memory and points to `tour-offer.md`, so changes to the tour's wording never reach the routes.
-2. **Reliance cycles with the routes.** `core`, `update-lid`, and `map-codebase` each show the offer as the tour states it, and the tour's topics explain each of them, so declared reliance forms a cycle with each. The edges core → tour, update-lid → tour, and map-codebase → tour are left out of `blockedBy` in `index.yaml` and named in those segments' `drift`; the cycles are open for the user to resolve.
+2. **Reliance cycles with the routes.** `core`, `update-lid`, and `map-codebase` each show the offer as the tour states it, and the tour's topics explain each of them, so declared reliance forms a cycle with each. The edges core → tour, update-lid → tour, and map-codebase → tour are left out of `blockedBy` in `index.yaml` and named in those segments' `drift`. `project-structure`'s setup guide links to the tour page while the tour follows that segment's conventions, a cycle whose edge project-structure → tour is left out the same way. The cycles are open for the user to resolve.
 3. **Two files ship to hosts without plugins differently.** `tour-offer.md` rides in the workflow doc; `tour.md` and `tour-topics.md` are fetched by link only when asked for.
-4. **The tour is downstream of the workflow and of every capability its topics describe.** Changes there review the matching tour text (`ONB-TOUR-098`, `ONB-TOUR-099`). Its `blockedBy` holds the leaves its topics explain and the `linked-intent-dev` and `arrow-maintenance` sub-HLDs whose headings its `## Relies on` names; its `lid-experimental` edge is one no declared reliance implies (the reliance is on that sub-HLD's children), kept until the user answers.
+4. **The tour is downstream of the workflow and of every capability its topics describe.** Changes there review the matching tour text (`ONB-TOUR-098`, `ONB-TOUR-099`). Its `blockedBy` holds the leaves its topics explain, including those whose specs carry out the `linked-intent-dev` and `arrow-maintenance` sub-HLD decisions its entries cite (`core` and `update-lid` for mode detection and capability flags; `maintenance` and `map-codebase` for the overlay), and `project-structure`, whose repository conventions the HLD binds to every node.
 
 ## Work Required
 

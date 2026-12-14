@@ -71,4 +71,4 @@ The site's showcase of projects built with LID: the index at `/examples/`, a pag
 
 ## Work ordering
 
-The showcase's pages sit on `marketing-site`'s navigation, look, build, and copy register (`## Relies on`), so `blockedBy` holds `marketing-site`. Two edges in `index.yaml` are ones no declared reliance implies, kept until the user answers: examples-showcase → `project-structure` (the index's invitation links to `CONTRIBUTING.md`'s "Share a project you built", PROJ-STRUCT-087–088) and marketing-site → examples-showcase, which with the declared reliance forms a cycle in the lists.
+The showcase's pages sit on `marketing-site`'s navigation, look, build, and copy register (`## Relies on`), so `blockedBy` holds `marketing-site`; it also holds `project-structure`, whose repository conventions the HLD binds to every node. `index.yaml` also holds marketing-site → examples-showcase, an edge no declared reliance implies, kept until the user answers; with the declared reliance it forms a cycle in the lists. The index's invitation links to `CONTRIBUTING.md`'s "Share a project you built" (PROJ-STRUCT-087–088), reliance no `## Relies on` entry declares.

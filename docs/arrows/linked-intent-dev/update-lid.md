@@ -9,11 +9,11 @@ The behavioral `update-lid` skill (invokable as `/update-lid`) — bootstraps a 
 ## References
 
 ### HLD
-- `docs/high-level-design.md` § Architecture / Plugins (linked-intent-dev plugin); § Versioning
+- `docs/high-level-design.md` § Architecture / Plugins (linked-intent-dev plugin); § Versioning; § Key Design Decisions / *Repository conventions every node follows* (content in `project-structure`)
 
 ### LLD
 - `docs/intent/linked-intent-dev/update-lid/update-lid-design.md` — this segment's leaf LLD.
-- `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — parent `LID` sub-HLD for plugin-level concerns (mode detection, spec ID format, eval-metadata schema).
+- `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — parent `LID` sub-HLD for plugin-level concerns (plugin structure, mode detection, spec ID format, capability flags).
 
 ### EARS
 - `docs/intent/linked-intent-dev/update-lid/update-lid-specs.md` (59 specs, prefix `LID-UPDATE-*`)
@@ -53,7 +53,7 @@ No command stub — the skill is directly invokable as `/update-lid` per Claude 
 
 ## Key Findings
 
-1. **`@spec` annotations live in the spec header, not the skill prompt (LID-on-LID inversion).** `docs/intent/linked-intent-dev/update-lid/update-lid-specs.md` carries the `**Implementing artifacts**:` header; the `SKILL.md` body stays clean.
+1. **`@spec` annotations live in the spec header, not the skill prompt (LID-on-LID inversion).** `docs/intent/linked-intent-dev/update-lid/update-lid-specs.md` carries the `**Implementing artifacts**:` header `project-structure` § Spec-file headers states (PROJ-STRUCT-090, 091); the `SKILL.md` body stays clean.
 2. **Reliance cycle with `tour`.** `update-lid` shows the tour offer as the tour states it (`## Relies on`: `tour` § Offering the tour), and the tour explains `/update-lid`. The edge update-lid → tour is left out of `blockedBy` in `index.yaml`; the cycle is open for the user to resolve.
 
 ## Work Required

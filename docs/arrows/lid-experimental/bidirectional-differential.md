@@ -13,7 +13,7 @@ The first `lid-experimental` experiment — audits EARS↔code coherence by spaw
 
 ### LLD
 - `docs/intent/lid-experimental/bidirectional-differential/bidirectional-differential-design.md` (sub-LLD)
-- `docs/intent/lid-experimental/lid-experimental-design.md` § Active Experiments / bidirectional-differential (parent container's pointer)
+- `docs/intent/lid-experimental/lid-experimental-design.md` § Active Experiments / bidirectional-differential (parent container's pointer); § Overlay Artifacts (the layout the audit records follow)
 
 ### EARS
 - `docs/intent/lid-experimental/bidirectional-differential/bidirectional-differential-specs.md` (23 specs, prefix `EXP-BIDIFF-*`)
@@ -37,7 +37,7 @@ The first `lid-experimental` experiment — audits EARS↔code coherence by spaw
 **Key Components:**
 1. Scoping conversation — natural-language → arrow → EARS mapping; cost-estimate confirmation before spawning subprocesses.
 2. Six-step audit protocol — input resolution, identifier stripping, parallel `claude -p` spawns (N runs per direction, default 3), classification, per-EARS audit-record write.
-3. Reserved output subtree — `docs/arrows/_experiments/bidirectional-differential/` (sanctioned namespace per `arrow-maintenance` LLD § *Experiment-produced artifacts*).
+3. Reserved output subtree — `docs/arrows/_experiments/bidirectional-differential/`, which the overlay reserves for experiments and its audit leaves alone (`arrow-maintenance` § *Experiment-produced Artifacts*, SCALE-MAINT-046), laid out as `lid-experimental` § *Overlay Artifacts* states.
 
 ## Spec Coverage
 
@@ -51,7 +51,7 @@ The first `lid-experimental` experiment — audits EARS↔code coherence by spaw
 
 1. **Hard precondition.** Invoking `/differential-audit` with no overlay aborts with the prescribed message (EXP-BIDIFF-005, EXP-BIDIFF-019) and spawns no `claude -p` sessions.
 2. **Output namespace unused.** `docs/arrows/_experiments/bidirectional-differential/` does not yet exist in this repo. The first real audit run creates it.
-3. **Reliance.** The `## Relies on` section declares reliance on the `arrow-maintenance` sub-HLD (the overlay's index, arrow docs, and reserved `_experiments/` subtree), `maintenance` (command mode creates a missing overlay), `update-lid` (the LID-ready state the abort sends the user to), and `core` (where EARS and `@spec` annotations live, the Phase 6 entry point, settled versus open findings, and the repair offered as one change), each unpinned since the segment's only checks are model-graded evals; and on Claude Code's print mode and Anthropic's API prices, owners outside the repository. So `blockedBy` holds `arrow-maintenance`, `core`, `maintenance`, and `update-lid`. Its `linked-intent-dev` edge is one no declared reliance implies (the entries name that sub-HLD's children), kept until the user answers. The tour's topic on the differential relies on this segment, so the reliance on `core`, `maintenance`, and `update-lid` closes cycles through `tour`; the edges core → tour and update-lid → tour, left out of the lists, break them.
+3. **Reliance.** The `## Relies on` section declares reliance on the `arrow-maintenance` sub-HLD's overlay decisions (the index, the arrow docs, and their format), citing the specs that carry them out in `maintenance` (SCALE-MAINT-002, 011, 027, 045) and `map-codebase` (SCALE-MAP-013, 016, 042); on `maintenance` (command mode creates a missing overlay), `update-lid` (the LID-ready state the abort sends the user to), and `core` (where EARS and `@spec` annotations live, the Phase 6 entry point, settled versus open findings, and the repair offered as one change), each unpinned since the segment's only checks are model-graded evals; and on Claude Code's print mode and Anthropic's API prices, owners outside the repository. The `lid-experimental` sub-HLD declares, for its experiments, reliance on the overlay's reservation of `_experiments/` (SCALE-MAINT-046), and the HLD binds `project-structure`'s repository conventions to every node. So `blockedBy` holds `core`, `maintenance`, `map-codebase`, `project-structure`, and `update-lid`. The tour's topic on the differential relies on this segment, so these edges close cycles through `tour`; the edges core → tour, map-codebase → tour, update-lid → tour, and project-structure → tour, left out of the lists, break them.
 4. **No skill-creator eval verification yet.** The four fixtures in `evals/evals.json` have no run on record; the workspace runs in `bidirectional-differential-workspace/iteration-1/` are from the implementation landing.
 
 ## Work Required

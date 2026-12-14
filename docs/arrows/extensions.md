@@ -48,7 +48,7 @@ The third-party extensions segment — owns LID's discovery convention for indep
 
 1. **`EXTENSIONS.md` owned here despite repo-root location.** Ownership follows intent (ecosystem), not file location — the same pattern as `README.md` → `marketing-site`. `PROJ-STRUCT-055` is project-structure's pointer acknowledging this segment owns the file.
 2. **The `linked-intent-development` topic is in-arrow (`EXT-005`)** while generic discoverability topics stay out-of-arrow ops — it is load-bearing convention infrastructure.
-3. **`marketing-site` relies on this segment (`ONB-SITE-054`)** — it surfaces the ecosystem as a trust signal and links to `EXTENSIONS.md` and the topic (`## Relies on`: `extensions` § The discovery convention, § `EXTENSIONS.md`; EXT-001, EXT-005), so `blocks` holds `marketing-site`. The `linked-intent-dev` edge in `blockedBy` (and `onboarding` in `blocks`) are edges no declared reliance implies, kept until the user answers.
+3. **`marketing-site` relies on this segment (`ONB-SITE-054`)** — it surfaces the ecosystem as a trust signal and links to `EXTENSIONS.md` and the topic (`## Relies on`: `extensions` § The discovery convention, § `EXTENSIONS.md`; EXT-001, EXT-005), so `blocks` holds `marketing-site`. `blockedBy` holds `project-structure`, whose repository conventions (here, the spec-file header) the HLD binds to every node.
 
 ## Work Required
 

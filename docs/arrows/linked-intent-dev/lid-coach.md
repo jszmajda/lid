@@ -15,7 +15,8 @@ Advisory principle-review skill for LID projects. Reads a project's LID artifact
 
 ### LLD
 - `docs/intent/linked-intent-dev/lid-coach/lid-coach-design.md` — this segment's leaf LLD.
-- `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — parent `LID` sub-HLD for plugin-level concerns (mode detection, spec ID format, LID-on-LID linkage inversion, eval metadata schema). The coach LLD references this rather than re-specifying.
+- `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — parent `LID` sub-HLD for plugin-level concerns (plugin structure, mode detection, spec ID format, capability flags). The coach LLD references this rather than re-specifying.
+- `docs/intent/project-structure/project-structure-design.md` § Spec-file headers, § Skill and command files (*Size and line limits*), § Eval suites — the repository conventions the HLD binds to every node, this one included.
 
 ### EARS
 - `docs/intent/linked-intent-dev/lid-coach/lid-coach-specs.md` (72 specs, prefix `LID-COACH-*`)
@@ -71,9 +72,9 @@ The skill is directly invokable as `/lid-coach` — no command stub needed per C
 ## Key Findings
 
 1. **The 37 `[ ]` specs are unexercised, not missing.** The spec file's markers mean exercised by an eval assertion; each `[ ]` spec is in the skill body and needs a fixture (or, for 072, a recorded run of eval 17).
-2. **`@spec` annotations live in the spec header, not the SKILL.md prose (LID-on-LID inversion).** The coach SKILL.md is prompt content; embedding `@spec` IDs in its body would bend runtime behavior. The spec file's `**Implementing artifacts**:` header carries the linkage downward (`docs/intent/linked-intent-dev/lid-coach/lid-coach-specs.md:1-10`).
+2. **`@spec` annotations live in the spec header, not the SKILL.md prose (LID-on-LID inversion).** The coach SKILL.md is prompt content; embedding `@spec` IDs in its body would bend runtime behavior. The spec file's `**Implementing artifacts**:` header carries the linkage downward (`docs/intent/linked-intent-dev/lid-coach/lid-coach-specs.md:1-10`), as `project-structure` § Spec-file headers states (PROJ-STRUCT-090, 091).
 3. **HLD-to-coach cascade contract.** The embedded principle body is a downstream artifact of LID's HLD in the LID-on-LID arrow. When the HLD's Approach sections, Tenets, Goals, or key Design Decisions change, cascade should reach this segment's SKILL.md. Drift between LID's HLD and the embedded principles is itself a dogfooding violation.
-4. **The coach judges reliance by core's rules.** Its `## Relies on` points to `core` § Decisions other nodes rely on and § Cascade discipline (LID-CORE-028, 030, 033, 097, 098, 100–103, 105, 107, 109, 111, 113, 114, 125, 129, 140, 143, 144), so `blockedBy: [core]`.
+4. **The coach judges reliance by core's rules.** Its `## Relies on` points to `core` § Decisions other nodes rely on and § Cascade discipline (LID-CORE-028, 030, 033, 097, 098, 100–103, 105, 107, 109, 111, 113, 114, 125, 129, 140, 143, 144) and to `project-structure` § Spec-file headers for linkage hygiene (PROJ-STRUCT-090), which the HLD also binds to every node, so `blockedBy` holds `core` and `project-structure`. `project-structure` relies on the coach in turn (mode detection, LID-COACH-008; `docs/setup.md` names it, LID-COACH-002); that edge closes a cycle and is left out of `project-structure`'s `blockedBy`.
 5. **`LID-COACH-062` has had no fixture** since eval 14's cadence assertions were retired.
 
 ## Work Required

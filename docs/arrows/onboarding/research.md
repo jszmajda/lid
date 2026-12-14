@@ -52,4 +52,4 @@ The site's research section: the index at `/research/`, a page for each publishe
 
 ## Work ordering
 
-The research pages sit on `marketing-site`'s navigation, look, and build, and its copy register binds the index's heading and lede (`## Relies on`), so `blockedBy` holds `marketing-site`. `index.yaml` also holds marketing-site → research, an edge no declared reliance implies; with the declared reliance it forms a cycle in the lists, kept until the user answers.
+The research pages sit on `marketing-site`'s navigation, look, and build, and its copy register binds the index's heading and lede (`## Relies on`), so `blockedBy` holds `marketing-site`; it also holds `project-structure`, whose repository conventions the HLD binds to every node. `index.yaml` also holds marketing-site → research, an edge no declared reliance implies; with the declared reliance it forms a cycle in the lists, kept until the user answers.
