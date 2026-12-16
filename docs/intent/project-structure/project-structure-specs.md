@@ -135,6 +135,7 @@ Status markers: `[x]` implemented · `[ ]` active gap · `[D]` deferred
 - `[x]` **PROJ-STRUCT-084**: Every skill and command file SHALL open with its frontmatter block (`---` on the first line, no byte-order mark or blank line before it) and use line feeds alone; its frontmatter SHALL carry no YAML comments and a non-empty `description`; and `disable-model-invocation`, where set, SHALL be written as the literal `true` or `false`.
 - `[x]` **PROJ-STRUCT-076**: Every skill and command `description` SHOULD be written as a single-line double-quoted string containing no `"`, a literal `"` being reworded rather than escaped.
 - `[x]` **PROJ-STRUCT-092**: Every `SKILL.md` body SHALL stay under 50 KB, and no line in a shipped skill or reference file SHALL run past 2,000 characters.
+- `[x]` **PROJ-STRUCT-099**: Shipped skill, command and reference files, and the CHANGELOG's migration sections, SHALL name no file of this repository outside `plugins/`, as a pointer or as an example, other than the layout paths every LID project has (`docs/high-level-design.md`, `docs/arrows/index.yaml`, `docs/arrows/README.md`) and except in a paragraph that states it applies only inside LID's own repository; where such text offers a person more detail from this repository, it SHALL give the file's web address.
 
 ## Spec-File Headers
 

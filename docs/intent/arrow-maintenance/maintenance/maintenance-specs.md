@@ -71,7 +71,7 @@ Status markers: `[x]` implemented · `[ ]` active gap · `[D]` deferred
 
 ## Report Output
 
-- `[x]` **SCALE-MAINT-021**: At the end of a command-mode audit, before any offer under SCALE-MAINT-040, the system SHALL produce a structured report listing each finding discovered during the audit.
+- `[x]` **SCALE-MAINT-021**: At the end of a command-mode audit, before any offer under SCALE-MAINT-040, the system SHALL produce a structured report listing each finding discovered during the audit and naming each check that found nothing.
 - `[x]` **SCALE-MAINT-022**: The report SHALL distinguish findings that were automatically resolved from findings that require user decision, and SHALL include each finding's location (segment, file, line where applicable).
 
 ## Authority and Timestamps

@@ -46,6 +46,7 @@ These cover every `plugins/<plugin>/skills/<skill>/SKILL.md` and every `plugins/
 - `[x]` **PKG-CHECK-018**: The run SHALL fail when an internal markdown link in `CONTRIBUTING.md` or `docs/setup.md` resolves to a missing file or anchor.
 - `[x]` **PKG-CHECK-019**: The run SHALL fail when either `.claude-plugin/marketplace.json` or `.cursor-plugin/marketplace.json` is not valid JSON, or when a plugin `source` in it does not resolve to a directory under `plugins/`.
 - `[x]` **PKG-CHECK-020**: The run SHALL fail unless `CLAUDE.md` is a symlink resolving to `AGENTS.md`.
+- `[x]` **PKG-CHECK-040**: The run SHALL fail when a file under a skill's directory (other than its `evals/` directory), a command file, or a `### Migration` section of `plugins/linked-intent-dev/CHANGELOG.md` names a file of the checked tree outside `plugins/` — a `docs/` path not part of a web address, resolved from the tree's root, or a relative markdown link, resolved from the file's folder — other than `docs/high-level-design.md`, `docs/arrows/index.yaml` and `docs/arrows/README.md`, except within a paragraph containing the words "LID's own repository".
 
 ## Host Loading: Claude Code
 

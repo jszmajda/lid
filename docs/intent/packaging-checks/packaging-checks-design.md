@@ -31,7 +31,7 @@ A run has three parts — **static**, **Claude Code**, and **opencode** — and 
 
 ## Static checks
 
-The static checks read files and need no model. They enforce the rules in `project-structure` § *Skill and command files* (its size and line limits among them), § *Versions and releases*, and § *`CHANGELOG.md`*.
+The static checks read files and need no model. They enforce the rules in `project-structure` § *Skill and command files* (its size and line limits and its rule on shipped text among them), § *Versions and releases*, and § *`CHANGELOG.md`*.
 
 **Frontmatter.** These cover every file a plugin host reads to register a skill or command: each `plugins/<plugin>/skills/<skill>/SKILL.md` and each `plugins/<plugin>/commands/<name>.md`.
 
@@ -70,6 +70,12 @@ When a host is found to misread frontmatter in a way these checks do not cover, 
 - internal markdown links in `CONTRIBUTING.md` and `docs/setup.md` resolve to existing files and anchors;
 - both marketplace manifests are valid JSON whose plugin `source` paths resolve to directories under `plugins/`;
 - `CLAUDE.md` is a symlink resolving to `AGENTS.md`.
+
+**Shipped text.** No file under a skill's directory (its `evals/` aside), no command file, and no `### Migration` section of the CHANGELOG names a file of this repository outside `plugins/` (`project-structure` § *Skill and command files*, *Shipped text works in the user's project*). The check reads two kinds of path:
+- each `docs/…` path that is not part of a web address, resolved from the repository root;
+- each relative markdown link, resolved from the file's folder.
+
+It fails a path that resolves to a file outside `plugins/`, other than the layout paths every LID project has (`docs/high-level-design.md`, `docs/arrows/index.yaml`, `docs/arrows/README.md`). It passes over a paragraph containing the words "LID's own repository", the mark of a passage that applies only there. A made-up example path resolves to nothing and passes, so the check catches pointers into this repository's real tree, not every mention of `docs/`.
 
 ## Host-loading check
 
@@ -140,6 +146,7 @@ The release step runs it (`project-structure` § *Versions and releases*), and t
 - The static checks enforce the skill and command layout, the frontmatter rules, the shared version, the CHANGELOG, the marketplace manifests, and the `CLAUDE.md` symlink (`project-structure` § Skill and command files, § Versions and releases, § `CHANGELOG.md`, § Plugin marketplace manifests, § `AGENTS.md`; PROJ-STRUCT-020, -029, -030, -044–046, -054, -057, -058, -063, -073–075, -077, -078, -084). Unpinned: `project-structure` states these layouts, names and formats only in sentences, with no value or file a test could read from it, so a test could only copy them.
 - The opencode part loads the plugins through `skills.paths`, the way `docs/setup.md` tells opencode users to load them, but lists the parent `plugins/` folder so that the opt-in experimental plugin loads too (`project-structure` § `docs/setup.md`, PROJ-STRUCT-072). Unpinned.
 - The size check enforces the skill size and line limits (`project-structure` § Skill and command files, *Size and line limits*; PROJ-STRUCT-092). Pinned by `test_size_check_follows_the_skill_limits` in `tools/packaging-checks/test_packaging_checks.py`.
+- The shipped-text check enforces the rule that shipped text names no file of this repository outside `plugins/`, and passes over the layout paths and the paragraphs scoped to LID's own repository that the rule allows (`project-structure` § Skill and command files, *Shipped text works in the user's project*; PROJ-STRUCT-099). Pinned by `test_shipped_text_check_follows_the_rule` in `tools/packaging-checks/test_packaging_checks.py`.
 - The workflow-doc assembly appends the reference files in the order the workflow skill's list of them gives, and removes the section that holds guidance for LID's own repository (`core` § Skill layout, LID-CORE-142). Pinned by `test_assembly_follows_the_core_skill_layout` in `tools/packaging-checks/test_packaging_checks.py`.
 - The assembly leaves out the tour files whose addresses `tour-offer.md` gives, and a check fails when any of them is in the workflow skill's reference list (`tour` § Component Variant, ONB-TOUR-001, ONB-TOUR-003). Pinned by `test_keeps_out_the_tour_files_tour_offer_names` in `tools/packaging-checks/test_packaging_checks.py`.
 - The opencode part runs in the alternate-model eval runner's container, at its pinned opencode version, with the skill loading its staging sets up, through the runner's module interface (`alt-model-evals` § Module interface; ALT-EVAL-API-001–003). Pinned by `test_uses_only_the_runners_stated_interface` and `test_runs_opencode_in_the_runners_container` in `tools/packaging-checks/test_packaging_checks.py`.
