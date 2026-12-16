@@ -194,7 +194,7 @@ arrows:
     blockedBy: []
     detail: project-structure.md
     next: "Close PROJ-STRUCT-095-097 by bringing every skill's eval suite to the eval-suite conventions: follow-up assertions that name the patch they are graded on, every behavioral spec cited by an assertion, and a tested_with list whose entries name their effort."
-    drift: "90 of 93 active PROJ-STRUCT specs [x]; 3 [ ]: the eval-suite conventions 095-097, which not every suite meets yet (map-codebase's suite has no tested_with list, one arrow-maintenance entry names no effort, and several suites have behavioral specs no assertion cites). 4 [D], superseded: 039-041 by the packaging-checks segment (PKG-CHECK-018-020), 061 by the shared-version rule (045, 077). The HLD binds this segment's repository conventions (spec-file headers, skill size and line limits, eval suites) to every node, so every other segment's blockedBy holds project-structure, and each segment this one relies on closes a cycle with it: the edges project-structure → alt-model-evals, core, lid-coach, map-codebase, marketing-site, packaging-checks, tour, and update-lid are left out of blockedBy."
+    drift: "91 of 94 active PROJ-STRUCT specs [x]; 3 [ ]: the eval-suite conventions 095-097, which not every suite meets yet (map-codebase's suite has no tested_with list, one arrow-maintenance entry names no effort, and several suites have behavioral specs no assertion cites). 4 [D], superseded: 039-041 by the packaging-checks segment (PKG-CHECK-018-020), 061 by the shared-version rule (045, 077). The HLD binds this segment's repository conventions (spec-file headers, skill size and line limits, eval suites) to every node, so every other segment's blockedBy holds project-structure, and each segment this one relies on closes a cycle with it: the edges project-structure → alt-model-evals, core, lid-coach, map-codebase, marketing-site, packaging-checks, tour, and update-lid are left out of blockedBy."
 
   extensions:
     status: AUDITED
@@ -239,7 +239,7 @@ arrows:
     blockedBy: [alt-model-evals, core, project-structure, tour]
     detail: packaging-checks.md
     next: null
-    drift: "38 of 38 PKG-CHECK specs [x]; 76 tests. PR-process obligations live in project-structure (PROJ-STRUCT-070, 079)."
+    drift: "39 of 39 PKG-CHECK specs [x]; 80 tests. PR-process obligations live in project-structure (PROJ-STRUCT-070, 079)."
 
   cascade-recording:
     status: MAPPED

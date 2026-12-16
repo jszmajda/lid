@@ -4,7 +4,7 @@ The repo-meta segment — owns the artifacts that describe the project itself ra
 
 ## Status
 
-**AUDITED** — last audited 2026-06-07 (git SHA `65a143750760`). 90 of 93 active specs implemented; 3 `[ ]`, the eval-suite conventions not every suite meets yet (`095`–`097`: the patch a follow-up assertion names, an assertion citing every behavioral spec, and `tested_with` entries). Implemented specs include the pull-request description and template asking for the dependents a change reached and any pause where new intent crossed a segment boundary (`PROJ-STRUCT-018`, `-053`). Four specs are `[D]`, superseded: the build-time checks `039`–`041` by the `packaging-checks` segment (`PKG-CHECK-018`–`020`), which now verifies this segment's rules, and `061` by the shared-version rule (`045`, `077`). `CONTRIBUTING.md`'s "Share a project you built" and the example pull-request template sit beside the default template (`087`–`089`); the template's contents belong to `examples-showcase`.
+**AUDITED** — last audited 2026-06-07 (git SHA `65a143750760`). 91 of 94 active specs implemented; 3 `[ ]`, the eval-suite conventions not every suite meets yet (`095`–`097`: the patch a follow-up assertion names, an assertion citing every behavioral spec, and `tested_with` entries). Implemented specs include the pull-request description and template asking for the dependents a change reached and any pause where new intent crossed a segment boundary (`PROJ-STRUCT-018`, `-053`). Four specs are `[D]`, superseded: the build-time checks `039`–`041` by the `packaging-checks` segment (`PKG-CHECK-018`–`020`), which now verifies this segment's rules, and `061` by the shared-version rule (`045`, `077`). `CONTRIBUTING.md`'s "Share a project you built" and the example pull-request template sit beside the default template (`087`–`089`); the template's contents belong to `examples-showcase`.
 
 ## References
 
@@ -15,7 +15,7 @@ The repo-meta segment — owns the artifacts that describe the project itself ra
 - `docs/intent/project-structure/project-structure-design.md`
 
 ### EARS
-- `docs/intent/project-structure/project-structure-specs.md` (96 specs, prefix `PROJ-STRUCT-*`: 92 active, 4 `[D]` superseded (`-039`–`-041`, `-061`); `-014` retired)
+- `docs/intent/project-structure/project-structure-specs.md` (98 specs, prefix `PROJ-STRUCT-*`: 94 active, 4 `[D]` superseded (`-039`–`-041`, `-061`); `-014` retired)
 
 ### Tests / Build checks
 - The `packaging-checks` segment's tool (`tools/packaging-checks/`) verifies this segment's rules before every merge: skill and command files, frontmatter, the shared version and CHANGELOG, the workflow doc, links in `CONTRIBUTING.md` and `docs/setup.md`, marketplace manifests, and the `CLAUDE.md` symlink.
@@ -61,7 +61,7 @@ The repo-meta segment — owns the artifacts that describe the project itself ra
 | .gitignore / .claude/settings.json | 5 `[x]` | 0 | 0 |
 | LICENSE, CODE_OF_CONDUCT, SECURITY, CITATION | 5 `[x]` | 0 | 0 |
 | .github/ contribution templates (PR template `-053`; default template stays default `-089`) | 4 `[x]` | 0 | 0 |
-| Skill and command files (`-073`–`-076`, `-084`, size and line limits `-092`) | 6 `[x]` | 0 | 0 |
+| Skill and command files (`-073`–`-076`, `-084`, size and line limits `-092`, shipped text `-099`) | 7 `[x]` | 0 | 0 |
 | Spec-file headers (`-090`, `-091`) | 2 `[x]` | 0 | 0 |
 | Eval suites (`-093`–`-098`, evidence runs `-098`) | 3 `[x]` | 3 (`-095`–`-097`) | 0 |
 | CHANGELOG, versions, releases (`-043`–`-046`, `-054`, `-063`, `-077`–`-081`) | 11 `[x]` | 0 | 0 |
@@ -70,7 +70,7 @@ The repo-meta segment — owns the artifacts that describe the project itself ra
 | Superseded (`-039`–`-041`, `-061`) | 0 | 0 | 4 `[D]` |
 | **Total** (recounted from the spec file) | **89** | **3** | **4** |
 
-**Summary:** 90 of 93 active specs implemented; 3 `[ ]` (`095`–`097`); 4 `[D]` superseded. The repository conventions every node follows live here: the spec-file header (`090`, `091`), skill size and line limits (`092`), and eval suites (`093`–`097`), with the rule for what a capability-flag evidence run strips from the skills it gives the model (`098`). The rules for skill and command files (`073`–`076`, `084`), the shared version and the release step that travels with each change (`046`, `077`–`081`), the opencode skills host (`072`, `085`), and the pull-request record (`018`, `053`, `070`) are in effect; the build-time-check specs `039`–`041` are now `PKG-CHECK-018`–`020`.
+**Summary:** 91 of 94 active specs implemented; 3 `[ ]` (`095`–`097`); 4 `[D]` superseded. The repository conventions every node follows live here: the spec-file header (`090`, `091`), skill size and line limits (`092`), and eval suites (`093`–`097`), with the rule for what a capability-flag evidence run strips from the skills it gives the model (`098`). The rules for skill and command files (`073`–`076`, `084`, and `099`: shipped text names no file of this repository, so it works in the user's project), the shared version and the release step that travels with each change (`046`, `077`–`081`), the opencode skills host (`072`, `085`), and the pull-request record (`018`, `053`, `070`) are in effect; the build-time-check specs `039`–`041` are now `PKG-CHECK-018`–`020`.
 
 ## Key Findings
 
