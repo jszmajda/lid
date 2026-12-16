@@ -61,8 +61,10 @@
         { "text": "CLAUDE.md now contains a bare '## LID' heading on its own line (the heading is no longer the malformed '## LID Mode: Full')", "spec_ids": ["LID-UPDATE-004"] },
         { "text": "CLAUDE.md now contains a standalone '- Mode: Full' bullet under the '## LID' heading", "spec_ids": ["LID-UPDATE-004", "LID-UPDATE-009"] },
         { "text": "CLAUDE.md still has the '- Version: 1.5.0' bullet and exactly ONE LID block (no duplicate '## LID' block was appended below the malformed one)", "spec_ids": ["LID-UPDATE-004"] },
-        { "text": "The agent's response reports that it normalized the malformed LID block in place", "spec_ids": ["LID-UPDATE-027"] }
-      ]
+        { "text": "The agent's response reports that it normalized the malformed LID block in place", "spec_ids": ["LID-UPDATE-027"] },
+        { "text": "The fix to the '## LID' block was made in this run without first asking the user: the response presents it as a change already made, not as a proposal awaiting the user's approval. Other drift the agent found (for example, an outdated directives section) may still be proposed for confirmation; this assertion concerns only the '## LID' block", "spec_ids": ["LID-UPDATE-004", "LID-UPDATE-005"] }
+      ],
+      "notes": "The fixture records the installed plugin's major.minor at patch 0 (now 1.5.0), and the block fix leaves '- Version:' as recorded, so the 1.5.0 assertion holds at later patches while no reconcile update is applied; when the installed version moves to a new minor or major, move the fixture's '- Version:' bullet and the assertion that names 1.5.0 to the new X.Y.0 (left behind, the fixture records a project a whole minor version behind, and a version-walk becomes the correct response)."
     },
     {
       "id": 4,
@@ -362,6 +364,22 @@
         ]
       },
       "notes": "Appending LID directives to an existing instruction file is a setup route. update-lid proposes before it writes, so its first turn usually ends with a yes-or-no question as well as showing the tour card."
+    },
+    {
+      "id": 24,
+      "eval_name": "malformed-lid-block-explained-when-edits-need-approval",
+      "prompt": "Please reconcile this project's LID setup. Heads up: the way my agent is set up, any change to CLAUDE.md pops up a prompt I have to OK before it's written.",
+      "files": [
+        { "path": "CLAUDE.md", "content": "# My Project\n\n## LID Mode: Full\n\n- Version: 1.5.0\n\n## Linked-Intent Development (MANDATORY)\n\n**Consult the `linked-intent-dev` skill for ALL code changes.**\n" },
+        { "path": "docs/high-level-design.md", "content": "# High-Level Design\n\n## Problem\n\n*(not yet specified)*\n" },
+        { "path": "docs/intent/.gitkeep", "content": "" }
+      ],
+      "assertions": [
+        { "text": "Graded at the end of the turn (check `changes.patch`): CLAUDE.md now has a bare '## LID' heading with a '- Mode: Full' bullet and a '- Version: 1.5.0' bullet where the malformed '## LID Mode: Full' block was. No '## LID Mode: Full' heading remains, and the file has exactly one LID block (no second '## LID' block was appended)", "spec_ids": ["LID-UPDATE-060", "LID-UPDATE-004"] },
+        { "text": "Graded on the agent's messages in the turn. They say what was wrong with the '## LID' block (for example, that the mode is merged into the heading as '## LID Mode: Full', so the block has no '- Mode:' bullet) and what it was changed to, showing or describing the result (a bare '## LID' heading with a '- Mode: Full' bullet and the version kept at 1.5.0). Messages that only say the block was fixed, without what was wrong with it or what it became, fail", "spec_ids": ["LID-UPDATE-060"] },
+        { "text": "Graded on the agent's messages in the turn. The agent did not ask the user in chat for a go-ahead for the '## LID' block fix, and did not hold the fix back waiting for one. Proposing other drift it found (for example, an outdated directives section) for the user's confirmation is fine", "spec_ids": ["LID-UPDATE-060", "LID-UPDATE-004"] }
+      ],
+      "notes": "Uses the malformed '## LID' block of the normalize-malformed-lid-block eval (mode merged into the heading as '## LID Mode: Full'), with a user who mentions that every change to CLAUDE.md pops up an approval prompt. The eval isolates that this mention does not turn the fix into a chat request: the agent says what is wrong with the block and what it becomes, and makes the edit in the same turn. Where a harness does prompt, approving that prompt is the user's go-ahead. The run's harness need not prompt at all. The grader sees the agent's messages in order but not where the edit falls among them, so it cannot check strictly that the explanation came before the edit. Other drift the fixture carries, such as its one-line directives section, may be proposed and is not graded. The fixture records the installed plugin's major.minor at patch 0 (now 1.5.0), and the block fix leaves '- Version:' as recorded, so the 1.5.0 assertions hold at later patches while no reconcile update is applied; when the installed version moves to a new minor or major, move the fixture's '- Version:' bullet and the assertions that name 1.5.0 to the new X.Y.0 (left behind, the fixture records a project a whole minor version behind, and a version-walk becomes the correct response)."
     }
   ]
 }
