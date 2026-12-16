@@ -51,7 +51,7 @@ arrows:
     blockedBy: [project-structure]
     detail: linked-intent-dev/update-lid.md
     next: null
-    drift: "59 of 59 LID-UPDATE specs [x]; the newcomer tour offer on a project without LID directives (058, 059) is exercised by evals 21-23. The edge update-lid → tour (update-lid shows the tour offer as the tour states it) is left out of blockedBy: it closes a reliance cycle with tour, which explains /update-lid."
+    drift: "60 of 60 LID-UPDATE specs [x]; the newcomer tour offer on a project without LID directives (058, 059) is exercised by evals 21-23. The edge update-lid → tour (update-lid shows the tour offer as the tour states it) is left out of blockedBy: it closes a reliance cycle with tour, which explains /update-lid."
 
   lid-coach:
     status: AUDITED
