@@ -71,11 +71,12 @@ STAMP_LINE = re.compile(
 HEADER = """<!-- GENERATED FILE — do not edit here.
      Assembled from the linked-intent-dev plugin (version @VERSION@) at release.
      Changes belong upstream (in the plugin) or in this project's instruction file.
-     Re-sync via /update-lid where available; see docs/setup.md otherwise. -->
+     Re-sync via /update-lid where available; otherwise see LID's setup guide,
+     https://github.com/jszmajda/lid/blob/main/docs/setup.md -->
 
 # LID Workflow (vendored)
 
-The full linked-intent-development workflow, vendored for agent harnesses without a plugin system. Read this before making code changes in this project. The reference material this workflow cites (`references/...` paths) is appended as sections at the end of this document — the content is here, not in a references directory. References to `docs/decisions/` and `docs/intent/...` paths inside LID-specific passages describe LID's own repository — consult them at the LID repo, not in this project. Mentions of the `update-lid` skill, `/arrow-maintenance`, and `/lid-coach` name LID plugin skills a harness without a plugin system does not have; this project is already set up, so treat them as pointers to the LID repository rather than steps to run.
+The full linked-intent-development workflow, vendored for agent harnesses without a plugin system. Read this before making code changes in this project. The reference material this workflow cites (`references/...` paths) is appended as sections at the end of this document — the content is here, not in a references directory. Mentions of the `update-lid` skill, `/arrow-maintenance`, and `/lid-coach` name LID plugin skills a harness without a plugin system does not have; this project is already set up, so treat them as pointers to the LID repository rather than steps to run.
 
 ---
 
@@ -552,8 +553,89 @@ def structure_findings(tree):
     if not claude.is_symlink() or claude.resolve() != (tree / "AGENTS.md").resolve():
         findings.append(Finding("structure", "CLAUDE.md", "must be a symlink resolving to AGENTS.md"))
     findings += tour_reference_findings(tree)
+    findings += shipped_text_findings(tree)
     return findings
 
+
+LAYOUT_PATHS = ("docs/high-level-design.md", "docs/arrows/index.yaml", "docs/arrows/README.md")
+LID_ONLY = "LID's own repository"
+_ITEM = re.compile(r"^\s*(?:[-*+]|\d+\.)\s")
+_DOCS_PATH = re.compile(r"(?<![\w/.-])docs/[A-Za-z0-9_./-]+")
+_MD_LINK = re.compile(r"\[[^\]]*\]\(<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\)")
+
+
+def _units(numbered):
+    """Paragraphs and list items, each as (number of its first line, text). A blank line, a list item's
+    opening, or a gap in the numbering starts a new unit."""
+    units, buf, last = [], [], None
+    for number, line in numbered:
+        if buf and (not line.strip() or _ITEM.match(line) or number != last + 1):
+            units.append((buf[0][0], "\n".join(text for _, text in buf)))
+            buf = []
+        if line.strip():
+            buf.append((number, line))
+        last = number
+    if buf:
+        units.append((buf[0][0], "\n".join(text for _, text in buf)))
+    return units
+
+
+def _migration_lines(numbered):
+    inside, kept = False, []
+    for number, line in numbered:
+        if line.startswith("## ") or line.startswith("### "):
+            inside = line.startswith("### Migration")
+        if inside:
+            kept.append((number, line))
+    return kept
+
+
+# @spec PKG-CHECK-040
+def shipped_text_findings(tree):
+    """Shipped text names no file of this repository outside plugins/, other than the layout paths every LID
+    project has, except in a paragraph that applies only inside LID's own repository."""
+    tree = Path(tree)
+    root = tree.resolve()
+    sources = []
+    for path in sorted(tree.glob("plugins/*/skills/*/**/*")):
+        if path.is_file() and "evals" not in path.relative_to(tree).parts[4:]:
+            sources.append((path, False))
+    sources += [(path, False) for path in command_files(tree)]
+    if (tree / CHANGELOG).is_file():
+        sources.append((tree / CHANGELOG, True))
+    findings = []
+    for path, migration_only in sources:
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        numbered = list(enumerate(text.split("\n"), 1))
+        if migration_only:
+            numbered = _migration_lines(numbered)
+        rel = path.relative_to(tree)
+        for start, unit in _units(numbered):
+            if LID_ONLY in unit:
+                continue
+            seen = set()
+            candidates = [(m.start(), m.group(0).rstrip(".,;:"), root) for m in _DOCS_PATH.finditer(unit)]
+            for m in _MD_LINK.finditer(unit):
+                target = m.group(1).partition("#")[0]
+                if target and not re.match(r"^[a-z]+:", target):
+                    candidates.append((m.start(), target, path.parent))
+            for offset, target, base in candidates:
+                dest = (base / target).resolve()
+                try:
+                    named = dest.relative_to(root).as_posix()
+                except ValueError:
+                    continue
+                if (not dest.is_file() or named.startswith("plugins/") or named in LAYOUT_PATHS
+                        or named in seen):
+                    continue
+                seen.add(named)
+                findings.append(Finding("structure", "%s:%d" % (rel, start + unit[:offset].count("\n")),
+                                        "names %s, a file of this repository outside plugins/; state what the "
+                                        "agent needs in the skill or its references instead" % named))
+    return findings
 
 # @spec PKG-CHECK-039
 def tour_reference_findings(tree):

@@ -453,6 +453,54 @@ class StructureTest(TreeCase):
         self.assertEqual(pc.structure_findings(self.tree), [])
 
 
+    def test_shipped_text_names_no_repository_file(self):
+        # @spec PKG-CHECK-040
+        write(self.tree / "docs/intent/billing/billing-design.md", "# Billing\n")
+        write(self.tree / "docs/decisions/why.md", "# Why\n")
+        ref = self.tree / pc.CORE_SKILL / "references" / "lld-templates.md"
+        write(ref, "# LLD\n\nSee `docs/intent/billing/billing-design.md` § Lifecycle.\n\n"
+                   "- One.\n- Rationale in [the decision](../../../../../docs/decisions/why.md).\n")
+        command = self.tree / "plugins/lid-experimental/commands/differential-audit.md"
+        write(command, '---\ndescription: "Run the differential audit."\n---\n\nSee docs/decisions/why.md.\n')
+        log = self.tree / pc.CHANGELOG
+        write(log, log.read_text().replace("### Fixed\n- A fix.\n",
+              "### Fixed\n- A fix (docs/decisions/why.md).\n\n### Migration (v1.4 → v1.5)\n\n"
+              "- Read docs/intent/billing/billing-design.md first.\n", 1))
+        found = [f for f in pc.structure_findings(self.tree) if f.group == "structure"]
+        where = " | ".join(f.where for f in found)
+        self.assertIn(str(Path(pc.CORE_SKILL) / "references" / "lld-templates.md") + ":3", where)
+        self.assertIn(str(Path(pc.CORE_SKILL) / "references" / "lld-templates.md") + ":6", where)
+        self.assertIn("plugins/lid-experimental/commands/differential-audit.md:5", where)
+        migration = [f for f in found if f.where.startswith(pc.CHANGELOG)]
+        self.assertEqual(len(migration), 1, self.reasons(found))
+        self.assertIn("docs/intent/billing/billing-design.md", migration[0].reason)
+
+    def test_shipped_text_allows_what_the_rule_allows(self):
+        # @spec PKG-CHECK-040
+        for rel in ("docs/high-level-design.md", "docs/arrows/index.yaml", "docs/arrows/README.md",
+                    "docs/intent/billing/billing-design.md"):
+            write(self.tree / rel, "x\n")
+        write(self.tree / pc.CORE_SKILL / "references" / "lld-templates.md",
+              "# LLD\n\nThe HLD is `docs/high-level-design.md`; the index is docs/arrows/index.yaml, "
+              "explained in docs/arrows/README.md.\n\n"
+              "An example: `docs/intent/auth/auth-design.md`.\n\n"
+              "More detail: https://github.com/jszmajda/lid/blob/main/docs/intent/billing/billing-design.md\n\n"
+              "Inside LID's own repository, read `docs/intent/billing/billing-design.md`.\n\n"
+              "- A list item.\n- In LID's own repository, see docs/intent/billing/billing-design.md.\n")
+        write(self.tree / "plugins/linked-intent-dev/skills/update-lid/evals/evals.json",
+              '{"note": "docs/intent/billing/billing-design.md"}\n')
+        self.assertEqual(pc.structure_findings(self.tree), [])
+
+    def test_lid_only_paragraph_covers_only_itself(self):
+        # @spec PKG-CHECK-040
+        write(self.tree / "docs/intent/billing/billing-design.md", "x\n")
+        write(self.tree / pc.CORE_SKILL / "references" / "lld-templates.md",
+              "# LLD\n\n- In LID's own repository, see docs/intent/billing/billing-design.md.\n"
+              "- Elsewhere, see docs/intent/billing/billing-design.md.\n")
+        found = pc.structure_findings(self.tree)
+        self.assertEqual([f.where for f in found],
+                         [str(Path(pc.CORE_SKILL) / "references" / "lld-templates.md") + ":4"])
+
 # ------------------------------------------------------- workflow doc assembly
 
 class AssemblyTest(unittest.TestCase):
@@ -600,6 +648,45 @@ class SizeLimitRelianceTest(unittest.TestCase):
         self.assertTrue(pc.size_findings(self.tree("y" * (line_limit + 1) + "\n")),
                         "%s passes a line past the design's limit of %d characters" % (self.DEPENDENT, line_limit))
 
+
+class ShippedTextRelianceTest(unittest.TestCase):
+    """The shipped-text check relies on the rule that shipped text names no file of this repository outside
+    `plugins/` (`project-structure` § Skill and command files, *Shipped text works in the user's project*;
+    PROJ-STRUCT-099). This reads the layout paths the rule allows and its LID-only exception from that paragraph,
+    and drives the check with them."""
+
+    DEPENDENT = "The shipped-text check (packaging-checks, PKG-CHECK-040)"
+
+    def owner_rule(self):
+        design = (REPO_ROOT / "docs/intent/project-structure/project-structure-design.md").read_text()
+        para = re.search(r"^\*\*Shipped text works in the user's project\.\*\*(.*)$", design, re.M)
+        self.assertTrue(para, "the project-structure design has no *Shipped text works in the user's project* "
+                        "paragraph, which %s relies on" % self.DEPENDENT)
+        listed = re.search(r"layout paths every LID project has \(([^)]*)\)", para.group(1))
+        self.assertTrue(listed, "the paragraph no longer lists the layout paths every LID project has in words "
+                        "%s can read" % self.DEPENDENT)
+        self.assertIn("applies only inside LID's own repository", para.group(1),
+                      "the paragraph no longer exempts a passage that applies only inside LID's own repository, "
+                      "which %s passes over" % self.DEPENDENT)
+        return re.findall(r"`(docs/[^`]+)`", listed.group(1))
+
+    def test_shipped_text_check_follows_the_rule(self):
+        # @spec PKG-CHECK-040
+        layout = self.owner_rule()
+        self.assertTrue(layout)
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        for rel in layout + ["docs/setup.md"]:
+            write(tmp / rel, "x\n")
+        ref = tmp / "plugins" / "p" / "skills" / "s" / "references" / "r.md"
+        write(ref, "".join("Read `%s`.\n\n" % rel for rel in layout))
+        self.assertEqual(pc.shipped_text_findings(tmp), [],
+                         "%s fails a layout path the rule allows" % self.DEPENDENT)
+        write(ref, "Read `docs/setup.md`.\n\nInside LID's own repository, read `docs/setup.md`.\n")
+        found = pc.shipped_text_findings(tmp)
+        self.assertEqual([f.where for f in found], ["plugins/p/skills/s/references/r.md:1"],
+                         "%s should fail a repository file the rule does not list, and pass it in a paragraph "
+                         "that applies only inside LID's own repository" % self.DEPENDENT)
 
 class TourFilesRelianceTest(unittest.TestCase):
     """The workflow-doc assembly and the tour-file check rely on the tour's files as the tour states them
