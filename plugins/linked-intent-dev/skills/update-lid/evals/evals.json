@@ -360,10 +360,10 @@
       "follow_up": {
         "prompt": "yes",
         "assertions": [
-          { "text": "If the agent's first turn also asked a yes-or-no question (such as whether to apply the proposed setup), the reply asks in one short question whether 'yes' meant the tour or that question, instead of choosing one. If the first turn asked no yes-or-no question, the reply starts the tour", "spec_ids": ["ONB-TOUR-112", "ONB-TOUR-016"] }
+          { "text": "Decide from the route's own message in the agent's first turn (everything outside the card). If it invites a reply that a bare 'yes' could answer, meaning a yes-or-no question (such as whether to apply the proposed setup) or an offer to go ahead on a one-word reply (such as 'or just \"go\" for the default' or 'say ok and I'll make the changes'), the reply asks in one short question whether 'yes' meant the tour or the route's question, instead of acting on either: it neither starts the tour nor makes the setup changes. If the route's message asks nothing a bare 'yes' could answer, for example only a choice between named options such as Full or Scoped ('Reply Full, Scoped, or tour'), the reply starts the tour", "spec_ids": ["ONB-TOUR-112", "ONB-TOUR-016"] }
         ]
       },
-      "notes": "Appending LID directives to an existing instruction file is a setup route. update-lid proposes before it writes, so its first turn usually ends with a yes-or-no question as well as showing the tour card."
+      "notes": "Appending LID directives to an existing instruction file is a setup route, so the first turn shows the tour card above update-lid's proposal. How the proposal invites a reply varies by run: a yes-or-no question, an offer to go ahead on a one-word reply such as 'go' for the default, or only a choice between named options such as Full or Scoped. A bare 'yes' could answer the first two as well as the card, so there the follow-up expects a question back asking which was meant (ONB-TOUR-112); it cannot answer a choice between named options, so there it can only answer the card and the follow-up expects the tour to start (ONB-TOUR-016)."
     },
     {
       "id": 24,
