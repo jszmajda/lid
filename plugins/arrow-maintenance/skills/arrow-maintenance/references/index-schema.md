@@ -75,4 +75,4 @@ yq '.arrows["auth"].next' index.yaml
 
 ## Schema extensions
 
-Extensions (new status values, additional metadata) are permitted but should be added to `docs/intent/arrow-maintenance/arrow-maintenance-design.md` first so the schema stays coherent across projects. Project-specific extensions go in the project's own `docs/arrows/README.md`.
+A project may extend the schema (new status values, more metadata); it documents its extensions in its own `docs/arrows/README.md`.

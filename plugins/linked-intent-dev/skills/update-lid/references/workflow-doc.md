@@ -1,11 +1,12 @@
 <!-- GENERATED FILE — do not edit here.
      Assembled from the linked-intent-dev plugin (version 1.5.0) at release.
      Changes belong upstream (in the plugin) or in this project's instruction file.
-     Re-sync via /update-lid where available; see docs/setup.md otherwise. -->
+     Re-sync via /update-lid where available; otherwise see LID's setup guide,
+     https://github.com/jszmajda/lid/blob/main/docs/setup.md -->
 
 # LID Workflow (vendored)
 
-The full linked-intent-development workflow, vendored for agent harnesses without a plugin system. Read this before making code changes in this project. The reference material this workflow cites (`references/...` paths) is appended as sections at the end of this document — the content is here, not in a references directory. References to `docs/decisions/` and `docs/intent/...` paths inside LID-specific passages describe LID's own repository — consult them at the LID repo, not in this project. Mentions of the `update-lid` skill, `/arrow-maintenance`, and `/lid-coach` name LID plugin skills a harness without a plugin system does not have; this project is already set up, so treat them as pointers to the LID repository rather than steps to run.
+The full linked-intent-development workflow, vendored for agent harnesses without a plugin system. Read this before making code changes in this project. The reference material this workflow cites (`references/...` paths) is appended as sections at the end of this document — the content is here, not in a references directory. Mentions of the `update-lid` skill, `/arrow-maintenance`, and `/lid-coach` name LID plugin skills a harness without a plugin system does not have; this project is already set up, so treat them as pointers to the LID repository rather than steps to run.
 
 ---
 
@@ -30,7 +31,7 @@ If drift is detected, fix the docs first, then implement (*Cascade and inconsist
 
 ## Specification and inspection instruments
 
-Two kinds of intent work run through the phases, verified differently: **specifying** (Phases 1–3: turning latent intent into written spec — checked against what the user actually meant) and **inspecting the cascade** (the stops and the Phase 4–6 checks — checking downstream rungs against the spec). Each admits more than one instrument; offer the choice conversationally. There is no configuration for it (see `docs/decisions/inspection-instrument-selection.md`).
+Two kinds of intent work run through the phases, verified differently: **specifying** (Phases 1–3: turning latent intent into written spec — checked against what the user actually meant) and **inspecting the cascade** (the stops and the Phase 4–6 checks — checking downstream rungs against the spec). Each admits more than one instrument; offer the choice conversationally. There is no configuration for it.
 
 **Specifying — follow the user's grain.** Drafting-then-review works one document at a time: draft the artifact whole, the user reviews it whole. Elicitation works one concept at a time: raise a single aspect, the user responds to just that, and the document accretes from the answers. Match the user's current grain — a user who answers one aspect of a draft and ignores the rest is asking for elicitation; whole-document feedback means draft-review is working. Switching mid-artifact is normal. When eliciting: one aspect per exchange, real tradeoffs with concrete examples, confirm understanding before recording a choice, and keep it short — an easy-to-click menu that hides the real decision is worse than no menu.
 
@@ -77,7 +78,7 @@ For implementation work (Phases 5–6): the EARS spec ID(s) in scope, the tests-
 Every LID project declares its mode in its instruction file (the project's `AGENTS.md`, or `CLAUDE.md` under Claude Code) under the `## LID` block's `- Mode:` bullet. Defaults to Full if the block or bullet is missing or malformed (surface a one-line warning).
 
 - **Full LID**: the skill triggers broadly — any prompt that could result in a code change is in scope.
-- **Scoped LID**: additionally checks whether the files or subsystems the prompt touches fall within the declared scope. Scope is declared in the instruction file under a `## LID Scope` section (see `docs/intent/linked-intent-dev/core/core-design.md § Scope declaration format`) with include/exclude glob patterns. If every file the prompt touches is outside scope (in the exclude list, or not in the include list), the skill does not trigger. If any touched path is in scope, the skill triggers. For prompts that reference no specific paths, default to triggering and ask the user to confirm when ambiguous. When the `## LID Scope` section is missing or empty in a Scoped-mode project (misconfiguration), fall back to treating all prompts as in-scope and surface a warning suggesting `/update-lid` to declare scope.
+- **Scoped LID**: additionally checks whether the files or subsystems the prompt touches fall within the declared scope. Scope is declared in the instruction file under a `## LID Scope` section, as a list of gitignore-style glob patterns to include and an optional list to exclude. If every file the prompt touches is outside scope (in the exclude list, or not in the include list), the skill does not trigger. If any touched path is in scope, the skill triggers. For prompts that reference no specific paths, default to triggering and ask the user to confirm when ambiguous. When the `## LID Scope` section is missing or empty in a Scoped-mode project (misconfiguration), fall back to treating all prompts as in-scope and surface a warning suggesting `/update-lid` to declare scope.
 
 ## Newcomer tour
 
@@ -212,7 +213,7 @@ Two layers at the end of Phase 6.
 
 *Soft-block* means the skill will not consider the change complete until these pass, and surfaces failures clearly. The user can override per the user-is-always-right tenet — LID is not a linter or CI gate. The skill makes the cost visible; the user decides.
 
-When the project declares a coherence-check script under `## LID Tooling` in the instruction file, structural checks may be delegated to that script. Without a declaration, perform checks in-prompt. See `docs/intent/arrow-maintenance/arrow-maintenance-design.md § Reference tooling` for the delegation rule.
+When the project declares a coherence-check script under `## LID Tooling` in the instruction file, structural checks may be delegated to that script. The declaration is a `Coherence check:` entry naming the script. Without one, or when the path it names does not exist, perform checks in-prompt.
 
 **Semantic checks (agent judgment; surfaced, do not block):**
 
@@ -253,7 +254,7 @@ An arrow segment is the territory owned by one **leaf** LLD, and its boundary is
 
 **Cascade and inconsistent arrows.** Arrows are often inconsistent: a partial cascade from a prior session, code that misses or contradicts a spec, a failing test, a `## Relies on` pointer that no longer resolves. Specs, tests, and code realize the intent the design docs hold, so where one of them differs from intent the design docs cover, repair it as part of the current change, whether or not this change caused it, and name the repair at the stop of the phase where it lands. Bring to the user instead, without repairing it, what the design docs leave open: design docs that disagree with each other, a spec that says more than its design doc, tests or code that do something no intent covers, a mode transition left part-way, scoped arrows that overlap. A difference counts as covered only when the design docs plainly settle what the artifact should be; when that is unclear it goes to the user too, as does a repair that is hard to undo. Settle repairs and questions before the change is complete, never as a note in the completion report; a user who wants a repair kept out of the change is overriding a phase requirement (warn, then honour it). Repair what you come across; systematic inconsistency-hunting belongs to the `arrow-maintenance` overlay.
 
-**Lifecycle events.** When cascade implies a split, merge, or rename of a segment, defer to the mechanics in `docs/intent/arrow-maintenance/arrow-maintenance-design.md § Lifecycle Events`.
+**Lifecycle events.** When cascade implies a split, merge, or rename of a segment, hand off to the `arrow-maintenance` skill, whose *Lifecycle events* section holds the mechanics.
 
 **The overlay's index.** Where the arrow-maintenance overlay is present, a change inside a segment updates that segment's `docs/arrows/index.yaml` entry (status transitions, `next`, `drift`, `audited_sha`) by the schema in the arrow-maintenance skill's `references/index-schema.md`. When the change edits a `## Relies on` section, regenerate the `blocks`/`blockedBy` lists of the segments involved from it; the index records reliance in no other way.
 
@@ -543,7 +544,7 @@ Every node is a **directory** under `/docs/intent/`, named for the node. A leaf 
 - `docs/intent/payment-processing-pipeline/payment-processing-pipeline-design.md`
 - `docs/intent/offline-sync-strategy/offline-sync-strategy-design.md`
 
-**The directory layout mirrors the design tree's structure (node-as-folder).** A sub-HLD `foo` is the directory `docs/intent/…/foo/` holding `foo-design.md` plus a child directory per child — e.g. the `arrow-maintenance` sub-HLD is `docs/intent/arrow-maintenance/arrow-maintenance-design.md` with child directories `maintenance/` (holding `maintenance-design.md` + `maintenance-specs.md`) and `map-codebase/`. A leaf and a sub-HLD have the same shape, distinguished only by whether the folder holds a `-specs.md` (leaf) or child directories (sub-HLD). When a leaf promotes into a sub-HLD, its `-specs.md` goes away — the EARS move down into the new leaf children — and child directories appear beside its `-design.md`. Directory and file names are human-readable and need not equal the EARS prefix; each node's `prefix:` frontmatter carries it (see the EARS syntax reference). Decision docs follow `references/decision-doc-template.md`.
+**The directory layout mirrors the design tree's structure (node-as-folder).** A sub-HLD `foo` is the directory `docs/intent/…/foo/` holding `foo-design.md` plus a child directory per child — e.g. a `billing` sub-HLD is `docs/intent/billing/billing-design.md` with child directories `invoicing/` (holding `invoicing-design.md` + `invoicing-specs.md`) and `payments/`. A leaf and a sub-HLD have the same shape, distinguished only by whether the folder holds a `-specs.md` (leaf) or child directories (sub-HLD). When a leaf promotes into a sub-HLD, its `-specs.md` goes away — the EARS move down into the new leaf children — and child directories appear beside its `-design.md`. Directory and file names are human-readable and need not equal the EARS prefix; each node's `prefix:` frontmatter carries it (see the EARS syntax reference). Decision docs follow `references/decision-doc-template.md`.
 
 ## Standard Structure
 
@@ -745,7 +746,7 @@ The same shape also appears *below* the root. When a subsystem grows too deep fo
 
 **Non-root pointers.** A sub-HLD carries a `parent:` pointer naming its parent node (so the tree is walkable upward) and a `prefix:` carrying the EARS namespace it roots. The directory and file names are human-readable and need not equal that prefix; `prefix:` is the authoritative bridge from the human name to the namespace. Its child LLDs extend the prefix and own the actual specs — the sub-HLD owns none directly — but `prefix:` lets a reader grep the whole subtree (`grep EXP`). The root HLD has neither pointer.
 
-**File placement — node-as-folder.** Every node is a directory. A sub-HLD `foo` is `docs/intent/…/foo/` holding `foo-design.md` plus a child directory per child — e.g. the `arrow-maintenance` sub-HLD is `docs/intent/arrow-maintenance/arrow-maintenance-design.md` with child directories `maintenance/` and `map-codebase/`. (A leaf is the same shape, additionally holding `foo-specs.md`.) Promoting a leaf to a sub-HLD adds child directories beside its `-design.md` and moves its EARS down into the new leaf children. (See the LLD template reference for the matching detail.)
+**File placement — node-as-folder.** Every node is a directory. A sub-HLD `foo` is `docs/intent/…/foo/` holding `foo-design.md` plus a child directory per child — e.g. a `billing` sub-HLD is `docs/intent/billing/billing-design.md` with child directories `invoicing/` and `payments/`. (A leaf is the same shape, additionally holding `foo-specs.md`.) Promoting a leaf to a sub-HLD adds child directories beside its `-design.md` and moves its EARS down into the new leaf children. (See the LLD template reference for the matching detail.)
 
 ```markdown
 ---

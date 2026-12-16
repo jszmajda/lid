@@ -26,11 +26,13 @@ The reliance release. Each decision has one owner. A node that relies on it says
 - **The instruction file's *Arrow segment* line** describes cascade following reliance, and the workflow doc carries the new sections.
 - **`/map-codebase` marks guesses, not observations.** A skeleton LLD states what the code does, each claim traced to the code, and marks `[inferred]` only the decisions whose rationale it inferred; a decision a comment, doc, or commit message explains needs no marker. (`SCALE-MAP-014`, `-030`)
 - **`/arrow-maintenance`'s coverage check asks for tests.** It reports each implemented spec that no test's `@spec` annotation cites. It used to ask for an eval assertion citing the spec, which only LID's own repository keeps. (`SCALE-MAINT-005`)
+- **`/arrow-maintenance`'s report names the checks that found nothing**, so you can see what the audit looked at as well as what it found. (`SCALE-MAINT-021`)
+- **The skills no longer send the agent to LID's own design docs.** Several passages pointed to files under `docs/` in LID's repository, which a project using LID doesn't have, so an agent following one found nothing. Each now states what the agent needs, examples use made-up projects, and a pointer meant for you gives a web address.
 - **The newcomer tour's card appears in the first turn**, above the route's own message; a line saying what the agent is about to check may come before it. (`ONB-TOUR-010`, `LID-CORE-088`, `-089`, `LID-UPDATE-058`, `SCALE-MAP-035`)
 
 ### Migration (v1.4 → v1.5)
 - **Directives refresh (mechanical).** Run `/update-lid`. Reconcile-conventions updates the *Arrow segment* line in the instruction file's Terminology to the new cascade rule.
-- **Workflow doc re-sync (mechanical, vendored projects only).** If the project vendors `docs/lid/workflow.md`, re-sync it. `/update-lid`'s version walk does this where the plugin is available; otherwise fetch the doc from the v1.5.0 release (see `docs/setup.md`).
+- **Workflow doc re-sync (mechanical, vendored projects only).** If the project vendors `docs/lid/workflow.md`, re-sync it. `/update-lid`'s version walk does this where the plugin is available; otherwise fetch the doc from the v1.5.0 release (see LID's setup guide (https://github.com/jszmajda/lid/blob/main/docs/setup.md)).
 - **Declare reliance (judgment).** A one-time sweep. For each design doc, list under `## Relies on` the decisions it relies on that another node owns, pointing to them rather than restating them; turn any note of an obligation a sibling's decision places on it into such an entry, and remove any "Used by" list an owner keeps. Rewrite spec lines that restate another node's decision to cite it, and state a rule repeated in each node it binds once, at the lowest node that holds them all. Where the node's behaviour depends on the decision and a test can reach it, add a test that pins it; mark an entry unpinned only where no test can, since `/lid-coach` reports an unpinned entry a test could reach. A segment at a time is fine; `/lid-coach` and `/arrow-maintenance` report what is still missing.
 - **Grouping-node entries (judgment).** Where an entry relies on a sub-HLD's decision, cite the descendant specs that carry it out; where none does, decide which descendant should, and write its spec.
 - **Overlay work ordering (judgment, overlay projects only).** The next `/arrow-maintenance` audit regenerates `blocks`/`blockedBy` from declared reliance and asks you about each existing edge no declaration implies: keep it by declaring the reliance, or drop it. Declaring reliance first saves most of those questions.
@@ -120,7 +122,7 @@ A patch: a model finds its capability-flag row by the identity its harness or us
 - **`arrow-maintenance` skill frontmatter is valid YAML.** The skill's `description` held an unquoted `: `, which strict YAML parsers reject — a host that parses frontmatter strictly would load the skill without its description. The value is now quoted; the wording is unchanged. (#77)
 
 ### Migration (v1.4.0 → v1.4.1)
-- **Workflow doc re-sync (mechanical, vendored projects only).** If the project vendors `docs/lid/workflow.md`, re-sync it: its capability-flag section changed. `/update-lid`'s version walk does this where the plugin is available; otherwise fetch the doc from the v1.4.1 release (see `docs/setup.md`). Projects that work only on plugin hosts have nothing to do.
+- **Workflow doc re-sync (mechanical, vendored projects only).** If the project vendors `docs/lid/workflow.md`, re-sync it: its capability-flag section changed. `/update-lid`'s version walk does this where the plugin is available; otherwise fetch the doc from the v1.4.1 release (see LID's setup guide (https://github.com/jszmajda/lid/blob/main/docs/setup.md)). Projects that work only on plugin hosts have nothing to do.
 - **Capability flags (informational).** Your model now places itself by the identity its harness or you state, and may take a tested relative's row, so fewer models treat every flag as applying. If your model is flagged, expect it to ask you to check that kind of judgment yourself.
 
 ### Plugin versions
@@ -244,7 +246,7 @@ The tool-agnostic release: LID stops being a Claude Code plugin and becomes a me
 - **No doc or spec format changes.** Existing HLD, LLD, EARS, `@spec` annotations, and status markers stay valid — this release is additive at the methodology level.
 - **Re-install the plugins** to pick up the three-skill split. The former `lid-setup` command is gone; **bootstrapping and reconciliation now both run through `/update-lid`**. `/linked-intent-dev` (build) and the new `/lid-coach` (principle review) round out the set.
 - **Tenets are opt-in.** Existing projects gain nothing automatically; add a tenets section to your HLD when you want `/lid-coach` to review against it.
-- **Other agentic tools (new):** non-Claude-Code users follow `docs/setup.md` to ship an `AGENTS.md` (and any tool-specific adapter). Existing Claude Code users need no change.
+- **Other agentic tools (new):** non-Claude-Code users follow LID's setup guide (https://github.com/jszmajda/lid/blob/main/docs/setup.md) to ship an `AGENTS.md` (and any tool-specific adapter). Existing Claude Code users need no change.
 
 ### Plugin versions
 `linked-intent-dev` 1.1.0 · `arrow-maintenance` 1.1.0 · `lid-experimental` 0.1.0

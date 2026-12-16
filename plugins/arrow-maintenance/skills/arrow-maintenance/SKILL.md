@@ -29,7 +29,7 @@ Every `/arrow-maintenance` run, in order:
 
 1. **Repair broken overlay state.** Malformed `index.yaml`, missing per-segment docs referenced by the index, stale schema versions — these are this skill's domain, so fix them first.
 
-2. **Run the eight audit checks** (see `references/audit-checklist.md`):
+2. **Run the audit checks** (see `references/audit-checklist.md`):
    - **Reference coherence**: do arrow-doc pointers resolve? Are cited EARS specs present? Are LLD section headings as referenced?
    - **Coverage**: does every implemented (`[x]`) spec have at least one test whose `@spec` annotation cites it?
    - **Staleness**: compare `audited` and `audited_sha` against current state to find segments whose files changed since last audit.
@@ -39,7 +39,7 @@ Every `/arrow-maintenance` run, in order:
    - **Reliance**: do the design docs' `## Relies on` entries still resolve and still hold, is each pinned or marked unpinned, and is there reliance between segments that no entry declares or that rests on another node's internals? See *Reliance* below.
    - **Arrow structure**: which pairs of segments does the project's history show changing together? See *Arrow structure* below.
 
-   Exclude the reserved underscore subtrees under `docs/arrows/` from all eight checks — `_experiments/` (owned by `lid-experimental`) and `_map-codebase/` (the brownfield bootstrap's transient sweep files). Neither is audited, cleaned up, or regenerated here (see `docs/intent/arrow-maintenance/arrow-maintenance-design.md`).
+   Exclude the reserved underscore subtrees under `docs/arrows/` from every check — `_experiments/` (owned by `lid-experimental`) and `_map-codebase/` (the brownfield bootstrap's transient sweep files). Neither is audited, cleaned up, or regenerated here.
 
    When a project-local coherence script is declared under `## LID Tooling` in `CLAUDE.md` (as `Coherence check: {path}`), invoke that script and treat its output as authoritative for the deterministic checks it performs. Languages and paths vary by project — trust the declaration. If the declaration is missing or the declared path does not exist, perform the checks in-prompt. A reference Node implementation is bundled at `references/coherence-check.mjs` that users may copy to their project and declare in CLAUDE.md.
 
@@ -65,7 +65,7 @@ Every `/arrow-maintenance` run, in order:
    - Arrow-structure recommendations, each for the user to accept or decline.
    - Any other finding where the right fix depends on intent.
 
-6. **Produce a structured report:** list every finding with its location (segment, file, line where applicable), grouped as resolved in place, settled (carried by the change offered next), or open (for the user's decision).
+6. **Produce a structured report:** list every finding with its location (segment, file, line where applicable), grouped as resolved in place, settled (carried by the change offered next), or open (for the user's decision). Name each check that found nothing, so the user sees what was looked at.
 
 7. **Offer one change for the settled findings, last.** Offer to carry the repair of every settled finding, together with any declaration the user confirms for an undeclared edge (see *Work ordering*), straight away as one change through the `linked-intent-dev` workflow with its phase stops, and proceed into it on the user's yes. Make the offer only when it has something to carry: a settled finding, or a declaration the user confirms for an undeclared edge. Do not repair settled findings within the audit pass, and do not leave them as a list for the user to fix later.
 
@@ -82,7 +82,7 @@ An entry still marked `[inferred]` (as `/map-codebase` leaves entries the user h
 
 ## Work ordering
 
-`blocks` and `blockedBy` order work by reliance: a segment's work waits on the work of the segments whose decisions it relies on (`docs/intent/arrow-maintenance/arrow-maintenance-design.md § Work ordering and readiness`).
+`blocks` and `blockedBy` order work by reliance: a segment's work waits on the work of the segments whose decisions it relies on.
 
 - **Derived.** A segment's `blockedBy` lists the other segments it relies on: those its design doc's `## Relies on` entries point to, and those an ancestor's entry points to for a rule that binds the segment. `blocks` is the inverse. Ancestors and owners outside the repository never appear. Every audit, incremental or not, regenerates both lists from every design doc's `## Relies on`, and they are never edited any other way.
 - **Decisions of a grouping node.** A grouping node owns no specs, so an entry relying on one of its decisions gets its edges from the segments whose specs the entry cites as carrying the decision out, never from the grouping node itself. An entry that cites none adds no edge and is a finding: settled when a descendant's spec already carries the decision out (the repair adds its ID to the entry), open when none does (the decision is unrealized; name it in the relying segment's `drift`).
@@ -121,13 +121,13 @@ When information appears in multiple places, this is the authority rule:
 - **Segment state fields** (`status`, `sampled`, `audited`, `audited_sha`, `next`, `drift`, `merged_into`) live authoritatively in `index.yaml`.
 - **Reliance between nodes** lives in the design docs' `## Relies on` sections. The `blocks` / `blockedBy` work ordering in `index.yaml` is derived from them; never hand-edit it.
 - **Per-segment arrow doc's References and Spec Coverage** are *derived views* — regenerated from source scans during audit. Do not hand-edit them to contradict source.
-- **`index.yaml` schema** is defined authoritatively in `docs/intent/arrow-maintenance/arrow-maintenance-design.md` (the sub-HLD that owns the shared overlay); `references/index-schema.md` is the working copy. Cross-plugin schema changes defer to the sub-HLD.
+- **The `index.yaml` schema** is the one `references/index-schema.md` gives.
 - **Inside LID's own repository** (the LID-on-LID inversion), skill files carry no `@spec`. Each spec file's header names its implementing artifacts, and a skill's tests are its eval assertions, which cite specs by `spec_ids` (`docs/intent/project-structure/project-structure-design.md` § Spec-file headers, § Eval suites). There, read references from those headers and coverage from those assertions. This applies only inside the LID repo.
 - **`@spec` placement rule** (entry point of behavior's implementation graph) is defined in the `linked-intent-dev` skill.
 
 ## Arrow doc format
 
-An arrow segment is the territory owned by one **leaf** LLD — the node that owns EARS specs — and its boundary is that leaf's prefix in the path-concatenated EARS IDs (e.g., `grep SCALE-MAINT` gathers the segment). Each leaf segment has one markdown file under `docs/arrows/` at the path mirroring its design doc under `docs/intent/` (e.g., `docs/arrows/arrow-maintenance/maintenance.md` mirrors `docs/intent/arrow-maintenance/maintenance/maintenance-design.md`); at depth-2 this is a flat set of `{segment-name}.md` files. Sub-HLD (grouping) nodes own no EARS and no segment — they are directories, not arrow docs. See `references/arrow-doc-template.md` for the template. The arrow doc is an *orientation page*, not a design doc — pointers + coverage table, no duplicated design content.
+An arrow segment is the territory owned by one **leaf** LLD — the node that owns EARS specs — and its boundary is that leaf's prefix in the path-concatenated EARS IDs (e.g., `grep BILLING-INV` gathers the segment). Each leaf segment has one markdown file under `docs/arrows/` at the path mirroring its design doc under `docs/intent/` (e.g., `docs/arrows/billing/invoicing.md` mirrors `docs/intent/billing/invoicing/invoicing-design.md`); at depth-2 this is a flat set of `{segment-name}.md` files. Sub-HLD (grouping) nodes own no EARS and no segment — they are directories, not arrow docs. See `references/arrow-doc-template.md` for the template. The arrow doc is an *orientation page*, not a design doc — pointers + coverage table, no duplicated design content.
 
 ## Status enum
 
@@ -147,7 +147,7 @@ Normal progression: `UNMAPPED → MAPPED → AUDITED → OK`.
 
 ## Lifecycle events
 
-Segments evolve. Five first-class events. This skill is the owner that executes them on an existing overlay; `linked-intent-dev` recognizes one mid-change and hands off here. The mechanics and atomicity guarantees are specified authoritatively in `docs/intent/arrow-maintenance/arrow-maintenance-design.md § Lifecycle Events`.
+Segments evolve. Five first-class events. This skill is the owner that executes them on an existing overlay; `linked-intent-dev` recognizes one mid-change and hands off here.
 
 - **Split**: one segment → two. Create the new segment's arrow doc, move relevant references, update both docs to reference each other, record in `index.yaml`. If detected mid-change, ask whether to split now or defer — deferring is preferred. Split at clean breaks, not mid-edit.
 - **Merge**: two segments → one. Pick primary, move references, mark secondary as `MERGED` with `merged_into: {primary-name}`. Tombstone or delete the secondary's arrow doc.
@@ -181,6 +181,6 @@ The skill does not prescribe "run audit every N commits" or "run weekly." Surfac
 
 - `references/index-schema.md` — full `index.yaml` schema.
 - `references/arrow-doc-template.md` — per-segment arrow doc template.
-- `references/audit-checklist.md` — the eight audit checks in actionable form.
+- `references/audit-checklist.md` — the audit checks in actionable form.
 - `references/coherence-check.mjs` — reference Node implementation of deterministic checks. Optional; any equivalent in any language works.
 - `references/README-template.md` — template for the `docs/arrows/README.md` that projects install alongside their overlay.

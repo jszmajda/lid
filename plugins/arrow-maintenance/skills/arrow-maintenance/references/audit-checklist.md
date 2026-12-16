@@ -1,6 +1,6 @@
 # Audit Checklist
 
-Run these eight checks every time you audit — whether as part of a `/arrow-maintenance` command run or when the ambient skill notices something worth surfacing. When a project-local coherence script is declared under `## LID Tooling` in `CLAUDE.md`, invoke it for the deterministic checks and treat its output as authoritative; otherwise perform in-prompt.
+Run these checks every time you audit — whether as part of a `/arrow-maintenance` command run or when the ambient skill notices something worth surfacing. When a project-local coherence script is declared under `## LID Tooling` in `CLAUDE.md`, invoke it for the deterministic checks and treat its output as authoritative; otherwise perform in-prompt.
 
 **Incremental mode.** When `audited_sha` is populated for a segment and git history is available, the discovery step (which segments need re-auditing this run) is *project-wide*: `git diff --name-only {min(audited_sha across segments)} HEAD` → map each changed file to its segment via arrow docs' References — only audit those segments. The reliance check (7) also covers every `## Relies on` entry that points into a changed segment, whichever segment holds it, and its search for undeclared reliance covers every use of a changed segment from elsewhere. The per-check scoping below applies *within* each segment selected for audit; it does not replace the top-level incremental discovery.
 
@@ -107,7 +107,7 @@ In command mode (`/arrow-maintenance`):
 1. Apply unambiguous fixes to the overlay in place (regenerate coverage tables and `blocks` / `blockedBy`, refresh `audited`/`audited_sha`, clean assignable `unmapped.docs` entries, update status transitions where clear). Write nothing outside `docs/arrows/`. These are resolved in place.
 2. Mark every other finding settled (the design docs plainly settle the repair) or open (they leave it open, or it is unclear whether they settle it).
 3. Surface the open findings for the user's decision, asking one question per edge no declared reliance implies.
-4. Produce a structured report listing each finding with its location, grouped as resolved in place, settled, or open.
+4. Produce a structured report listing each finding with its location, grouped as resolved in place, settled, or open, and naming each check that found nothing.
 5. Last, offer to carry the repair of every settled finding, with any declaration the user confirms for an undeclared edge, straight away as one change through `linked-intent-dev` with its phase stops. Make the offer only when it has something to carry.
 
 In ambient mode: surface findings as a report, each marked settled or open, and do not modify files (except opportunistically in changes the surrounding conversation is already performing; a `linked-intent-dev` change in progress repairs the settled ones).
