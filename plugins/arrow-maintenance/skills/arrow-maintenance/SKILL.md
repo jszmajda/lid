@@ -31,7 +31,7 @@ Every `/arrow-maintenance` run, in order:
 
 2. **Run the eight audit checks** (see `references/audit-checklist.md`):
    - **Reference coherence**: do arrow-doc pointers resolve? Are cited EARS specs present? Are LLD section headings as referenced?
-   - **Coverage**: does every behavioral spec have at least one eval assertion citing it?
+   - **Coverage**: does every implemented (`[x]`) spec have at least one test whose `@spec` annotation cites it?
    - **Staleness**: compare `audited` and `audited_sha` against current state to find segments whose files changed since last audit.
    - **Drift signals**: modified code since `audited_sha`, specs changed without test updates, tests passing but missing `@spec` annotations, `@spec` annotations pointing to missing spec IDs (*reverse orphans*).
    - **Orphan artifacts**: LLDs, specs, or code files not listed in any arrow doc's References section.
@@ -122,7 +122,7 @@ When information appears in multiple places, this is the authority rule:
 - **Reliance between nodes** lives in the design docs' `## Relies on` sections. The `blocks` / `blockedBy` work ordering in `index.yaml` is derived from them; never hand-edit it.
 - **Per-segment arrow doc's References and Spec Coverage** are *derived views* — regenerated from source scans during audit. Do not hand-edit them to contradict source.
 - **`index.yaml` schema** is defined authoritatively in `docs/intent/arrow-maintenance/arrow-maintenance-design.md` (the sub-HLD that owns the shared overlay); `references/index-schema.md` is the working copy. Cross-plugin schema changes defer to the sub-HLD.
-- **Spec-file header format** (the LID-on-LID inversion) is defined in `docs/intent/project-structure/project-structure-design.md` § Spec-file headers — this skill reads from that schema.
+- **Inside LID's own repository** (the LID-on-LID inversion), skill files carry no `@spec`. Each spec file's header names its implementing artifacts, and a skill's tests are its eval assertions, which cite specs by `spec_ids` (`docs/intent/project-structure/project-structure-design.md` § Spec-file headers, § Eval suites). There, read references from those headers and coverage from those assertions. This applies only inside the LID repo.
 - **`@spec` placement rule** (entry point of behavior's implementation graph) is defined in the `linked-intent-dev` skill.
 
 ## Arrow doc format

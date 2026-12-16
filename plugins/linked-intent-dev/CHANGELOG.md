@@ -25,6 +25,7 @@ The reliance release. Each decision has one owner. A node that relies on it says
 - **Differential audit: each finding names its repair.** A finding's Action names the first layer the repair changes. The summary marks the findings the design docs settle and offers to carry their repair as one change; an audit run at a change's Phase 6 hands them to that change instead, which repairs them before it completes. (`EXP-BIDIFF-017`, `-023`, `-024`)
 - **The instruction file's *Arrow segment* line** describes cascade following reliance, and the workflow doc carries the new sections.
 - **`/map-codebase` marks guesses, not observations.** A skeleton LLD states what the code does, each claim traced to the code, and marks `[inferred]` only the decisions whose rationale it inferred; a decision a comment, doc, or commit message explains needs no marker. (`SCALE-MAP-014`, `-030`)
+- **`/arrow-maintenance`'s coverage check asks for tests.** It reports each implemented spec that no test's `@spec` annotation cites. It used to ask for an eval assertion citing the spec, which only LID's own repository keeps. (`SCALE-MAINT-005`)
 - **The newcomer tour's card appears in the first turn**, above the route's own message; a line saying what the agent is about to check may come before it. (`ONB-TOUR-010`, `LID-CORE-088`, `-089`, `LID-UPDATE-058`, `SCALE-MAP-035`)
 
 ### Migration (v1.4 → v1.5)

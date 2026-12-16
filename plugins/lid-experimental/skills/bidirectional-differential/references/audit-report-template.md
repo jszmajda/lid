@@ -123,7 +123,7 @@ When in doubt between `possible-bug` and `latent-refactor-hazard`, pick `possibl
 
 ### `Drift findings — open or settled`
 
-A finding is **settled** when the EARS and its LLD (the one the spec file's `**LLD**:` line names) both state the behavior the code misses; name the EARS ID and the LLD section. A settled finding is a possible bug. Any other finding is **open**. Settledness decides the shape of the finding's reconciliation and, for a possible bug, its Action: `reconcile-tests` when settled, `reconcile-EARS` when open.
+A finding is **settled** when the EARS and its LLD (the design doc beside the spec file) both state the behavior the code misses; name the EARS ID and the LLD section. A settled finding is a possible bug. Any other finding is **open**. Settledness decides the shape of the finding's reconciliation and, for a possible bug, its Action: `reconcile-tests` when settled, `reconcile-EARS` when open.
 
 ### `Recommended reconciliations`
 

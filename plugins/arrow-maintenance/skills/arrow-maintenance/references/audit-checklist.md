@@ -16,11 +16,11 @@ For each per-segment arrow doc, verify:
 
 ## 2. Coverage
 
-For each behavioral EARS spec in the project, verify at least one eval assertion cites the spec ID (via `spec_ids` in the eval's assertions array).
+For each EARS spec marked implemented (`[x]`), verify at least one test cites the spec ID in an `@spec` annotation.
 
-**Finding format**: `{segment}: spec {ID} has no eval assertion citing it`.
+**Finding format**: `{segment}: spec {ID} is implemented but no test cites it`.
 
-Scope: only behavioral-skill specs. Pure-prose skills have no eval coverage by design.
+Where the spec states something no test can reach (a process step, or prose a person reads), say so in the finding rather than proposing a test. Inside LID's own repository, a skill's tests are its eval assertions, which cite specs by `spec_ids` (see the SKILL's *Inside LID's own repository*).
 
 ## 3. Staleness
 

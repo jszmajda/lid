@@ -150,7 +150,7 @@ See `classification-codes.md` for decision rules with worked examples.
 For each drift finding:
 
 1. **Tag its severity**: `possible-bug`, `latent-refactor-hazard`, or `pure-documentation` (definitions in `audit-report-template.md`).
-2. **Mark it settled or open.** Read the LLD named in the spec file's `**LLD**:` line. The finding is *settled* when the EARS and that LLD both state the behavior the code misses; name the EARS ID and the LLD section. Any other finding is *open*. The LLD informs this triage and the reconciliation only; it never enters an A- or B-direction prompt.
+2. **Mark it settled or open.** Read the LLD: the design doc beside the spec file (`{node}-design.md` in the same folder). The finding is *settled* when the EARS and that LLD both state the behavior the code misses; name the EARS ID and the LLD section. Any other finding is *open*. The LLD informs this triage and the reconciliation only; it never enters an A- or B-direction prompt.
 3. **Give it an Action** from the Classification → Action mapping in `classification-codes.md`. The Action names the first layer the finding's repair changes: for a possible bug, `reconcile-tests` when settled and `reconcile-EARS` when open.
 
 ## Step 6 — Write the audit record
