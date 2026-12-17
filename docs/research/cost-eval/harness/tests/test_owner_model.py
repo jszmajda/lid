@@ -963,7 +963,7 @@ class TouchCallTest(unittest.TestCase):
         self.assertEqual(r.touch_calls[0]["output"], {"touches": [touch("BK-02", 1)]})
         self.assertIn("## What to report", r.touch_calls[0]["prompt"])
         self.assertNotIn("## What to report", r.calls[0]["prompt"])
-        self.assertEqual(sm.call_costs(r), {"main": 0.02, "touch": 0.005, "trim": 0.0, "check": 0.0})
+        self.assertEqual(sm.call_costs(r), {"main": 0.02, "touch": 0.005, "trim": 0.0, "check": 0.0, "key_match": 0.0})
 
     def test_a_failing_touch_call_is_retried_then_stops_the_owner(self):
         w, ask = owner("diligent", out("approval"), touch=FakeTouches([touch("BK-02", 7)], [touch("BK-02", 7)], [touch("BK-02", 7)]))
