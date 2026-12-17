@@ -4,7 +4,7 @@ All notable changes to LID (Linked-Intent Development) are recorded here. The fo
 
 ## [1.5.0] — 2026-12-13
 
-The reliance release. Each decision has one owner. A node that relies on it says so in its own design doc and, where its behaviour depends on it, pins it in a test. A change then follows that reliance into other segments instead of stopping at the segment boundary, and drift the design docs settle is repaired by whichever change finds it. (#80, #81, #135)
+The reliance release. Each decision has one owner. A node that relies on it says so in its own design doc and, where its behaviour depends on it, pins it in a test. A change then follows that reliance into other segments instead of stopping at the segment boundary, and drift the design docs settle is repaired by whichever change finds it. (#80, #81, #135; evidence: `docs/research/cross-segment-reliance.md`)
 
 ### Added
 - **`## Relies on` in design docs.** A design doc that relies on a decision another node owns lists it under `## Relies on`. Each entry names the owner, points to the decision by its heading and spec IDs, says in one line what this node does with it, and names the test that pins it or says it is unpinned. Reliance in any medium counts: code that computes with a value, tests that use another node's test helpers, prose written in a voice another node defines. A spec shaped by reliance cites the owner's spec ID instead of restating the rule. The owner never lists its dependents. They are found by searching, because a list the owner keeps goes stale while still reading as complete. The HLD and LLD templates carry the section, and the core skill's new `references/relies-on.md` holds the rules. (`LID-CORE-094`, `-096`–`106`, `-143`)
