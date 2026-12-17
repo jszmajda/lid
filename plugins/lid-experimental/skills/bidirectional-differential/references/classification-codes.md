@@ -8,7 +8,7 @@ Each section gives the decision rule, a worked example, and the default Action.
 
 ## `BD-COHERENT`
 
-**Decision rule**: Both directions converge on the real artifact. A-runs produce code that matches the real code's behavior and reaches it the way the real code does; B-runs reconstruct an EARS that matches the real EARS. Intent and code are mutually self-reconstructable.
+**Decision rule**: Both directions converge on the real artifact. A-runs produce code that matches the real code's behavior; B-runs reconstruct an EARS that matches the real EARS. Intent and code are mutually self-reconstructable.
 
 **Example**:
 - EARS: *"When scoring an item X against a reference Y, the system shall assign: 3 if A and B; 2 if A and not B; 1 if not A and B; 0 if not A and not B."*
@@ -25,7 +25,7 @@ Each section gives the decision rule, a worked example, and the default Action.
 
 ## `A-ONLY-DRIFT`
 
-**Decision rule**: A-runs diverge from the real code (multiple valid implementations satisfy the EARS): they disagree with each other, or they agree on an approach the real code doesn't take while matching its behavior; B-runs converge on the real EARS. The EARS under-pins an arbitrary implementation choice, but the drift is not semantic.
+**Decision rule**: A-runs diverge from the real code (multiple valid implementations satisfy the EARS); B-runs converge on the real EARS. The EARS under-pins an arbitrary implementation choice, but the drift is not semantic.
 
 **Example**:
 - EARS: *"The system shall return the k most recently created entries from a collection."*
@@ -41,7 +41,7 @@ Each section gives the decision rule, a worked example, and the default Action.
 
 ## `B-ONLY-DRIFT`
 
-**Decision rule**: A-runs converge on the real code's behavior, by whatever approach; B-runs elevate unstated invariants that the real EARS does not mention. The code encodes intent the EARS does not state.
+**Decision rule**: A-runs converge on the real code; B-runs elevate unstated invariants that the real EARS does not mention. The code encodes intent the EARS does not state.
 
 **Example**:
 - EARS: *"The system shall deduplicate a list of IDs."*

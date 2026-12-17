@@ -59,7 +59,7 @@ Re-running an audit for the same EARS replaces this file. Commit the prior audit
 
 ## Drift findings
 
-- **{finding 1}** — surfaced by {A | B | both}; severity: {possible-bug | latent-refactor-hazard | pure-documentation}; {open | settled by {EARS_ID} and {LLD section}}; Action: {reconcile-EARS | reconcile-tests | ...}
+- **{finding 1}** — surfaced by {A | B | both}; severity: {possible-bug | latent-refactor-hazard | pure-documentation}; {open | settled by {EARS_ID} and {LLD section} | left as is (advisory)}; Action: {reconcile-EARS | reconcile-tests | advisory | ...}
 - **{finding 2}** — surfaced by {A | B | both}; severity: {...}; {...}; Action: {...}
 - ...
 
