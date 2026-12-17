@@ -28,7 +28,7 @@ arrows:
     audited_sha: <git-sha> | null # git HEAD SHA at last audit; enables incremental audit
     blocks: [other-segment, ...]  # segments that rely on this one; derived, never hand-edited
     blockedBy: [other-segment, ...] # segments this one relies on; derived, never hand-edited
-    detail: {path}.md             # the doc to open on this node — a leaf's arrow doc (tree-mirrored under docs/arrows/); a sub-HLD's design doc (../intent/<path>/<name>-design.md), since a sub-HLD has no arrow doc
+    detail: {path}.md             # the doc to open on this node — a leaf's arrow doc (tree-mirrored under docs/arrows/); a sub-HLD's design doc (../intent/<path>/<name>-design.md), since a sub-HLD has no arrow doc; omitted on a grouping node until its design doc exists
     next: "one-line next action or null"
     drift: "description of current drift or null"
     merged_into: {primary-segment}  # only present if status is MERGED
@@ -49,7 +49,7 @@ unmapped:
 - **`sampled`** — first-mapped date. Doesn't change after initial mapping.
 - **`audited` + `audited_sha`** — both get refreshed on each audit pass. `audited` is human-readable for staleness judgment; `audited_sha` enables incremental audit.
 - **`blocks` / `blockedBy`** — work ordering by reliance, derived from the design docs' `## Relies on` sections (see *Work ordering* in the arrow-maintenance `SKILL.md`): a segment's `blockedBy` lists the segments it relies on, including through a rule an ancestor states for it, and `blocks` is the inverse. Ancestors and owners outside the repository never appear. Regenerated on every audit and whenever a change edits a `## Relies on` section; an edge stays when the work it orders is done and goes only when the reliance does. Where reliance forms a cycle, one of its edges is left out of both lists and named in the `drift` of the segment it would have blocked. A segment is ready for active work when its status is not `OK`, `OBSOLETE`, or `MERGED`, it has no `children`, and every segment in its `blockedBy` is `OK` or `AUDITED`.
-- **`detail`** — the doc to open on this node. A leaf segment points to its arrow doc (a path relative to `docs/arrows/`); a sub-HLD points to its design doc (`../intent/<path>/<name>-design.md`), since a sub-HLD has no arrow doc of its own.
+- **`detail`** — the doc to open on this node. A leaf segment points to its arrow doc (a path relative to `docs/arrows/`); a sub-HLD points to its design doc (`../intent/<path>/<name>-design.md`), since a sub-HLD has no arrow doc of its own. A grouping node whose design doc hasn't been written yet, as `/map-codebase` leaves it, has no `detail`; add one when the doc is written.
 - **`next`** — short actionable sentence describing pending work. Nil when the segment is `OK` or `OBSOLETE`.
 - **`drift`** — short description of current drift, if any. Nil when coherent.
 - **`unmapped`** — things found during exploration that don't yet belong to a segment. `linked-intent-dev` may add to this when it finds an unmapped doc; `arrow-maintenance` cleans it up on each audit.

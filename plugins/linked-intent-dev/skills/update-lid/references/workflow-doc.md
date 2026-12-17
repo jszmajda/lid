@@ -215,12 +215,12 @@ Two layers at the end of Phase 6.
 
 When the project declares a coherence-check script under `## LID Tooling` in the instruction file, invoke that script, take its output as authoritative for the checks it performs, and perform the remaining structural checks in-prompt. The declaration is a `Coherence check:` entry naming the script. Without one, or when the path it names does not exist, perform all the checks in-prompt.
 
-**Semantic checks (agent judgment; surfaced, do not block):**
+**Semantic checks (agent judgment):**
 
 1. Do the updated specs describe behavior consistent with the LLD?
 2. Does the updated LLD match the HLD's architecture?
 
-Re-read each adjacent level of the arrow for the changed segment and produce a short report: for each spec/LLD/HLD pair, either "consistent" with a one-line justification or "needs review" with a specific point of tension. Semantic findings are surfaced for user review but do not block — "match" at the prose level is judgment, not a theorem.
+Re-read each adjacent level of the arrow for the changed segment and produce a short report: for each spec/LLD/HLD pair, either "consistent" with a one-line justification or "needs review" with a specific point of tension. When you can state the tension as a specific inconsistency between two named passages (this spec line contradicts or goes beyond that LLD passage; this LLD decision contradicts that HLD tenet), it is an inconsistent arrow like any other: repair it or bring it to the user, as *Cascade and inconsistent arrows* says, before the change is complete. Only a judgment you can't pin to two passages, such as a sense that the specs have drifted from the LLD's emphasis, is surfaced for review without blocking, since "match" at the prose level is judgment, not a theorem. If you're unsure whether you can name the passages, treat the finding as specific.
 
 **Boundary check.** When the change touched two or three segments, check each pair of them for repeated co-change before calling it complete, as `references/relies-on.md` § Advice on boundaries counts it, and raise the signal only as that section says. A dependency between nodes is, on its own, no reason to merge or restructure them.
 
