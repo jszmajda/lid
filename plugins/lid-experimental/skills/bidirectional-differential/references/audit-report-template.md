@@ -65,7 +65,7 @@ Re-running an audit for the same EARS replaces this file. Commit the prior audit
 
 ## Recommended reconciliations
 
-Every non-`BD-COHERENT` finding gets a cascade-shaped recommendation, one entry per finding. Its shape depends on whether the finding is open or settled. Fill in the steps that apply; skip steps that don't.
+Every finding whose Action is `reconcile-EARS` or `reconcile-tests` gets a cascade-shaped recommendation, one entry per finding. Its shape depends on whether the finding is open or settled. Fill in the steps that apply; skip steps that don't.
 
 ### {finding} — open
 

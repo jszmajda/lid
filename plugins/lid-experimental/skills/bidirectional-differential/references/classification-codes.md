@@ -35,7 +35,7 @@ Each section gives the decision rule, a worked example, and the default Action.
 
 **Classification**: `A-ONLY-DRIFT`. The code made a legitimate implementation choice the EARS did not pin down.
 
-**Default Action**: `advisory`. Usually fine. Escalate to `reconcile-EARS` only if A-runs diverge on something a reader would expect pinned down (e.g., tie-breaking on equal `createdAt` timestamps when the choice has observable consequences).
+**Default Action**: `advisory` only when the choice is arbitrary: the design docs (the EARS's LLD and the nodes above it) say nothing about it, and nothing a reader of the EARS would expect pinned down depends on it. Check both before calling it advisory. If the LLD or a node above it speaks to the choice, or the A-runs diverge on something with observable consequences (tie-breaking on equal `createdAt` timestamps, say), the Action is `reconcile-EARS`: the drift is intent the EARS leaves unstated, and it takes the repair path for an open finding. An advisory result is left as is, with a one-line reason.
 
 ---
 
@@ -129,7 +129,7 @@ The drift-findings list in the audit record gives each finding's severity, wheth
 | Classification | Default Action | Rationale |
 |---|---|---|
 | `BD-COHERENT` | `acknowledged-coherent` | Nothing to reconcile. |
-| `A-ONLY-DRIFT` | `advisory` | Arbitrary implementation choice; usually fine. |
+| `A-ONLY-DRIFT` | `advisory`, or `reconcile-EARS` when the choice isn't arbitrary | Advisory only for a choice the design docs say nothing about and nothing a reader would expect pinned depends on. |
 | `B-ONLY-DRIFT` | `reconcile-EARS` | Code encodes real intent the EARS doesn't state. |
 | `BIDIRECTIONAL-DRIFT` | *per finding* | possible-bug → `reconcile-EARS`, or `reconcile-tests` where the design docs settle it; latent-refactor-hazard → `reconcile-EARS`; pure-doc → `reconcile-EARS`. |
 | `INCONSISTENT-BLIND` | `reconcile-EARS` (refine, re-audit) | EARS is the root cause of ambiguity. |

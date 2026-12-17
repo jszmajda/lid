@@ -69,7 +69,7 @@ docs/arrows/_experiments/bidirectional-differential/{segment-name}/{EARS-ID}.md
 
 ## Repair path — cascade through the arrow
 
-LID's arrow is HLD → LLD → EARS → Tests → Code. When the audit surfaces drift, the recommended repair path walks the arrow in order. Every reconciliation recommendation in the audit record (and every finding in the user summary) takes one of two shapes, depending on whether the design docs settle the finding. A finding is **settled** when the EARS and its LLD both state the behavior the code misses; any other finding is **open**.
+LID's arrow is HLD → LLD → EARS → Tests → Code. When the audit surfaces drift, the recommended repair path walks the arrow in order. An `advisory` result needs no repair: it is left as is, with a one-line reason (see `references/classification-codes.md` for when an `A-ONLY-DRIFT` is advisory). Every other reconciliation recommendation in the audit record (and every finding in the user summary) takes one of two shapes, depending on whether the design docs settle the finding. A finding is **settled** when the EARS and its LLD both state the behavior the code misses; any other finding is **open**.
 
 **Open finding:**
 
