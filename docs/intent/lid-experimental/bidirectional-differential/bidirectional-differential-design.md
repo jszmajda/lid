@@ -11,7 +11,7 @@ Sub-LLD under `docs/intent/lid-experimental/lid-experimental-design.md`. Experim
 
 Bidirectional differential runs two fresh Claude sessions in parallel against a single EARS-and-code pair. One reconstructs code from the EARS (A-direction); the other reconstructs the EARS from stripped code (B-direction). The relationship between A's diff against the real code and B's diff against the real EARS classifies the coherence of the pair. The audit surfaces intent the code encodes but the EARS doesn't state, and requirements the EARS states but the code under-pins.
 
-The mechanism is deliberately simple: plain text in, plain text out, language-agnostic, no binary to install beyond Claude Code itself. The audit is **advisory, not a gate** — findings concentrate human review on specific drift cases, acting on an open finding is always user-judged, and the audit itself edits nothing.
+The mechanism is deliberately simple: plain text in, plain text out, language-agnostic, no binary to install beyond Claude Code itself. The audit is **advisory, not a gate** — findings concentrate human review on specific drift cases, acting on an open finding is always user-judged, and the audit edits no design doc, spec, test, or code; its only writes are its own records.
 
 Four principles shape every design choice below:
 
@@ -132,7 +132,7 @@ Record structure:
 **Runs per direction**: <N> (or <N> → <M> when the split-result rule re-ran a direction)
 **Model**: <model ID, where recorded>
 **Classification**: <code>
-**Default Action**: <reconcile-EARS | reconcile-tests | advisory | acknowledged-coherent>
+**Default Action**: <reconcile-EARS | reconcile-tests | advisory | acknowledged-coherent | per finding>
 **Stripping spot-check**: <pass | suspected-leak (overlap X%)>
 
 ## EARS (verbatim)
@@ -169,7 +169,7 @@ Record structure:
 <optional>
 ```
 
-The record's Default Action comes from the classification table; a `BIDIRECTIONAL-DRIFT` record's findings are triaged one by one, so each finding names its own Action, and each finding is marked open or settled, which decides the shape of its reconciliation (EXP-BIDIFF-014, EXP-BIDIFF-023). The shipped template, with field-by-field guidance, is the skill's `references/audit-report-template.md`.
+The record's Default Action comes from the classification table. A `BIDIRECTIONAL-DRIFT` record's findings are triaged one by one, so each finding names its own Action, and the Default Action reads `per finding` where those Actions differ; each finding is also marked open or settled, which decides the shape of its reconciliation (EXP-BIDIFF-014, EXP-BIDIFF-023). The shipped template, with field-by-field guidance, is the skill's `references/audit-report-template.md`.
 
 New audits replace the file. Historical audits remain in git; before/after comparison uses `git diff` across audit commits.
 

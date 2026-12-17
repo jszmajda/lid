@@ -81,7 +81,7 @@ The skill reads the project's LID artifacts to build its review:
 
 - the instruction file — mode marker, scope declaration (if Scoped), directive-block coherence with the current template.
 - `docs/high-level-design.md` — presence, section coverage against the HLD template, evidence of active intent versus boilerplate prose.
-- `docs/intent/*.md` — count and granularity relative to the project's structure (does each design node match its intent component — leaf LLDs at the fringe, sub-HLDs grouping children where intent has depth?), alignment with the design tree's architecture.
+- `docs/intent/**/*-design.md` — count and granularity relative to the project's structure (does each design node match its intent component — leaf LLDs at the fringe, sub-HLDs grouping children where intent has depth?), alignment with the design tree's architecture.
 - the `*-specs.md` files in the `docs/intent/` tree — EARS format compliance, scope-disambiguation hygiene, ID uniqueness and namespacing, status-marker usage.
 - Code and tests — sampled review of `@spec` annotations (entry-point placement, coverage) and tests-first evidence for behavioral specs.
 - `docs/arrows/index.yaml` and arrow docs — when the overlay is installed, the overlay's own status signals feed findings.

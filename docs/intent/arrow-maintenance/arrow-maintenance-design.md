@@ -89,7 +89,7 @@ arrows:
     audited_sha: <git-sha> | null # git head SHA at time of last audit; enables incremental audit
     blocks: [other-segment, ...]  # segments that rely on this one; derived, never hand-edited
     blockedBy: [other-segment, ...] # segments this one relies on; derived, never hand-edited
-    detail: {path}.md             # the doc to open on this node — a leaf's arrow doc at its tree-mirrored path under docs/arrows/; a sub-HLD's design doc (../intent/<path>.md), since a sub-HLD has no arrow doc of its own
+    detail: {path}.md             # the doc to open on this node — a leaf's arrow doc at its tree-mirrored path under docs/arrows/; a sub-HLD's design doc (../intent/<path>/<name>-design.md), since a sub-HLD has no arrow doc of its own
     next: "one-line next action or null"
     drift: "description of current drift or null"
     merged_into: {primary-segment}  # only if status is MERGED
@@ -145,7 +145,7 @@ Segments evolve. The overlay supports five lifecycle events without erasing hist
 - **Re-parent.** A subtree moves to a new parent in the design tree (e.g., the `runner` leaf moves from under `prompt-eval` to under `orchestration`). Because EARS IDs are the path from root to leaf, re-parenting rewrites the path-concatenated IDs of every spec in the moved subtree (`PEVAL-RUN-014` → `ORCH-RUN-014`) and every `@spec` annotation citing them across code, tests, and docs, plus the `parent`/`children` links in `index.yaml` for the moved node and both old and new parents. Like rename, this happens atomically in one session — spec files, docs, `index.yaml`, and code annotations move together or not at all.
 - **Status transition.** The natural progression is `UNMAPPED → MAPPED → AUDITED → OK`, with optional detours (`PARTIAL`, `BROKEN`, `STALE`, `OBSOLETE`). Timestamps (`sampled`, `audited`) and the `audited_sha` record when each transition happened so staleness can be measured.
 
-Split, merge, rename, and re-parent each move or rename decisions other nodes rely on. In the same pass, the owning node's name, the heading, and the spec IDs are rewritten in every `## Relies on` entry and every spec line that cites them, across the design docs and spec files, so each points to where its decision now lives. `blocks` and `blockedBy` are then regenerated from the entries (*Work ordering and readiness*), never edited directly.
+Split, merge, rename, and re-parent each walk every cross-reference to the segments they change — the `parent`/`children` tree links, `merged_into`, `taxonomy` membership, and the References sections of other segments' arrow docs — and update it in the same pass. Each also moves or renames decisions other nodes rely on. In the same pass, the owning node's name, the heading, and the spec IDs are rewritten in every `## Relies on` entry and every spec line that cites them, across the design docs and spec files, so each points to where its decision now lives. `blocks` and `blockedBy` are then regenerated from the entries (*Work ordering and readiness*), never edited directly.
 
 Rename and re-parent are the **tooled, atomic restructuring operation** the namespace decision assigns to this plugin: path-concatenated EARS IDs are stable under ordinary growth and change *only* under a deliberate re-parent or rename, and when they change this plugin is the owner that rewrites spec files, docs, `index.yaml`, and `@spec` annotations together. A partial application — IDs renamed in the spec file but not in code — is exactly the cross-reference rot the atomicity requirement exists to prevent.
 

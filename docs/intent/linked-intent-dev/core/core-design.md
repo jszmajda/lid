@@ -180,7 +180,7 @@ Phase 6 ends with a two-layer coherence pass.
 4. No spec file references a deleted spec ID (either in headers or in cross-references).
 5. Every node listed as relying on the change has been adjusted, or the user has ruled on how it adjusts.
 
-*Soft-block* means the skill will not consider the change "complete" until these pass, and surfaces the failure clearly. The user can override per the user-is-always-right tenet — this is not a CI gate or a linter, consistent with the HLD's "not a linter or validator" non-goal. The skill makes the cost visible; the user decides. When the project declares a coherence script under `## LID Tooling` in the instruction file, these structural checks may be delegated to that script (see `docs/intent/arrow-maintenance/arrow-maintenance-design.md § Reference tooling`); without a declaration, they are performed in-prompt.
+*Soft-block* means the skill will not consider the change "complete" until these pass, and surfaces the failure clearly. The user can override per the user-is-always-right tenet — this is not a CI gate or a linter, consistent with the HLD's "not a linter or validator" non-goal. The skill makes the cost visible; the user decides. When the project declares a coherence script under `## LID Tooling` in the instruction file, the skill invokes that script, takes its output as authoritative for the checks it performs (see `docs/intent/arrow-maintenance/maintenance/maintenance-design.md § Reference tooling`), and performs the remaining structural checks in-prompt; without a declaration, they are all performed in-prompt.
 
 **Semantic checks (agent judgment; surfaced, do not block):**
 
@@ -287,9 +287,9 @@ When the signal fires, the agent raises it once, with:
 When one change flags several pairs, they are raised together in one prompt, each pair with its own evidence, alternative, cost, and choice. For each pair the human chooses one of three:
 - **Restructure now,** as part of this change. The restructuring walks the arrow like any change, with lifecycle events handed to arrow-maintenance.
 - **Keep the boundary.** The choice, the alternative, and why are recorded as a row in the Decisions & Alternatives table of the lowest node that dominates both segments. When the human gives no reason, the agent suggests one, and records it only if the human agrees.
-- **Defer it to a maintenance run.** The change completes as it is. An arrow-maintenance audit, which looks for this signal across the whole history and recommends improvements to the arrow's structure, takes it up later.
+- **Defer it to a maintenance run.** The change completes as it is. An arrow-maintenance audit, which looks for this signal across the whole history and recommends improvements to the arrow's structure, takes it up later if the pair still meets the signal then; no record of the deferral is kept.
 
-The agent does not raise the same pair again in a change until three further changes have touched both. When the project does not use the arrow-maintenance overlay, the agent mentions once per session that its audits track signals like this over time, so a deferred restructuring is not forgotten.
+The agent does not raise the same pair again in a change until three further changes have touched both. When the project does not use the arrow-maintenance overlay, the agent mentions once per session that its audits track signals like this over time, so a deferred restructuring is taken up again while its pair still meets the signal.
 
 Structural advice is cheapest before spec IDs exist. When drafting a fresh HLD, the agent asks the human for a few changes they expect to make, walks each through the proposed structure, and reports how many segments each would touch.
 
