@@ -89,7 +89,7 @@ arrows:
     audited_sha: <git-sha> | null # git head SHA at time of last audit; enables incremental audit
     blocks: [other-segment, ...]  # segments that rely on this one; derived, never hand-edited
     blockedBy: [other-segment, ...] # segments this one relies on; derived, never hand-edited
-    detail: {path}.md             # the doc to open on this node — a leaf's arrow doc at its tree-mirrored path under docs/arrows/; a sub-HLD's design doc (../intent/<path>/<name>-design.md), since a sub-HLD has no arrow doc of its own
+    detail: {path}.md             # the doc to open on this node — a leaf's arrow doc at its tree-mirrored path under docs/arrows/; a sub-HLD's design doc (../intent/<path>/<name>-design.md), since a sub-HLD has no arrow doc of its own; omitted on a grouping node until its design doc exists
     next: "one-line next action or null"
     drift: "description of current drift or null"
     merged_into: {primary-segment}  # only if status is MERGED

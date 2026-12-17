@@ -182,12 +182,12 @@ Phase 6 ends with a two-layer coherence pass.
 
 *Soft-block* means the skill will not consider the change "complete" until these pass, and surfaces the failure clearly. The user can override per the user-is-always-right tenet — this is not a CI gate or a linter, consistent with the HLD's "not a linter or validator" non-goal. The skill makes the cost visible; the user decides. When the project declares a coherence script under `## LID Tooling` in the instruction file, the skill invokes that script, takes its output as authoritative for the checks it performs (see `docs/intent/arrow-maintenance/maintenance/maintenance-design.md § Reference tooling`), and performs the remaining structural checks in-prompt; without a declaration, they are all performed in-prompt.
 
-**Semantic checks (agent judgment; surfaced, do not block):**
+**Semantic checks (agent judgment):**
 
 1. Do the updated specs describe behavior consistent with the LLD?
 2. Does the updated LLD match the HLD's architecture?
 
-The agent re-reads each adjacent level of the arrow for the changed segment and produces a short narrative report: for each spec/LLD/HLD pair, either "consistent" with a one-line justification or "needs review" with a specific point of tension. Semantic findings are surfaced for user review but do not block the change, because "match" at the prose level is judgment, not a theorem.
+The agent re-reads each adjacent level of the arrow for the changed segment and produces a short narrative report: for each spec/LLD/HLD pair, either "consistent" with a one-line justification or "needs review" with a specific point of tension. A point of tension the agent can state as a specific inconsistency between two named passages (this spec line contradicts or goes beyond that LLD passage; this LLD decision contradicts that HLD tenet) is an inconsistent arrow like any other: it is repaired where the design docs settle it and brought to the human where they leave it open, before the change is complete (*Cascade and inconsistent arrows*). Only a judgment the agent cannot pin to two passages, such as a sense that the specs have drifted from the LLD's emphasis, is surfaced for review without blocking, because "match" at the prose level is judgment, not a theorem. Telling the two apart is itself a judgment; when the agent is unsure whether it can name the passages, it treats the finding as specific and brings it to the human.
 
 If the user overrides a phase ("skip EARS here", "skip tests for this change"), the skill warns about the drift risk and honors the override. The user is always right; the skill's job is to make the cost visible, not to block.
 
