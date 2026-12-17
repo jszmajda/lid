@@ -39,7 +39,7 @@ arrows:
     blockedBy: [project-structure]
     detail: linked-intent-dev/core.md
     next: "None."
-    drift: "149 of 149 LID-CORE specs [x] (pure-prose workflow skill, verified mainly by dogfooding, plus 15 scenario evals: the decision-doc offer, the newcomer tour offer, and reliance and cascade). The edge core → tour (core shows the tour offer as the tour states it) is left out of blockedBy: it closes a reliance cycle with tour, which explains the workflow."
+    drift: "149 of 149 LID-CORE specs [x] (pure-prose workflow skill, verified mainly by dogfooding, plus 16 scenario evals: the decision-doc offer, the newcomer tour offer, reliance and cascade, and the semantic check over the whole changed segment). The edge core → tour (core shows the tour offer as the tour states it) is left out of blockedBy: it closes a reliance cycle with tour, which explains the workflow."
 
   update-lid:
     status: AUDITED
@@ -123,7 +123,7 @@ arrows:
     blockedBy: [core, maintenance, map-codebase, project-structure, update-lid]
     detail: lid-experimental/bidirectional-differential.md
     next: "Run skill-creator evals against the four fixtures."
-    drift: "23 of 23 EXP-BIDIFF specs [x]."
+    drift: "24 of 24 EXP-BIDIFF specs [x]."
 
   review-depth:
     status: MAPPED
