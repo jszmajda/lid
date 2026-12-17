@@ -55,7 +55,7 @@ For each scoped EARS, execute the six-step protocol in `references/audit-protoco
 
 **Default N=3.** If within-direction runs split 2-vs-1 on the classification-relevant dimension, re-run the affected direction at N=5 and classify on the majority. If the 5-run result still splits or the split shape changes between runs, classify `INCONSISTENT-BLIND` — don't force a code.
 
-After per-EARS records are written, produce a **user summary** with per-arrow classification counts, naming each arrow even when one EARS was audited (`scoring: 1 BD-COHERENT`), top-priority drift findings across the audited scope, and recommended next steps per §Repair path.
+After per-EARS records are written, produce a **user summary** with per-arrow classification counts, naming each arrow even when one EARS was audited (for an arrow named `billing`: `billing: 1 BD-COHERENT`), top-priority drift findings across the audited scope, and recommended next steps per §Repair path.
 
 ## Output location
 

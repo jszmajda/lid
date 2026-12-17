@@ -20,7 +20,7 @@ For each EARS spec marked implemented (`[x]`), verify at least one test cites th
 
 **Finding format**: `{segment}: spec {ID} is implemented but no test cites it`.
 
-Where the spec states something no test can reach (a process step, or prose a person reads), say so in the finding rather than proposing a test. Inside LID's own repository, a skill's tests are its eval assertions, which cite specs by `spec_ids` (see the SKILL's *Inside LID's own repository*).
+Where the spec states something no test can reach (a process step, or prose a person reads), say so in the finding rather than proposing a test. Inside LID's own repository, a skill's tests are its eval assertions, which cite specs by `spec_ids` (see the *Inside LID's own repository* bullet under the SKILL's *Authoritative sources*).
 
 ## 3. Staleness
 
@@ -69,9 +69,9 @@ Scan every `-design.md` in the intent tree (sub-HLDs and the root HLD included) 
 
 For each `## Relies on` entry in the design docs (the HLD and sub-HLDs included, and entries still marked `[inferred]`):
 
-- **Pointer**: the owner's design doc has the heading the entry names, and every spec ID it names exists in the owner's spec file. When either fails, look for where the decision went — a renamed or moved heading, a renumbered spec, a decision moved to another node or up to an ancestor. Found elsewhere: settled. Gone: open.
+- **Pointer**: the owner's design doc has the heading the entry names, and every spec ID it names exists: in the owner's spec file, or, when the owner is a grouping node, in the spec file of one of its descendants. When either fails, look for where the decision went — a renamed or moved heading, a renumbered spec, a decision moved to another node or up to an ancestor. Found elsewhere: settled. Gone: open.
 - **Still relied on**: something in the node — its design, specs, tests, or code — still uses the decision.
-- **Pin** (projects with tests): an entry whose reliance shapes behaviour names a test that exists, carries a `@spec` annotation for the relying node's own spec, and drives the owner through what the owner states, so that it fails on a change to the decision the node does not absorb, wherever the node uses it. Or the entry says the reliance is unpinned, and no test could reach it. Reliance on another node's test helpers is pinned by the tests that call them.
+- **Pin** (projects with tests): an entry whose reliance shapes behaviour names a test that exists, carries a `@spec` annotation for the relying node's own spec, and drives the owner through what the owner states, so that it fails on a change to the decision the node does not absorb, wherever the node uses it. Or the entry says the reliance is unpinned, and no test could reach it. Reliance on another node's test helpers is pinned by the tests that call them. For a rule an ancestor states whose content another node owns, each node the rule binds whose behaviour depends on that content has a test naming the rule; the stating node's own entry says it is unpinned there, since it has no tests, which is not a finding.
 
 Then search the code and docs between segments:
 

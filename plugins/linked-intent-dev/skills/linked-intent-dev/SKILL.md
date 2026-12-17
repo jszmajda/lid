@@ -16,7 +16,7 @@ This skill guides a structured linked-intent development workflow. LID's goal is
 - Do the EARS specs trace to the current LLD?
 - Do the tests trace to the current EARS specs?
 - Does the LLD still reflect the HLD's architecture?
-- Does each of the segment's `## Relies on` entries still point to a heading and spec IDs the owner has?
+- Does each of the segment's `## Relies on` entries still point to a heading the owner has, and to spec IDs that exist (for a grouping node, its descendants')?
 
 If drift is detected, fix the docs first, then implement (*Cascade and inconsistent arrows* says what you repair and what goes to the user). A resumption check prevents one session's drift from being compounded into the next session's change.
 
@@ -257,7 +257,7 @@ Each decision has one owner, the design node that makes it. A node relies on a d
 
 - **The relying node declares it** in its own design doc's `## Relies on` section, which the doc carries only when it has an entry. An entry names the owning node (for an owner outside the repository, also where its decision is published), points to the decision by the heading it sits under in the owner's design doc together with the owner's spec IDs where they exist, says in one line what this node does with it, and names its pin or says it is unpinned. It never restates the decision's content. The owner keeps no list of the nodes that rely on it.
 - **Only what the owner states.** A node relies only on what the owner's design doc and specs state, never on its code (internal functions, private storage, file layout). Intent from ancestors, including rules an ancestor sets for some of its descendants, is traced in References, not listed under `## Relies on`.
-- **A grouping node's decisions** take effect through its descendants' specs, so an entry relying on one names the grouping node and its heading, and adds those specs' IDs. When no descendant's spec carries the decision out, it is unrealized: bring it to the user with a proposal for which descendant should, and hold the entry until then (the reference's *A decision no spec carries out*).
+- **A grouping node's decisions** take effect through its descendants' specs, so an entry relying on one names the grouping node and its heading, and adds those specs' IDs. When no descendant's spec carries the decision out, it is unrealized: bring it to the user with a proposal for which descendant should, and meanwhile write the entry with a note that it awaits that answer (the reference's *A decision no spec carries out*).
 - **Entries stay true.** Whenever you revise a design doc, check that its own entries still resolve. Repair a pointer that no longer resolves rather than drop the entry, as the reference's *Entries stay true* says; remove an entry only when the node no longer relies on the decision.
 - **A rule that binds many nodes** is stated once, as a decision of the lowest node whose subtree holds every node it binds, saying in the project's own words which descendants it binds; the nodes it binds cite it rather than restate it, in their design docs as in their specs, pin in their own tests any of its content another node owns that their behaviour depends on, and a descendant it does not bind needs no mention of it.
 

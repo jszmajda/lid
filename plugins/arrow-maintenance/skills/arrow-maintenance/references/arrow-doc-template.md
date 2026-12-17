@@ -66,6 +66,6 @@ One-line description of what this domain covers.
 
 - Keep arrow docs **focused on status and references**, not design (that's the LLD's job).
 - Use file:line references so findings are greppable.
-- The **References** and **EARS Coverage** sections are *derived views* — they are regenerated during audit from source scans (grep for `@spec`, file existence checks, eval-citation checks). Do not hand-edit them in ways that contradict source.
+- The **References** and **Spec Coverage** sections are *derived views* — they are regenerated during audit from source scans (grep for `@spec`, file existence checks, test-citation checks). Do not hand-edit them in ways that contradict source.
 - The "Work Required" section drives the `next` field in `index.yaml`.
 - For brownfield-inferred segments, `Key Findings` may record observations without clear design intent; flag these so they can be confirmed or refuted in later sessions.
