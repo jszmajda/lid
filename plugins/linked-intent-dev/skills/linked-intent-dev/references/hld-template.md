@@ -19,7 +19,7 @@ prefix: EXP
 
 The HLD uses these sections. In **Full LID**, every section is filled. In **Scoped LID**, sections may be explicitly marked `*(not yet specified)*` rather than filled with placeholder prose — gaps are visible rather than hidden.
 
-```markdown
+````markdown
 # High-Level Design: {Project Name}
 
 ## Problem
@@ -86,7 +86,7 @@ Questions the team has answered often enough that the answer belongs in the HLD.
 ## References
 
 Prior art, linked specs, related projects, external docs. A sub-HLD also traces here the intent it inherits from its ancestors, including rules an ancestor states for a class of nodes that binds it.
-```
+````
 
 ## Notes
 

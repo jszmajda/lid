@@ -20,7 +20,7 @@ Re-running an audit for the same EARS replaces this file. Commit the prior audit
 **Runs per direction**: {N} (or "{N} → {M} after 2-vs-1 re-run" if the split-result rule fired)
 **Model**: {model ID if recorded}
 **Classification**: {BD-COHERENT | A-ONLY-DRIFT | B-ONLY-DRIFT | BIDIRECTIONAL-DRIFT | INCONSISTENT-BLIND | UNANNOTATABLE}
-**Default Action**: {reconcile-EARS | reconcile-tests | advisory | acknowledged-coherent}
+**Default Action**: {reconcile-EARS | reconcile-tests | advisory | acknowledged-coherent | per finding}
 **Stripping spot-check**: {pass | suspected-leak (overlap X%)}
 
 ## EARS (verbatim)
@@ -99,7 +99,7 @@ One of six codes per `classification-codes.md`. Do not invent codes.
 
 ### `Default Action`
 
-Auto-populated from the Classification → Action table in `classification-codes.md`. It names the first layer the reconciliation changes, after the user's validation where one is needed. A `BIDIRECTIONAL-DRIFT` record's findings are triaged one by one, so each line in Drift findings names its own Action; where they all share one, this field carries it. The user may override in the final summary; override decisions do NOT get written back into this file (the audit is a point-in-time record, not a ticket).
+Auto-populated from the Classification → Action table in `classification-codes.md`. It names the first layer the reconciliation changes, after the user's validation where one is needed. A `BIDIRECTIONAL-DRIFT` record's findings are triaged one by one, so each line in Drift findings names its own Action; where they all share one, this field carries it, and where they differ, it reads `per finding`. The user may override in the final summary; override decisions do NOT get written back into this file (the audit is a point-in-time record, not a ticket).
 
 ### `Stripping spot-check`
 

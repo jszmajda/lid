@@ -2,7 +2,7 @@
 
 Run these checks every time you audit — whether as part of a `/arrow-maintenance` command run or when the ambient skill notices something worth surfacing. When a project-local coherence script is declared under `## LID Tooling` in `CLAUDE.md`, invoke it for the deterministic checks and treat its output as authoritative; otherwise perform in-prompt.
 
-**Incremental mode.** When `audited_sha` is populated for a segment and git history is available, the discovery step (which segments need re-auditing this run) is *project-wide*: `git diff --name-only {min(audited_sha across segments)} HEAD` → map each changed file to its segment via arrow docs' References — only audit those segments. The reliance check (7) also covers every `## Relies on` entry that points into a changed segment, whichever segment holds it, and its search for undeclared reliance covers every use of a changed segment from elsewhere. The per-check scoping below applies *within* each segment selected for audit; it does not replace the top-level incremental discovery.
+**Incremental mode.** When `audited_sha` is populated for a segment and git history is available, the discovery step (which segments need re-auditing this run) is *project-wide*: `git diff --name-only {the oldest audited_sha among the segments} HEAD` → map each changed file to its segment via arrow docs' References — only audit those segments. The reliance check (7) also covers every `## Relies on` entry that points into a changed segment, whichever segment holds it, and its search for undeclared reliance covers every use of a changed segment from elsewhere. The per-check scoping below applies *within* each segment selected for audit; it does not replace the top-level incremental discovery.
 
 ## 1. Reference coherence
 

@@ -5,7 +5,7 @@ description: "Audit coherence across an arrow of intent by running two parallel 
 
 # Bidirectional Differential
 
-This skill runs a bidirectional differential audit on EARS↔code pairs. The audit is **advisory** — findings concentrate human review on specific cases, and acting on an open finding is always user-judged; the audit itself edits nothing. When the audit surfaces drift, the recommended repair path walks the whole arrow: validate intent with the user, then cascade EARS → Tests → Code. Drift the design docs already settle needs no validation; its repair starts at the tests.
+This skill runs a bidirectional differential audit on EARS↔code pairs. The audit is **advisory** — findings concentrate human review on specific cases, and acting on an open finding is always user-judged; the audit edits no design doc, spec, test, or code, and its only writes are its own records. When the audit surfaces drift, the recommended repair path walks the whole arrow: validate intent with the user, then cascade EARS → Tests → Code. Drift the design docs already settle needs no validation; its repair starts at the tests.
 
 ## When to act
 

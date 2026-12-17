@@ -69,7 +69,8 @@ Normal progression: `UNMAPPED → MAPPED → AUDITED → OK`. `AUDITED` means "w
 2. Move relevant references from the original to the new one.
 3. Update both docs to reference each other.
 4. Update `index.yaml` — add the new segment, adjust the original.
-5. Re-point every `## Relies on` entry, and every spec line citing it, whose decision moved to the new segment; then regenerate `blocks` / `blockedBy` from the entries.
+5. Walk every cross-reference to the original — `parent`/`children` links, `merged_into`, `taxonomy`, other arrow docs' References — and point each one that now belongs to the new segment at it, in the same session.
+6. Re-point every `## Relies on` entry, and every spec line citing it, whose decision moved to the new segment; then regenerate `blocks` / `blockedBy` from the entries.
 
 ### Merging segments
 
@@ -77,7 +78,8 @@ Normal progression: `UNMAPPED → MAPPED → AUDITED → OK`. `AUDITED` means "w
 2. Move references from secondary to primary.
 3. Mark secondary in `index.yaml` with `status: MERGED` and `merged_into: {primary-name}`.
 4. Tombstone the secondary's arrow doc (or delete if preferred).
-5. Point every `## Relies on` entry, and every spec line citing it, that names the secondary at the decision's place in the primary; then regenerate `blocks` / `blockedBy` from the entries.
+5. Walk every cross-reference that names the secondary — `parent`/`children` links, `merged_into`, `taxonomy`, other arrow docs' References — and point it at the primary, in the same session.
+6. Point every `## Relies on` entry, and every spec line citing it, that names the secondary at the decision's place in the primary; then regenerate `blocks` / `blockedBy` from the entries.
 
 ### Renaming a segment
 

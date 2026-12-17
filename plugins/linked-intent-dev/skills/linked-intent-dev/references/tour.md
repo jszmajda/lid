@@ -154,7 +154,7 @@ You stay in charge the whole time. You can skip a pause and keep going without r
 
 ## Tour 5 of 5: what you get, and where to go from here
 
-When you change your mind, you change it once, in a design, and the change is carried down through the requirements, tests, and code, because I find everything that change touches by its IDs. Over time, the documents become what you work in, and I build the code from them. My checks only cover what has been written down, so anything left unsaid is still ours to catch together.
+When you change your mind, you change it once, in a design, and the change is carried down through the requirements, tests, and code, because I search for its IDs and for whatever else relies on it. Over time, the documents become what you work in, and I build the code from them. My checks only cover what has been written down, so anything left unsaid is still ours to catch together.
 
 LID costs you more reading before any code exists, mostly at the pauses.
 

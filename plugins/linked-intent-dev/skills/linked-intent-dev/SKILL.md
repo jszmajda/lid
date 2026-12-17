@@ -206,7 +206,7 @@ Two layers at the end of Phase 6.
 
 *Soft-block* means the skill will not consider the change complete until these pass, and surfaces failures clearly. The user can override per the user-is-always-right tenet — LID is not a linter or CI gate. The skill makes the cost visible; the user decides.
 
-When the project declares a coherence-check script under `## LID Tooling` in the instruction file, structural checks may be delegated to that script. The declaration is a `Coherence check:` entry naming the script. Without one, or when the path it names does not exist, perform checks in-prompt.
+When the project declares a coherence-check script under `## LID Tooling` in the instruction file, invoke that script, take its output as authoritative for the checks it performs, and perform the remaining structural checks in-prompt. The declaration is a `Coherence check:` entry naming the script. Without one, or when the path it names does not exist, perform all the checks in-prompt.
 
 **Semantic checks (agent judgment; surfaced, do not block):**
 
@@ -231,7 +231,7 @@ A decision doc lives in the owning node's `decisions/` directory (`docs/intent/<
 
 **Cascade** means: when a change is made at one level of the arrow, the levels *downstream* are reviewed and updated in the same session so adjacent levels stay coherent. An LLD change implies potential spec/test/code changes; an HLD change implies potential LLD/spec/test/code changes.
 
-**Within one arrow segment — one LLD and the specs, tests, and code that cite its EARS IDs — cascade is free.** Update downstream levels in the same session without further confirmation.
+**Within one arrow segment — one LLD, its spec file, and the tests and code whose `@spec` annotations name its EARS IDs — cascade is free.** Update downstream levels in the same session without further confirmation.
 
 **Cascade follows reliance across segments.** A node in another segment that relies on a decision the change alters is part of the change: carry the change through each listed dependent's design doc, specs, tests, and code at the same phases as the change's own levels, without asking whether to propagate it, and write the `## Relies on` entry for reliance you found undeclared. Three kinds of dependent go to the user instead, at the stop where you find them: a dependent whose adjustment is unclear, because the change splits a meaning it relied on or leaves more than one sensible way to follow (a spec fork: leave its specs, tests, and code alone until the user rules, but still declare its reliance); code that depends on something the owner never stated (the user chooses: the owner states it as a decision, or the dependent stops depending on it); and a file no node claims (show its location; ask which node it belongs to). Detail: `references/relies-on.md` § Carrying the cascade.
 

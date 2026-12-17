@@ -57,7 +57,7 @@ Build the review from these sources:
 
 - the instruction file — mode marker, scope declaration if Scoped, directive-block coherence.
 - `docs/high-level-design.md` — section coverage, evidence of active intent vs. boilerplate, presence of implementation detail that belongs downstream.
-- `docs/intent/*.md` — count (one per intent component?), granularity, alignment with HLD architecture, presence of history/changelog residue, presence of `[inferred]` markers in Decisions & Alternatives.
+- `docs/intent/**/*-design.md` — count (one per intent component?), granularity, alignment with HLD architecture, history/changelog residue, `[inferred]` markers in Decisions & Alternatives.
 - the `*-specs.md` files in the `docs/intent/` tree — EARS format compliance, ID uniqueness and namespacing, status-marker usage, scope disambiguation hygiene, `{FEATURE}` prefix traceability to LLDs/HLD.
 - **Sampled** code and test files — `@spec` annotation placement (entry-point convention), coverage of behavioral specs, and the tests `## Relies on` entries name as pins. Do not attempt exhaustive reading; sample strategically.
 - `docs/arrows/index.yaml` and arrow docs when the overlay is present — status markers and drift flags feed cascade-health findings.

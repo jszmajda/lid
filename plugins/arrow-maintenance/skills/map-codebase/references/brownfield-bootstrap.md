@@ -190,7 +190,7 @@ Brownfield-specific guidance:
 
 Once every segment's skeleton LLD and spec file exists, create `docs/arrows/index.yaml` following the schema in [index-schema.md](../../arrow-maintenance/references/index-schema.md). Each leaf segment gets an entry carrying status `MAPPED`, `parent` (its grouping node, or null at the root level), `sampled`, `blocks`/`blockedBy`, and `detail` pointing at its tree-mirrored arrow-doc path; it has not been audited yet. Each grouping (sub-HLD) node gets an entry carrying its `children` list and no `detail`. `taxonomy` records the clusters agreed at reconciliation.
 
-`blocks` and `blockedBy` come from the skeletons' `## Relies on` entries and nothing else: a segment's `blockedBy` lists the segments its entries point to, and its `blocks` lists the segments whose entries point to it.
+`blocks` and `blockedBy` come from the skeletons' `## Relies on` entries and nothing else: a segment's `blockedBy` lists the segments its entries point to, and its `blocks` lists the segments whose entries point to it. Where the entries form a cycle, leave one of its edges out of both lists, name it in the `drift` of the segment it would have blocked, and report the cycle to the user.
 
 ```yaml
 schema_version: 2
