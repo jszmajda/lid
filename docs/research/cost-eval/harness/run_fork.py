@@ -113,6 +113,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--policy", default="diligent", choices=simulator.POLICIES)
     ap.add_argument("--owner-model", default="claude-sonnet-5-5")
     ap.add_argument("--owner-model-config", default=None)
+    ap.add_argument("--key-match-model", default=None, help="the owner's key-match call alone; default: --owner-model")
     ap.add_argument("--round-cap", type=int, default=trajectory.ROUND_CAP)
     ap.add_argument("--turn-timeout", type=int, default=3600)
     ap.add_argument("--lid-repo", type=Path, default=None)
@@ -269,19 +270,21 @@ def clean_target(deps: Deps, image: str, workspace_volume: str) -> None:
                 capture_output=True, text=True)
 
 
-def _role_calls(owner_model: str, costs: list[float]):
-    role = executor.RoleSession(image=ROLE_IMAGE, config_volume=ROLES_VOLUME, model=owner_model,
-                                claude_code_version=CLAUDE_CODE, effort="medium")
+def _role_calls(owner_model: str, costs: list[float], key_match_model: str | None = None):
+    def session(model: str) -> executor.RoleSession:
+        return executor.RoleSession(image=ROLE_IMAGE, config_volume=ROLES_VOLUME, model=model,
+                                    claude_code_version=CLAUDE_CODE, effort="medium")
+    role, key_role = session(owner_model), session(key_match_model or owner_model)
 
-    def call(schema: str):
+    def call(schema: str, on: executor.RoleSession | None = None):
         def run(prompt: str):
-            r = executor.run_role(role, prompt, json_schema=schema)
+            r = executor.run_role(on or role, prompt, json_schema=schema)
             cost = r.usage.reported_cost_usd or 0.0
             costs.append(cost)
             return r.structured, cost
         return run
     return (call(simulator.schema_json()), call(simulator.touch_schema_json()), call(simulator.trim_schema_json()),
-            call(simulator.completion_schema_json()), call(simulator.key_match_schema_json()))
+            call(simulator.completion_schema_json()), call(simulator.key_match_schema_json(), key_role))
 
 
 def main(argv=None, *, deps: Deps | None = None) -> int:
@@ -397,6 +400,7 @@ def main(argv=None, *, deps: Deps | None = None) -> int:
         "arm": arm.name, "seed": args.seed_dir.name, "change": args.change, "repeat": args.repeat, "model": args.model,
         "effort": args.effort, "claude_code": CLAUDE_CODE, "image": image, "policy": args.policy,
         "owner_model": args.owner_model, "replicate": args.replicate, "owner_model_config": asdict(owner_model),
+        "key_match_model": args.key_match_model or args.owner_model,
         "isolation": isolation.record(), "npm_network": npm_network, "window": args.window,
         "lid_release": arm.lid_release, **({"lid_install_sha256": lid_tree} if lid_tree is not None else {}),
         "owner_scope": simulator.FORK_SCOPE,
@@ -408,7 +412,8 @@ def main(argv=None, *, deps: Deps | None = None) -> int:
         "hashes": {"brief": sha256(brief_path), "oracle": sha256(oracle_path), "change_script": sha256(script_path),
                    "owner_items": sha256(items_path), "simulator_template": sha256(simulator.TEMPLATE_PATH),
                    "touch_template": sha256(simulator.TOUCH_TEMPLATE_PATH),
-                   "trim_template": sha256(simulator.TRIM_TEMPLATE_PATH)},
+                   "trim_template": sha256(simulator.TRIM_TEMPLATE_PATH),
+                   "key_match_template": sha256(simulator.KEY_MATCH_TEMPLATE_PATH)},
         "volumes": {"workspace": ws_vol, "config": cfg_vol}, "start_commit": base,
         "started": datetime.now(timezone.utc).isoformat(timespec="seconds"), "changes": {},
     }
@@ -430,7 +435,7 @@ def main(argv=None, *, deps: Deps | None = None) -> int:
     costs: list[float] = []
     ask, touch, trim, check, match = deps.ask, deps.touch, deps.trim, deps.check, deps.match
     if ask is None:
-        ask, touch, trim, check, match = _role_calls(args.owner_model, costs)
+        ask, touch, trim, check, match = _role_calls(args.owner_model, costs, args.key_match_model)
     # Each change forks from the final snapshot, so no earlier change happened: the owner holds the start's narrative
     # and items and this change's own, never another change's.
     owner = simulator.Owner(oracle=oracle, brief=brief, policy=args.policy, replicate=args.replicate, ask=ask,
