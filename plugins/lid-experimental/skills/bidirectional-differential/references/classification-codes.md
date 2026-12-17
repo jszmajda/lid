@@ -35,7 +35,7 @@ Each section gives the decision rule, a worked example, and the default Action.
 
 **Classification**: `A-ONLY-DRIFT`. The code made a legitimate implementation choice the EARS did not pin down.
 
-**Default Action**: `advisory` only when the choice is arbitrary: the design docs (the EARS's LLD and the nodes above it) say nothing about it, and nothing a reader of the EARS would expect pinned down depends on it. Check both before calling it advisory. If the LLD or a node above it speaks to the choice, or the A-runs diverge on something with observable consequences (tie-breaking on equal `createdAt` timestamps, say), the Action is `reconcile-EARS`: the drift is intent the EARS leaves unstated, and it takes the repair path for an open finding. An advisory result is left as is, with a one-line reason.
+**Default Action**: `advisory` only when every choice the A-runs diverge on is arbitrary: the design docs (the EARS's LLD and the nodes above it) say nothing about it, and nothing a reader of the EARS would expect pinned down depends on it. Check both, for each choice, before calling it advisory. If the LLD or a node above it speaks to any of the choices, or the A-runs diverge on something with observable consequences (tie-breaking on equal `createdAt` timestamps, say), the Action is `reconcile-EARS`: the drift is intent the EARS leaves unstated, and it takes the repair path for an open finding. An advisory result is left as is, with a one-line reason.
 
 ---
 
