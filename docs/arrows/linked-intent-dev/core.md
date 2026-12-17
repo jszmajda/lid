@@ -44,12 +44,12 @@ No command stub — the skill is directly invokable as `/linked-intent-dev` per 
 | Phase 5 — Tests First (021) | 1 | 0 | 0 |
 | Phase 6 — Code and Coherence Verification (022–025) | 4 | 0 | 0 |
 | Cascade Discipline (026–035, 096, 140) | 12 | 0 | 0 |
-| Decisions Other Nodes Rely On (097–138, 141, 143–145) | 42 | 4 (098, 100, 108, 144) | 0 |
+| Decisions Other Nodes Rely On (097–138, 141, 143–145) | 46 | 0 | 0 |
 | Bug Fixes and Overrides (036, 037) | 2 | 0 | 0 |
 | Brownfield LLD Content (038) | 1 | 0 | 0 |
-| **Total** | **145** | **4** | **0** |
+| **Total** | **149** | **0** | **0** |
 
-**Summary:** 145 of 149 specs `[x]`; 4 `[ ]`: LID-CORE-098 (what a `## Relies on` entry holds), 100 (no restating in an entry), 108 (how a pinning test is annotated and named), and 144 (pins for reliance on another node's test helpers). `references/relies-on.md` carries the reliance rules. The `[x]` marker is artifact coverage.
+**Summary:** 149 of 149 specs `[x]`. `references/relies-on.md` carries the reliance rules. The `[x]` marker is artifact coverage.
 
 ## Key Findings
 
@@ -59,4 +59,4 @@ No command stub — the skill is directly invokable as `/linked-intent-dev` per 
 
 ## Work Required
 
-Close LID-CORE-098, 100, 108, and 144.
+None.

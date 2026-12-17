@@ -38,8 +38,8 @@ arrows:
     blocks: [alt-model-evals, bidirectional-differential, cascade-recording, lid-coach, maintenance, map-codebase, marketing-site, packaging-checks, review-depth, tour]
     blockedBy: [project-structure]
     detail: linked-intent-dev/core.md
-    next: "Close LID-CORE-098, 100, 108 and 144: the form of a `## Relies on` entry, no restating in it, how a pinning test is annotated and named, and pins for reliance on another node's test helpers."
-    drift: "145 of 149 LID-CORE specs [x] (pure-prose workflow skill, verified mainly by dogfooding, plus 15 scenario evals: the decision-doc offer, the newcomer tour offer, and reliance and cascade); 4 [ ]: LID-CORE-098, 100, 108, 144. The edge core → tour (core shows the tour offer as the tour states it) is left out of blockedBy: it closes a reliance cycle with tour, which explains the workflow."
+    next: "None."
+    drift: "149 of 149 LID-CORE specs [x] (pure-prose workflow skill, verified mainly by dogfooding, plus 15 scenario evals: the decision-doc offer, the newcomer tour offer, and reliance and cascade). The edge core → tour (core shows the tour offer as the tour states it) is left out of blockedBy: it closes a reliance cycle with tour, which explains the workflow."
 
   update-lid:
     status: AUDITED
@@ -87,7 +87,7 @@ arrows:
     blockedBy: [core, project-structure]
     detail: arrow-maintenance/maintenance.md
     next: "Strengthen eval-3's misplaced-EARS assertions: the surfaced-finding and reference-not-flagged clauses pass baselines outright and the no-auto-move clause only stochastically (one baseline run moved the content, another didn't); add assertions for report-vs-state fidelity and for never flipping [x] markers unilaterally."
-    drift: "45 of 45 SCALE-MAINT specs [x] (there is no SCALE-MAINT-038). Suite: 9 evals; eval 8 covers the coverage check on a project with no eval suites (SCALE-MAINT-005); evals 4-7 cover audit checks 7 and 8, marking and carrying drift the design docs settle, and work ordering derived from reliance, with readiness, cycles, and the edges for reliance on a grouping node's decision (SCALE-MAINT-032..044). Iteration-2 (2026-08-08) ran evals 0-3: 15/15 with-skill assertions; its tested_with entry names no effort (PROJ-STRUCT-097). Eval-0's audited_sha assertion requires a git-initialized fixture project; the run harness seeds one."
+    drift: "45 of 45 SCALE-MAINT specs [x] (there is no SCALE-MAINT-038). Suite: 10 evals; eval 9 covers the reliance check's clause for a rule an ancestor states, pinned in each bound node's own tests while the stating node's unpinned entry is no finding (SCALE-MAINT-033); eval 8 covers the coverage check on a project with no eval suites (SCALE-MAINT-005); evals 4-7 cover audit checks 7 and 8, marking and carrying drift the design docs settle, and work ordering derived from reliance, with readiness, cycles, and the edges for reliance on a grouping node's decision (SCALE-MAINT-032..044). Iteration-2 (2026-08-08) ran evals 0-3: 15/15 with-skill assertions; its tested_with entry names no effort (PROJ-STRUCT-097). Eval-0's audited_sha assertion requires a git-initialized fixture project; the run harness seeds one."
 
   map-codebase:
     status: MAPPED
