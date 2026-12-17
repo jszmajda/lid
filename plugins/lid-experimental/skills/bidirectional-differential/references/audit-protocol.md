@@ -115,7 +115,7 @@ Collect each session's output as the B-direction candidate EARS.
 
 ## Step 5 — Compare and classify
 
-Two analyses, in order. Comparison throughout this step is **by behavioral semantics, not text or AST shape**: ask "does this code do the same thing on the same inputs?" and "does this reconstructed EARS describe the same behavior under the same conditions?" — not "are the bytes the same?" Two implementations that look syntactically different but compute the same function on the same domain are equivalent for the audit's purpose. The judgment is the LLM's; the anchor is semantic equivalence.
+Two analyses, in order. Comparison throughout this step is **by behavioral semantics, not text or AST shape**: ask "does this code do the same thing on the same inputs?" and "does this reconstructed EARS describe the same behavior under the same conditions?" — not "are the bytes the same?" Two implementations that differ only in surface form (names, statement order, a loop for a comprehension) are the same implementation for the audit's purpose. One that computes the same function by another approach (another algorithm or data structure: sorting a copy where the real code keeps the top entries in one pass) matches the real code's behavior but makes a different implementation choice, and the between-direction alignment below tells the two apart. The judgment is the LLM's; the anchor is semantic equivalence.
 
 ### Within-direction variance
 
@@ -133,11 +133,11 @@ For B-direction:
 
 ### Between-direction alignment
 
-Convergent A-runs + Convergent B-runs + A matches real code + B matches real EARS → `BD-COHERENT`.
+Convergent A-runs + Convergent B-runs + A matches real code, reaching its behavior the way the real code does + B matches real EARS → `BD-COHERENT`.
 
-Convergent A-runs + Convergent B-runs + A matches real code + B elevates unstated invariants → `B-ONLY-DRIFT`.
+Convergent A-runs + Convergent B-runs + A matches real code's behavior, by whatever approach + B elevates unstated invariants → `B-ONLY-DRIFT`.
 
-Divergent A-runs (all valid) + Convergent B-runs + B matches real EARS → `A-ONLY-DRIFT`.
+Divergent A-runs (all valid) + Convergent B-runs + B matches real EARS → `A-ONLY-DRIFT`. So do A-runs that match the real code's behavior by an approach it doesn't take, whether they agree with each other or not: the EARS leaves that implementation choice open.
 
 A-runs diverge from real code + B-runs diverge from real EARS + correlated drift (A-runs miss what B-runs elevate) → `BIDIRECTIONAL-DRIFT`.
 
