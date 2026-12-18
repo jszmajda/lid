@@ -1,0 +1,9 @@
+M5 true, by arm and change (of n forks)
+                         revised c16    revised c17    released c16   released c17  
+pre-registered codes     7/16           2/10           7/16           3/10          
+narrow, all 52           1/16           1/10           2/16           0/10          
+  of which borderline    0/16           1/10           2/16           0/10          
+rule 7, pre-registered codes: doesn't take
+rule 7, narrow reading on all 52: takes
+agreement with the 18-fork check on its codes: 14 of 18
+pre-registered -> narrow: true->true 4, true->false 15, false->true 0, false->false 33
