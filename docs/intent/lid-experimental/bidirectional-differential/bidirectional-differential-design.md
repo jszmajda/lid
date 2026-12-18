@@ -33,12 +33,14 @@ For each scoped EARS + its `@spec`-annotated code:
 
 The **relationship between A's diff and B's diff** classifies the coherence of the pair. Running N independent sessions per direction (default N=3) catches LLM non-determinism and allows a split-result rule (below).
 
+**Comparing by behavior.** A-runs are compared with the real code, and with each other, by what the code does on the same inputs, not by its text or the approach it takes: two implementations that compute the same function match, whatever algorithm or data structure each uses. An approach counts only where a design doc (the EARS's LLD or a node above it) speaks to it. There it is intent, and A-runs that take another route diverge from the real code even when their output matches.
+
 ### Classification codes
 
 | Code | Meaning | Default action |
 |---|---|---|
 | `BD-COHERENT` | Both directions converge on the real artifact. Intent and code are mutually self-reconstructable. | `acknowledged-coherent` |
-| `A-ONLY-DRIFT` | A-runs diverge from real code; B-runs converge on real EARS. EARS under-pins an arbitrary implementation choice. | `advisory` when the choice is arbitrary: the design docs say nothing about it and nothing a reader would expect pinned depends on it. Otherwise `reconcile-EARS`. |
+| `A-ONLY-DRIFT` | A-runs diverge from real code, in behavior (valid readings of the EARS that behave differently) or in an approach a design doc speaks to; B-runs converge on real EARS. EARS leaves open a choice the code made. | `advisory` when the choice is arbitrary: the design docs say nothing about it and nothing a reader would expect pinned depends on it. Otherwise `reconcile-EARS`. |
 | `B-ONLY-DRIFT` | A-runs converge on real code; B-runs elevate unstated invariants (order-preservation, empty-input behavior). Code encodes intent the EARS doesn't state. | `reconcile-EARS` |
 | `BIDIRECTIONAL-DRIFT` | Both directions disagree with ground truth in correlated ways. Missing sub-decision, operational halo, or decomposition gap. Highest-signal finding. | Triage per finding: possible-bug → `reconcile-EARS`, or `reconcile-tests` where the design docs settle it; latent-refactor-hazard → `reconcile-EARS`; pure-doc → `reconcile-EARS`. |
 | `INCONSISTENT-BLIND` | Within-direction variance too high to classify. EARS is under-specified. | `reconcile-EARS` (refine, re-audit) |
@@ -210,7 +212,7 @@ Each fixture is a self-contained EARS + TypeScript code pair with an expected cl
 1. `BD-COHERENT` — bounded exhaustive matrix. EARS: scoring table with four explicit branches. Code: the literal matrix. Models KWP-SCORE-001.
 2. `BIDIRECTIONAL-DRIFT` — missing sub-decision. EARS: "shall prefer X over Y." Code: `X || Y || ''` then `if (!text) continue;`. Both directions surface empty-string and both-missing sub-decisions. Models KWP-UE-004.
 3. `BIDIRECTIONAL-DRIFT` — operational halo. EARS: four-conjunct filter predicate. Code: predicate plus unconfigured-store short-circuit, pagination loop, partial-results-on-error. B-direction elevates 3+ halo requirements. Models KWP-UE-001.
-4. `A-ONLY-DRIFT` — arbitrary implementation detail. EARS: "k most recently created entries." Code: correct implementation via one particular sort+slice. A-runs invent different valid combinations; B-runs converge.
+4. `A-ONLY-DRIFT` against `BD-COHERENT` — selection approach. Two EARS for "the five (or twenty) most recent entries", each pinning its output fully, whose code picks the entries in one pass with a running buffer. A-runs copy and sort the list instead: the same output. No design doc speaks to one EARS's approach, so it is `BD-COHERENT`; the other's LLD rules sorting out, so the same A-runs make it `A-ONLY-DRIFT` with `reconcile-EARS`.
 5. `B-ONLY-DRIFT` — code has unstated invariant. EARS: "deduplicate a list of IDs." Code: dedupes *and* preserves first-occurrence order *and* is stable on empty input. A-runs produce various dedup implementations; B-runs uniformly elevate order-preservation.
 6. `INCONSISTENT-BLIND` — intentionally vague EARS. "The system shall handle errors gracefully." A-runs diverge wildly on error types and strategies. Recommendation: refine the EARS before re-auditing.
 
@@ -263,6 +265,7 @@ Promotion, retirement, and community feedback are governed by the parent LLD (§
 | Scope selection in conversation | User describes abstractly ("the login flow"); skill interprets to arrows and confirms; user picks EARS explicitly | Skill auto-selects by shape-based priors; skill asks for arrow names directly | Abstract descriptions are how users actually think about their code. The skill has no reliable project-agnostic heuristic for picking EARS targets, so auto-selection would at best match a specific project and at worst mislead; an explicit user selection via a well-built inventory prompt is more honest. |
 | EARS drafted in this LLD | No; deferred to Phase 3 | Draft alongside the LLD | Front-running EARS inverts LID's phase workflow and pre-freezes decisions the Phase 4 edge audit is meant to shape. |
 | Classification code set | 5 coherence codes + `UNANNOTATABLE` signpost | 3-code set (pass/fail/unclear); 8-code finer-grained set | 5 codes map cleanly to distinct reconciliation actions; finer grain would require more discrimination than the differential technique reliably produces. `UNANNOTATABLE` is a separate signpost because negative requirements are out-of-technique, not a classification outcome. |
+| How A-runs are compared with the real code | By behavior; an implementation approach counts only where a design doc speaks to it | By approach as well, so another algorithm for the same behavior is `A-ONLY-DRIFT`; by behavior alone, ignoring design docs | An approach no design doc speaks to is not intent: counting it as drift makes every spec whose rebuilt code happened to use another algorithm a finding, which buries the findings that matter. Ignoring design docs would lose a real check: when an LLD says how the code must work (read once, never sort, the list is huge), A-runs that take another route show the EARS fails to carry that decision. |
 | Tool dependency | `claude -p` only (Claude Code) | Tool-agnostic shell abstraction from day one | The shell abstraction is design overhead for unproven value. Port if the skill earns promotion. |
 | Plugin packaging | Separate plugin `lid-experimental` | Bundled into `linked-intent-dev` | Opt-in installation is the parent LLD's contract for experimental skills. |
 

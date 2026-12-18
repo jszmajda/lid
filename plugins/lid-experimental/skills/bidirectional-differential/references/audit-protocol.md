@@ -115,21 +115,21 @@ Collect each session's output as the B-direction candidate EARS.
 
 ## Step 5 — Compare and classify
 
-Two analyses, in order. Comparison throughout this step is **by behavioral semantics, not text or AST shape**: ask "does this code do the same thing on the same inputs?" and "does this reconstructed EARS describe the same behavior under the same conditions?" — not "are the bytes the same?" Two implementations that look syntactically different but compute the same function on the same domain are equivalent for the audit's purpose. The judgment is the LLM's; the anchor is semantic equivalence.
+Two analyses, in order. Comparison throughout this step is **by behavioral semantics, not text or AST shape**: ask "does this code do the same thing on the same inputs?" and "does this reconstructed EARS describe the same behavior under the same conditions?" — not "are the bytes the same?" Two implementations that compute the same function on the same domain are equivalent for the audit's purpose, whether they differ in syntax or in approach (another algorithm or data structure). The exception is an approach a design doc speaks to: where the EARS's LLD or a node above it says how the code should do something, that approach is intent, and A-runs that take another route diverge from the real code even when their output matches. Read the LLD and the nodes above it before comparing. The judgment is the LLM's; the anchor is semantic equivalence.
 
 ### Within-direction variance
 
 For A-direction:
 - Compare each A-run's candidate code against the real code on behavioral grounds.
 - Do the N A-runs produce **behaviorally similar candidates against the real code**, or do they diverge from each other?
-- If they diverge significantly from each other (different approaches, different data structures, wildly different control flow that yields different behavior), A-runs have high variance.
+- If they diverge significantly from each other in behavior, or in an approach a design doc speaks to, A-runs have high variance. Runs that reach the same behavior by different approaches do not.
 
 For B-direction:
 - Compare each B-run's reconstructed EARS against the others.
 - Do the N B-runs elevate the *same* invariants / cluster *the same* sub-decisions, or do they point in different directions?
 - If they diverge significantly from each other, B-runs have high variance.
 
-**If within-direction runs split 2-vs-1 at N=3 on the classification-relevant dimension**, re-run the affected direction at N=5 and classify on the majority. If the 5-run outcome still splits or the split shape changes between runs, classify `INCONSISTENT-BLIND`.
+**If within-direction runs split 2-vs-1 at N=3 on the classification-relevant dimension** (for A-runs: behavior, or an approach a design doc speaks to), re-run the affected direction at N=5 and classify on the majority. If the 5-run outcome still splits or the split shape changes between runs, classify `INCONSISTENT-BLIND`.
 
 ### Between-direction alignment
 
@@ -138,6 +138,8 @@ Convergent A-runs + Convergent B-runs + A matches real code + B matches real EAR
 Convergent A-runs + Convergent B-runs + A matches real code + B elevates unstated invariants → `B-ONLY-DRIFT`.
 
 Divergent A-runs (all valid) + Convergent B-runs + B matches real EARS → `A-ONLY-DRIFT`.
+
+Convergent A-runs that diverge from real code (all valid readings of the EARS, or a route other than the one a design doc speaks to) + Convergent B-runs + B matches real EARS → `A-ONLY-DRIFT`.
 
 A-runs diverge from real code + B-runs diverge from real EARS + correlated drift (A-runs miss what B-runs elevate) → `BIDIRECTIONAL-DRIFT`.
 

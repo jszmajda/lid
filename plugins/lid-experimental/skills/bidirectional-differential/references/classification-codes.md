@@ -8,7 +8,7 @@ Each section gives the decision rule, a worked example, and the default Action.
 
 ## `BD-COHERENT`
 
-**Decision rule**: Both directions converge on the real artifact. A-runs produce code that matches the real code's behavior; B-runs reconstruct an EARS that matches the real EARS. Intent and code are mutually self-reconstructable.
+**Decision rule**: Both directions converge on the real artifact. A-runs produce code that matches the real code's behavior; B-runs reconstruct an EARS that matches the real EARS. Intent and code are mutually self-reconstructable. A-runs that reach that behavior by another approach (a heap where the code sorts a copy) still match, unless a design doc speaks to the approach (see `A-ONLY-DRIFT`).
 
 **Example**:
 - EARS: *"When scoring an item X against a reference Y, the system shall assign: 3 if A and B; 2 if A and not B; 1 if not A and B; 0 if not A and not B."*
@@ -25,17 +25,17 @@ Each section gives the decision rule, a worked example, and the default Action.
 
 ## `A-ONLY-DRIFT`
 
-**Decision rule**: A-runs diverge from the real code (multiple valid implementations satisfy the EARS); B-runs converge on the real EARS. The EARS under-pins an arbitrary implementation choice, but the drift is not semantic.
+**Decision rule**: A-runs diverge from the real code, in one of two ways: in behavior, where valid readings of the EARS behave differently; or in an approach a design doc (the EARS's LLD or a node above it) speaks to, which the A-runs don't take. B-runs converge on the real EARS. The EARS leaves open a choice the code made; every A-run is a valid reading of it.
 
 **Example**:
 - EARS: *"The system shall return the k most recently created entries from a collection."*
-- Code: `collection.sort((a, b) => b.createdAt - a.createdAt).slice(0, k)`.
-- A-runs: one uses `sort+slice`; one uses a min-heap of size k; one uses `partialSort`; all produce behaviorally-equivalent output.
+- Code: returns the k entries newest first.
+- A-runs: one returns them newest first, one oldest first, one in the collection's order. All three pick the same k entries, one by sorting a copy, one with a heap, one in a single pass.
 - B-runs: all reconstruct *"shall return the k most recently created entries"* (or near-equivalent).
 
-**Classification**: `A-ONLY-DRIFT`. The code made a legitimate implementation choice the EARS did not pin down.
+**Classification**: `A-ONLY-DRIFT`. The EARS leaves the order of the returned entries open, and the A-runs differ on it. How each run picks the entries is not part of the finding: they behave the same there, and no design doc speaks to the approach. Had the LLD said to read the collection once without sorting it, the two runs that sort or heap would diverge from the real code on that too.
 
-**Default Action**: `advisory` only when every choice the A-runs diverge on is arbitrary: the design docs (the EARS's LLD and the nodes above it) say nothing about it, and nothing a reader of the EARS would expect pinned down depends on it. Check both, for each choice, before calling it advisory. If the LLD or a node above it speaks to any of the choices, or the A-runs diverge on something with observable consequences (tie-breaking on equal `createdAt` timestamps, say), the Action is `reconcile-EARS`: the drift is intent the EARS leaves unstated, and it takes the repair path for an open finding. An advisory result is left as is, with a one-line reason.
+**Default Action**: `advisory` only when every choice the A-runs diverge on is arbitrary: the design docs (the EARS's LLD and the nodes above it) say nothing about it, and nothing a reader of the EARS would expect pinned down depends on it. Check both, for each choice, before calling it advisory. If the LLD or a node above it speaks to any of the choices, or something a reader of the EARS would expect pinned down depends on the choice (a caller that shows the entries in the order returned, say), the Action is `reconcile-EARS`: the drift is intent the EARS leaves unstated, and it takes the repair path for an open finding. An advisory result is left as is, with a one-line reason.
 
 ---
 
@@ -46,7 +46,7 @@ Each section gives the decision rule, a worked example, and the default Action.
 **Example**:
 - EARS: *"The system shall deduplicate a list of IDs."*
 - Code: a dedup implementation that *also* preserves first-occurrence order *and* is stable on empty input.
-- A-runs: produce various dedup implementations — some order-preserving, some `Set`-based (unordered), some discarding the empty-input case.
+- A-runs: produce dedup implementations that, like the code, keep the first occurrence of each ID in order and return an empty list for an empty input; one filters through a seen-set, one builds an ordered map.
 - B-runs: uniformly reconstruct *"shall deduplicate a list of IDs while preserving first-occurrence order and returning an empty result for an empty input"*.
 
 **Classification**: `B-ONLY-DRIFT`. Order-preservation and empty-input stability are invariants the code guarantees but the EARS does not state.
