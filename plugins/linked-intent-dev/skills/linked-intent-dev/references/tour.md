@@ -134,7 +134,7 @@ export function trialEnded(signup: Date, now: Date): boolean {
 }
 ```
 
-When the code is done, I check that the tests pass and that every ID in the tests and code points to a real requirement.
+When the code is done, I check that the tests pass and that every ID in the tests and code points to a real requirement, and I reread each level against the one above it to make sure they still agree.
 
 The IDs are mostly for me. When a requirement changes, I search for its ID to find every test and every piece of code that depends on it, even when they're spread across many files in a large codebase. In a project built from this example, the search for `TRIAL-003` finds:
 

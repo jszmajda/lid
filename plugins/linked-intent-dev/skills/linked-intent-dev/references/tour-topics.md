@@ -295,7 +295,7 @@ More detail: the review-depth skill, https://github.com/jszmajda/lid/blob/main/p
 
 The blind-differential experiment checks whether a requirement and its code still say the same thing. It starts two fresh agents, each beginning with none of our conversation. One writes code from the requirement alone. The other reads the code, with its references to the requirement removed, and writes the requirement it thinks the code meets. Comparing the two shows where the requirement and the code have drifted apart: behavior the code has that the requirement never states, or a requirement the code doesn't fully meet.
 
-Its findings are advice for you to judge. When it finds drift, the suggested fix is to settle with you what was meant first, then change the design, the requirement, the tests, and the code, in that order.
+Its findings are advice for you to judge. A choice the requirement leaves open is left as it is when no design document speaks to it and nothing depends on it. When the requirement and its design both already state what the code misses, it calls the finding settled and offers to fix the tests and the code. For any other drift, the suggested fix is to settle with you what was meant first, then change the design, the requirement, the tests, and the code, in that order.
 
 It needs the index that `/arrow-maintenance` keeps, runs only under Claude Code, and costs real API spend, so it starts by asking which requirements you want checked. It's opt-in, part of the `lid-experimental` plugin, and may change or be removed between releases.
 
