@@ -4,7 +4,7 @@ The first `lid-experimental` experiment — audits EARS↔code coherence by spaw
 
 ## Status
 
-**AUDITED** — last audited 2026-06-07 (git SHA `65a143750760`); bootstrapped 2026-04-25. All 24 EXP-BIDIFF specs `[x]`.
+**AUDITED** — last audited 2026-06-07 (git SHA `65a143750760`); bootstrapped 2026-04-25. All 25 EXP-BIDIFF specs `[x]`.
 
 ## References
 
@@ -16,7 +16,7 @@ The first `lid-experimental` experiment — audits EARS↔code coherence by spaw
 - `docs/intent/lid-experimental/lid-experimental-design.md` § Active Experiments / bidirectional-differential (parent container's pointer); § Overlay Artifacts (the layout the audit records follow)
 
 ### EARS
-- `docs/intent/lid-experimental/bidirectional-differential/bidirectional-differential-specs.md` (24 specs, prefix `EXP-BIDIFF-*`)
+- `docs/intent/lid-experimental/bidirectional-differential/bidirectional-differential-specs.md` (25 specs, prefix `EXP-BIDIFF-*`)
 
 ### Tests / Evals
 - `plugins/lid-experimental/skills/bidirectional-differential/evals/evals.json` (5 fixtures: `bd-coherent-bounded-matrix`, `bidirectional-drift-missing-subdecision`, `b-only-drift-unstated-invariant`, `settled-possible-bug-starts-at-tests`, `a-only-drift-advisory-vs-lld-stated-choice`; no run recorded in `tested_with`)
@@ -43,9 +43,9 @@ The first `lid-experimental` experiment — audits EARS↔code coherence by spaw
 
 | Category | Spec range | Implemented | Active gap | Deferred |
 |---|---|---|---|---|
-| All BIDIFF | EXP-BIDIFF-001..025 (no -004) | 24 | 0 | 0 |
+| All BIDIFF | EXP-BIDIFF-001..026 (no -004) | 25 | 0 | 0 |
 
-**Summary:** 24 of 24 specs implemented, including EXP-BIDIFF-023 to 025: a finding's Action names the first layer its repair changes, an `A-ONLY-DRIFT` result is advisory only when the design docs say nothing about any choice the A-runs diverge on and nothing a reader would expect pinned depends on it (and is then left as is, with a reason), and the summary marks the findings the design docs settle; command mode offers to carry their repair as one `linked-intent-dev` change, and ambient mode hands them to the change in progress, which repairs them before it completes.
+**Summary:** 25 of 25 specs implemented, including EXP-BIDIFF-023 to 026: A-runs are compared with the code by behavior, an approach counting only where a design doc speaks to it; a finding's Action names the first layer its repair changes, an `A-ONLY-DRIFT` result is advisory only when the design docs say nothing about any choice the A-runs diverge on and nothing a reader would expect pinned depends on it (and is then left as is, with a reason), and the summary marks the findings the design docs settle; command mode offers to carry their repair as one `linked-intent-dev` change, and ambient mode hands them to the change in progress, which repairs them before it completes.
 
 ## Key Findings
 

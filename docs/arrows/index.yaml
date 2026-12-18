@@ -123,7 +123,7 @@ arrows:
     blockedBy: [core, maintenance, map-codebase, project-structure, update-lid]
     detail: lid-experimental/bidirectional-differential.md
     next: "Run skill-creator evals against the five fixtures."
-    drift: "24 of 24 EXP-BIDIFF specs [x]."
+    drift: "25 of 25 EXP-BIDIFF specs [x]."
 
   review-depth:
     status: MAPPED
