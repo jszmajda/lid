@@ -252,7 +252,8 @@ A change alters a decision when it:
 
 The search covers design docs, spec files, tests, code, and any other project text (configuration, alert rules, queries). It looks for:
 - the changed spec IDs, including any the change retires or renumbers;
-- the decision's distinctive terms: names, field names, values, units, and the owning node's name and heading text;
+- the decision's distinctive terms: names, field names, values and units, and the owning node's name and heading text;
+- each of those values in the other forms a dependent is likely to hold it in: another unit, or a figure computed from it;
 - callers of the code that implements it.
 
 In a project without code or spec files, the search covers what the project has. In any project the agent may leave out generated and vendored paths (installed dependencies, build output), and says so in one line. In a large project it may also leave out terms too common to tell anything apart, and says which. It leaves out nothing else.

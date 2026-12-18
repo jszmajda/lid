@@ -80,7 +80,8 @@ A change alters a decision when it:
 The search covers design docs, spec files, tests, code, and any other project text (configuration, alert rules, queries, prose). It looks for:
 
 - the changed spec IDs, including any the change retires or renumbers;
-- the decision's distinctive terms: names, field names, values, units, and the owning node's name and heading text;
+- the decision's distinctive terms: names, field names, values and units, and the owning node's name and heading text;
+- each of those values in the other forms a dependent is likely to hold it in: another unit, or a figure computed from it (a 30-day window held as 720 hours, say);
 - callers of the code that implements the decision.
 
 Declarations alone are not enough. Reliance that was never declared exists only where it is used, a restated rule carries no ID, and a renumbering breaks a search by ID.
