@@ -153,7 +153,7 @@ Rename and re-parent are the **tooled, atomic restructuring operation** the name
 
 Both `linked-intent-dev` and the `maintenance` skill may be consulted in the same session, and both write to the overlay. The ownership split governs who writes `index.yaml` and the arrow docs when:
 
-- `linked-intent-dev` handles per-change workflow (HLD → LLD → EARS → Tests → Code). When it changes a segment, it also updates that segment's arrow doc and the relevant `index.yaml` entry — status transitions, `next`, `drift`, `audited_sha` on completion — because it already has the segment's context loaded.
+- `linked-intent-dev` handles per-change workflow (HLD → LLD → EARS → Tests → Code). When it changes a segment, it also updates that segment's arrow doc and the relevant `index.yaml` entry — status transitions, `next`, `drift` — because it already has the segment's context loaded. It leaves the audit record (`audited`, `audited_sha`) to the audit: the record says when the segment was last audited, and a change that refreshed it would hide its own edits from the next incremental audit.
 - `arrow-maintenance` (the `maintenance` leaf) handles systematic audit and drift detection across segments, and owns the atomic lifecycle operations. It does not perform change workflows; it observes, reports, and nudges the user toward correction.
 
 Linked-intent-dev is authoritative for *changes*; arrow-maintenance is authoritative for *state of coverage*. They share artifacts but own different questions. Coordination is implicit: both are consulted when their triggers match, and neither overrides the other.
