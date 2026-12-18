@@ -9,7 +9,7 @@ prefix: PKG-CHECK
 
 Users install LID's plugins from `main`, so a merge to `main` ships (HLD § Key Design Decisions / *Code and tests for LID*, test layer 3). The packaging checks confirm, before each merge, that what the plugins ship is well-formed and loads whole on a host that reads it.
 
-They enforce rules `project-structure` owns — the skill and command layout, the frontmatter form, the skill size limits, the version and CHANGELOG rules, and the marketplace manifests — and leave those rules with their owner.
+They enforce rules `project-structure` owns — the skill and command layout, the frontmatter form, the skill size limits, the version and CHANGELOG rules, and the marketplace manifests — and leave those rules with their owner. One check also runs the query for ready work that `arrow-maintenance` ships, against that plugin's readiness rule.
 
 The tool also assembles the shipped workflow doc, so the release step and the check use one recipe.
 
@@ -77,6 +77,12 @@ When a host is found to misread frontmatter in a way these checks do not cover, 
 
 It fails a path that resolves to a file outside `plugins/`, other than the layout paths every LID project has (`docs/high-level-design.md`, `docs/arrows/index.yaml`, `docs/arrows/README.md`). It passes over a paragraph containing the words "LID's own repository", the mark of a passage that applies only there. A made-up example path resolves to nothing and passes, so the check catches pointers into this repository's real tree, not every mention of `docs/`.
 
+**Readiness query.** `arrow-maintenance` ships a `yq` query that lists the segments ready for active work, in its index schema reference and again in the README template a project copies into `docs/arrows/`. Agents run it as written. Some ways of writing it read correctly and still answer wrongly under `yq` v4: looking up each blocker's status inline drops every segment with no blockers and misses an unfinished blocker listed after a finished one. Reading the query cannot catch that, so the check runs it.
+
+- Each of the two files holds exactly one readiness query, the `yq` command over `index.yaml` whose preceding text, back to the previous `yq` command or the top of the file, says "ready for active work". The two match apart from each line's indentation.
+- When `yq` v4 (mikefarah's `yq`) is installed, the check runs the query against a fixture index and fails unless it prints exactly the entries the readiness rule names. The fixture covers each case the rule tells apart: no `blockedBy`, an empty one, blockers all `OK` or `AUDITED`, an unfinished blocker listed first and listed after a finished one, a blocker missing from the index, a grouping node, and entries at `OK`, `OBSOLETE`, and `MERGED`.
+- Without `yq` v4 the query is not run. The static part's result says so, and its state does not change.
+
 ## Host-loading check
 
 The host-loading check loads each plugin the way a host does and observes what the host delivers to the model. It tests host configuration, not model capability: a host that can report its loaded skills without a model is read directly, and a host that cannot runs one model, named in the tool and printed with its result.
@@ -118,7 +124,7 @@ A part with mixed outcomes reports *fail* if any assertion failed; otherwise *er
 Every pull request records a run before it merges. There is no hosted CI: whoever prepares the pull request runs the tool and pastes the one-line result it prints into the pull request's *Packaging checks* line. The line records:
 - the checked commit and its tree hash;
 - the `main` commit it was compared against;
-- each part's state, naming for a static failure which check groups failed (frontmatter, size, versions, structure);
+- each part's state, naming for a static failure which check groups failed (frontmatter, size, versions, structure, queries), and noting when the readiness query was not run;
 - for each host part, the host version, the model where the part runs one, and for Claude Code the isolation used.
 
 A push after the run therefore visibly needs a new one.
@@ -127,7 +133,7 @@ The static part always runs. The host parts run when anything that could change 
 
 On a contributor's pull request, the maintainer owns raising the version, writing the CHANGELOG entry, and regenerating the workflow doc (`project-structure` § *Versions and releases*). A contributor's run may therefore fail only the version checks, and its host parts may be *owed*. The run that gates the merge is the maintainer's, on the final commit, after the version is raised.
 
-The tool's tests run the static checks against fixture files that exercise each failure, with a local fixture repository standing in for the GitHub remote. They run the host parts against stub hosts, as the alternate-model runner's tests do, so the tests need no model, key, or network.
+The tool's tests run the static checks against fixture files that exercise each failure, with a local fixture repository standing in for the GitHub remote. They run the host parts against stub hosts, as the alternate-model runner's tests do, so the tests need no model, key, or network. The tests that run the readiness query use the installed `yq` and are skipped when there is none.
 
 ## Workflow-doc assembly
 
@@ -149,6 +155,7 @@ The release step runs it (`project-structure` § *Versions and releases*), and t
 - The shipped-text check enforces the rule that shipped text names no file of this repository outside `plugins/`, and passes over the layout paths and the paragraphs scoped to LID's own repository that the rule allows (`project-structure` § Skill and command files, *Shipped text works in the user's project*; PROJ-STRUCT-099). Pinned by `test_shipped_text_check_follows_the_rule` in `tools/packaging-checks/test_packaging_checks.py`.
 - The workflow-doc assembly appends the reference files in the order the workflow skill's list of them gives, and removes the section that holds guidance for LID's own repository (`core` § Skill layout, LID-CORE-142). Pinned by `test_assembly_follows_the_core_skill_layout` in `tools/packaging-checks/test_packaging_checks.py`.
 - The assembly leaves out the tour files whose addresses `tour-offer.md` gives, and a check fails when any of them is in the workflow skill's reference list (`tour` § Component Variant, ONB-TOUR-001, ONB-TOUR-003). Pinned by `test_keeps_out_the_tour_files_tour_offer_names` in `tools/packaging-checks/test_packaging_checks.py`.
+- The readiness-query check names as ready the entries `arrow-maintenance`'s readiness rule names (`arrow-maintenance` § index.yaml Schema, *Work ordering and readiness*; SCALE-MAINT-042). Pinned by `test_readiness_check_follows_the_rule` in `tools/packaging-checks/test_packaging_checks.py`.
 - The opencode part runs in the alternate-model eval runner's container, at its pinned opencode version, with the skill loading its staging sets up, through the runner's module interface (`alt-model-evals` § Module interface; ALT-EVAL-API-001–003). Pinned by `test_uses_only_the_runners_stated_interface` and `test_runs_opencode_in_the_runners_container` in `tools/packaging-checks/test_packaging_checks.py`.
 - The Claude Code part loads the plugins with `--plugin-dir` and reads the session's opening event and transcript (Claude Code, by Anthropic: its documentation at code.claude.com/docs; the transcript format is not published). Unpinned; the Claude Code part reports *error* on records it cannot read, so a change to them shows as an error rather than a pass (PKG-CHECK-026).
 - The opencode part reads opencode's report of its loaded skills, and reports the guard and command aliases as known host limits (opencode: its skills documentation at opencode.ai/docs/skills/). Unpinned; the opencode part reports the guard as honored once opencode's report shows it, so a version that starts honoring it changes the result (PKG-CHECK-029).
@@ -171,6 +178,7 @@ The release step runs it (`project-structure` § *Versions and releases*), and t
 | Untagged version | The static checks fail when `main`'s version has no `v<version>` tag | Rely on the release step alone | A project's instruction file links to the workflow doc at the tag of its recorded version, so a missing tag is a broken link for every project recorded at that version. The next pull request's run is the first point a check can see it. |
 | Host parts after a static failure | Run anyway | Stop after the static part, with a state for "not run" | What a host loads from a tree with a known fault still tells the author something — often the same fault, seen from the host's side — and the host parts are cheap. Stopping early would need a seventh state for little gain. |
 | Size limit in bytes | A `SKILL.md` body under 50,000 bytes | 51,200 bytes (opencode's cut) | The hazard is opencode cutting a tool's output past 51,200 bytes, and that output wraps the body in the host's own text, so a body just under the cut would still lose its tail. 50,000 bytes reads `project-structure`'s "under 50 KB" in the way that leaves room for the wrapper. |
+| Readiness query with no `yq` v4 installed | Not run, and the result line says so | Report *error*; ship a `yq` with the tool; check only that the two copies match | The query changes rarely, and the maintainer whose run gates the merge has `yq`. An *error* would block every contributor's run over a tool their change has nothing to do with. The result line records that the query did not run, so a reviewer can see it. Shipping a `yq` adds a platform-specific binary to a Python tool. Matching copies alone pass a wrong query written the same way twice. |
 | Line endings in frontmatter files | A line feed alone | Line feed or carriage return plus line feed | The check exists so a file loads the same on every host. A file saved with carriage returns is a host-by-host risk for no benefit, and every file in the repository uses line feeds. |
 
 ## Open Questions & Future Decisions

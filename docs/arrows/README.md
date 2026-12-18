@@ -18,10 +18,12 @@ HLD → LLDs → EARS → Tests → Code
 2. Query for segments ready for active work — status not `OK`, `OBSOLETE`, or `MERGED`, no `children`, and every `blockedBy` segment `OK` or `AUDITED`:
 
    ```bash
-   yq '.arrows as $a | $a | to_entries | .[]
+   yq '.arrows as $a
+     | [$a | to_entries | .[] | select(.value.status == "OK" or .value.status == "AUDITED") | .key] as $done
+     | $a | to_entries | .[]
      | select(.value.status != "OK" and .value.status != "OBSOLETE" and .value.status != "MERGED")
      | select((.value.children // []) | length == 0)
-     | select([(.value.blockedBy // [])[] | $a[.].status | select(. != "OK" and . != "AUDITED")] | length == 0)
+     | select(((.value.blockedBy // []) - $done) | length == 0)
      | .key' index.yaml
    ```
 

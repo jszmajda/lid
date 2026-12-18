@@ -9,7 +9,8 @@ fetches main from github.com/jszmajda/lid, and runs three parts from the
 export's own copy of this tool:
 
   static       frontmatter, sizes, versions, CHANGELOG, workflow doc, links,
-               manifests, symlink; no model, no host
+               manifests, symlink, and arrow-maintenance's query for ready
+               work (run with yq v4 when installed); no model, no host
   claude-code  loads the plugins into `claude -p` and reads what Claude Code
                recorded: registration, the model's skill listing, delivered
                skill bodies, and the refusal of guarded skills
@@ -32,6 +33,7 @@ import io
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -649,6 +651,133 @@ def tour_reference_findings(tree):
             for name in ("tour.md", "tour-topics.md") if name in listed]
 
 
+# ------------------------------------------------------------ readiness query
+
+ARROW_REFS = "plugins/arrow-maintenance/skills/arrow-maintenance/references/"
+READINESS_FILES = (ARROW_REFS + "index-schema.md", ARROW_REFS + "README-template.md")
+READY_LABEL = "ready for active work"
+READY_EXCLUDED = ("OK", "OBSOLETE", "MERGED")   # statuses never ready (SCALE-MAINT-042)
+READY_FINISHED = ("OK", "AUDITED")              # blocker statuses that count as finished (SCALE-MAINT-042)
+NOT_RUN_NOTE = "readiness query not run: no yq 4"
+
+# One entry for each case the readiness rule tells apart.
+READINESS_FIXTURE = {
+    "done": {"status": "OK"},
+    "audited": {"status": "AUDITED"},
+    "open": {"status": "PARTIAL"},
+    "no-list": {"status": "PARTIAL"},
+    "empty-list": {"status": "MAPPED", "blockedBy": []},
+    "after-finished": {"status": "PARTIAL", "blockedBy": ["done", "audited"]},
+    "unfinished-first": {"status": "PARTIAL", "blockedBy": ["open", "done"]},
+    "unfinished-after": {"status": "PARTIAL", "blockedBy": ["done", "open"]},
+    "missing-blocker": {"status": "PARTIAL", "blockedBy": ["done", "gone"]},
+    "group": {"status": "PARTIAL", "children": ["no-list"]},
+    "obsolete": {"status": "OBSOLETE"},
+    "merged": {"status": "MERGED", "merged_into": "done"},
+}
+
+
+# @spec PKG-CHECK-042
+def ready_entries(arrows):
+    """The entries the readiness rule names: not excluded, not a grouping node, every blocker finished."""
+    done = {k for k, v in arrows.items() if v.get("status") in READY_FINISHED}
+    return [k for k, v in arrows.items()
+            if v.get("status") not in READY_EXCLUDED and not v.get("children")
+            and set(v.get("blockedBy") or []) <= done]
+
+
+# @spec PKG-CHECK-042, PKG-CHECK-043
+def find_yq():
+    """mikefarah's yq at major version 4 on the path, or None."""
+    path = shutil.which("yq")
+    if not path:
+        return None
+    try:
+        out = subprocess.run([path, "--version"], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    text = out.stdout + out.stderr
+    return path if "mikefarah" in text and re.search(r"version v?4\.", text) else None
+
+
+# @spec PKG-CHECK-041
+def readiness_queries(text):
+    """Each yq command over index.yaml whose preceding text, back to the last yq command, names ready work."""
+    lines = text.split("\n")
+    found, since, i = [], 0, 0
+    while i < len(lines):
+        if lines[i].lstrip().startswith("yq "):
+            end = i
+            while end < len(lines) - 1 and not lines[end].rstrip().endswith("index.yaml"):
+                end += 1
+            if READY_LABEL in "\n".join(lines[since:i]):
+                found.append((i + 1, "\n".join(line.lstrip() for line in lines[i:end + 1])))
+            since = i = end + 1
+            continue
+        i += 1
+    return found
+
+
+# @spec PKG-CHECK-042
+def run_readiness_query(command, yq):
+    """Run one readiness query over the fixture index; return the reasons it fails, if any."""
+    try:
+        argv = shlex.split(command)
+    except ValueError as e:
+        return ["cannot be read as a command: %s" % e]
+    if len(argv) != 3 or argv[0] != "yq" or argv[2] != "index.yaml":
+        return ["is not a single `yq '<expression>' index.yaml` command"]
+    with tempfile.TemporaryDirectory() as tmp:
+        Path(tmp, "index.yaml").write_text(yaml.safe_dump({"schema_version": 2, "arrows": READINESS_FIXTURE},
+                                                           sort_keys=False))
+        try:
+            out = subprocess.run([yq, argv[1], "index.yaml"], cwd=tmp, capture_output=True, text=True, timeout=30)
+        except (OSError, subprocess.SubprocessError) as e:
+            return ["yq could not run it: %s" % e]
+    if out.returncode != 0:
+        return ["yq rejects it: %s" % (out.stderr.strip() or "exit %d" % out.returncode)]
+    printed = [line for line in out.stdout.split("\n") if line.strip()]
+    expected = ready_entries(READINESS_FIXTURE)
+    reasons = []
+    missing = [k for k in expected if k not in printed]
+    extra = sorted({k for k in printed if k not in expected})
+    if missing:
+        reasons.append("leaves out %s, which the readiness rule names ready" % ", ".join(missing))
+    if extra:
+        reasons.append("prints %s, which the readiness rule does not name ready" % ", ".join(extra))
+    if not missing and not extra and len(printed) != len(expected):
+        reasons.append("prints an entry more than once")
+    return reasons
+
+
+# @spec PKG-CHECK-041, PKG-CHECK-042, PKG-CHECK-043
+def readiness_findings(tree, yq="find"):
+    """Check arrow-maintenance's query for ready work. Returns (findings, whether yq ran it)."""
+    tree = Path(tree)
+    findings, queries = [], {}
+    for rel in READINESS_FILES:
+        path = tree / rel
+        found = readiness_queries(path.read_text()) if path.exists() else []
+        if len(found) != 1:
+            findings.append(Finding("queries", rel, "holds %d readiness queries (a `yq` command over index.yaml "
+                                    "after the words \"%s\"); it should hold exactly 1" % (len(found), READY_LABEL)))
+            continue
+        queries[rel] = found[0]
+    if len(queries) == 2 and len({q for _, q in queries.values()}) == 2:
+        findings.append(Finding("queries", READINESS_FILES[1], "its readiness query differs from the one in %s"
+                                % READINESS_FILES[0]))
+    if yq == "find":
+        yq = find_yq()
+    if yq is None:
+        return findings, False
+    for command in dict.fromkeys(q for _, q in queries.values()):
+        reasons = run_readiness_query(command, yq)
+        for rel, (line, q) in queries.items():
+            if q == command:
+                findings += [Finding("queries", "%s:%d" % (rel, line), "its readiness query " + r) for r in reasons]
+    return findings, True
+
+
 # ------------------------------------------------------- workflow doc assembly
 
 # @spec PKG-CHECK-036
@@ -1036,7 +1165,7 @@ def report(parts):
             print("%-11s %-12s %s: %s" % (part.name, f.kind(), f.where, f.reason))
 
 
-# @spec PKG-CHECK-002, PKG-CHECK-038
+# @spec PKG-CHECK-002, PKG-CHECK-038, PKG-CHECK-043
 def static_part(tree, main_tree, facts):
     tree = Path(tree)
     findings = []
@@ -1045,6 +1174,8 @@ def static_part(tree, main_tree, facts):
     for path in command_files(tree):
         findings += frontmatter_findings(path, str(path.relative_to(tree)), is_skill=False)
     findings += name_findings(tree) + size_findings(tree) + structure_findings(tree)
+    query_findings, ran = readiness_findings(tree)
+    findings += query_findings
     findings += local_version_findings(tree)
     if facts.get("main") is None:
         findings.append(Finding("versions", "main", "could not fetch main from %s: %s"
@@ -1056,7 +1187,7 @@ def static_part(tree, main_tree, facts):
     else:
         findings += main_version_findings(tree, main_tree, facts.get("changed", []))
         findings += tag_findings(version_of(main_tree), facts.get("main_tagged"))
-    return Part("static", findings)
+    return Part("static", findings, detail="" if ran else NOT_RUN_NOTE)
 
 
 def short_id(value):

@@ -4,7 +4,7 @@ The packaging checks — a maintainer tool, run before every merge to `main`, th
 
 ## Status
 
-**MAPPED** — leaf segment (#86, #87), sampled 2026-10-24, not yet audited. All 38 PKG-CHECK specs implemented; the pull-request process the tool cannot itself verify lives in `project-structure` (`PROJ-STRUCT-070`, `079`).
+**MAPPED** — leaf segment (#86, #87), sampled 2026-10-24, not yet audited. All 42 PKG-CHECK specs implemented; the pull-request process the tool cannot itself verify lives in `project-structure` (`PROJ-STRUCT-070`, `079`).
 
 ## References
 
@@ -15,10 +15,10 @@ The packaging checks — a maintainer tool, run before every merge to `main`, th
 - `docs/intent/packaging-checks/packaging-checks-design.md`
 
 ### EARS
-- `docs/intent/packaging-checks/packaging-checks-specs.md` (39 specs, prefix `PKG-CHECK-*`)
+- `docs/intent/packaging-checks/packaging-checks-specs.md` (42 specs, prefix `PKG-CHECK-*`)
 
 ### Tests
-- `tools/packaging-checks/test_packaging_checks.py` (80 tests) — fixture trees for every static failure, stub Claude Code and opencode hosts, and a local git repository with a bare remote standing in for GitHub. Run: `python3 tools/packaging-checks/test_packaging_checks.py`.
+- `tools/packaging-checks/test_packaging_checks.py` (91 tests) — fixture trees for every static failure, the readiness query run under the installed `yq` (skipped without one), stub Claude Code and opencode hosts, and a local git repository with a bare remote standing in for GitHub. Run: `python3 tools/packaging-checks/test_packaging_checks.py`.
 
 ### Code
 - `tools/packaging-checks/packaging_checks.py` — the tool (Python 3.9+, PyYAML)
@@ -40,19 +40,20 @@ The packaging checks — a maintainer tool, run before every merge to `main`, th
 |---|---|---|---|---|
 | What a run checks | PKG-CHECK-001, 002, 038 | 3 | 0 | 0 |
 | Static checks: frontmatter, size, versions, repository structure, shipped text | PKG-CHECK-003–020, 040 | 19 | 0 | 0 |
+| Static checks: readiness query | PKG-CHECK-041–043 | 3 | 0 | 0 |
 | Host loading: Claude Code | PKG-CHECK-021–026 | 6 | 0 | 0 |
 | Host loading: opencode | PKG-CHECK-027–029 | 3 | 0 | 0 |
 | Results and the record | PKG-CHECK-030–034 | 5 | 0 | 0 |
 | Workflow-doc assembly | PKG-CHECK-036, 039 | 2 | 0 | 0 |
 | Tests | PKG-CHECK-037 | 1 | 0 | 0 |
-| **Total** | | **38** | **0** | **0** |
+| **Total** | | **42** | **0** | **0** |
 
 ## Key Findings
 
 1. **The Claude Code part catches #86 on `main`.** Run against `main` before this change, it fails with the stub's description in the model's listing, the guarded `map-codebase` listed and not refused, and both slash invocations delivering the stub's body.
 2. **Both hosts record what they loaded.** Claude Code's session transcript holds the skill listing and the delivered skill text; opencode reports its loaded skills with their content. Only the guard's refusal needs a model to act.
 3. **Claude Code's transcript format is undocumented.** A Claude Code version that changes it makes the part report *error*, not *pass*; the check is updated then.
-4. **Reliance, pinned where a test can reach it.** The checks follow `core`'s skill layout (`test_assembly_follows_the_core_skill_layout`), the files `tour-offer.md` names (`test_keeps_out_the_tour_files_tour_offer_names`), `project-structure`'s skill size and line limits (PROJ-STRUCT-092; `test_size_check_follows_the_skill_limits`) and its rule on shipped text (PROJ-STRUCT-099; `test_shipped_text_check_follows_the_rule`), and the alternate-model runner's module interface (`test_uses_only_the_runners_stated_interface`, `test_runs_opencode_in_the_runners_container`); the rules `project-structure` states only in sentences are unpinned. `project-structure` relies on this segment too (the check command and result line), which makes a cycle; the edge project-structure → packaging-checks is left out of the lists.
+4. **Reliance, pinned where a test can reach it.** The checks follow `core`'s skill layout (`test_assembly_follows_the_core_skill_layout`), the files `tour-offer.md` names (`test_keeps_out_the_tour_files_tour_offer_names`), `project-structure`'s skill size and line limits (PROJ-STRUCT-092; `test_size_check_follows_the_skill_limits`) and its rule on shipped text (PROJ-STRUCT-099; `test_shipped_text_check_follows_the_rule`), `arrow-maintenance`'s readiness rule (SCALE-MAINT-042; `test_readiness_check_follows_the_rule`), and the alternate-model runner's module interface (`test_uses_only_the_runners_stated_interface`, `test_runs_opencode_in_the_runners_container`); the rules `project-structure` states only in sentences are unpinned. `project-structure` relies on this segment too (the check command and result line), which makes a cycle; the edge project-structure → packaging-checks is left out of the lists.
 
 ## Work Required
 

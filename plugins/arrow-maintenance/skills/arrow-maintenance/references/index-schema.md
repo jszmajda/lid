@@ -60,18 +60,25 @@ Agents query this file with `yq`, or read it directly for small projects. Exampl
 
 ```bash
 # Find segments ready for active work
-yq '.arrows as $a | $a | to_entries | .[]
+yq '.arrows as $a
+  | [$a | to_entries | .[] | select(.value.status == "OK" or .value.status == "AUDITED") | .key] as $done
+  | $a | to_entries | .[]
   | select(.value.status != "OK" and .value.status != "OBSOLETE" and .value.status != "MERGED")
   | select((.value.children // []) | length == 0)
-  | select([(.value.blockedBy // [])[] | $a[.].status | select(. != "OK" and . != "AUDITED")] | length == 0)
+  | select(((.value.blockedBy // []) - $done) | length == 0)
   | .key' index.yaml
 
-# Find segments needing work
-yq '.arrows | to_entries | .[] | select(.value.status != "OK" and .value.status != "OBSOLETE") | .key' index.yaml
+# Find segments needing work, whether or not their blockers are finished
+yq '.arrows | to_entries | .[]
+  | select(.value.status != "OK" and .value.status != "OBSOLETE" and .value.status != "MERGED")
+  | select((.value.children // []) | length == 0)
+  | .key' index.yaml
 
 # Get next action for a segment
 yq '.arrows["auth"].next' index.yaml
 ```
+
+The query for ready work collects the finished segments first and subtracts them from each `blockedBy`. Looking up each blocker's status inline (`$a[.]`) reads the same but answers wrongly in `yq` v4: it drops every segment with no blockers, and misses an unfinished blocker listed after a finished one.
 
 ## Schema extensions
 

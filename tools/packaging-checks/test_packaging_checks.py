@@ -54,6 +54,40 @@ def skill_md(name, description, body="Body.\n", extra=""):
     return '---\nname: %s\ndescription: "%s"\n%s---\n\n%s' % (name, description, extra, body)
 
 
+GOOD_READY_QUERY = """yq '.arrows as $a
+  | [$a | to_entries | .[] | select(.value.status == "OK" or .value.status == "AUDITED") | .key] as $done
+  | $a | to_entries | .[]
+  | select(.value.status != "OK" and .value.status != "OBSOLETE" and .value.status != "MERGED")
+  | select((.value.children // []) | length == 0)
+  | select(((.value.blockedBy // []) - $done) | length == 0)
+  | .key' index.yaml"""
+
+# Looks each blocker's status up inline: drops entries with no blockers, misses an unfinished second blocker.
+INLINE_READY_QUERY = """yq '.arrows as $a | $a | to_entries | .[]
+  | select(.value.status != "OK" and .value.status != "OBSOLETE" and .value.status != "MERGED")
+  | select((.value.children // []) | length == 0)
+  | select([(.value.blockedBy // [])[] | $a[.].status | select(. != "OK" and . != "AUDITED")] | length == 0)
+  | .key' index.yaml"""
+
+
+def schema_doc(query):
+    return ("# index.yaml Schema\n\nA segment is ready for active work when its blockers are done.\n\n"
+            "```bash\n# Find segments ready for active work\n%s\n\n# Find segments needing work\n"
+            "yq '.arrows | to_entries | .[] | .key' index.yaml\n```\n" % query)
+
+
+def readme_doc(query):
+    indented = "\n".join("   " + line for line in query.split("\n"))
+    return ("# docs/arrows/\n\n1. Load `index.yaml`.\n2. Query for segments ready for active work:\n\n"
+            "   ```bash\n%s\n   ```\n\n3. Load the arrow doc.\n" % indented)
+
+
+def write_readiness_docs(root, schema_query=GOOD_READY_QUERY, readme_query=None):
+    refs = Path(root) / pc.ARROW_REFS
+    write(refs / "index-schema.md", schema_doc(schema_query))
+    write(refs / "README-template.md", readme_doc(readme_query or schema_query))
+
+
 def changelog(version, earlier=("1.4.0",), top_extra=""):
     entries = ["## [%s] — 2026-10-24\n\n### Fixed\n- A fix.\n%s" % (version, top_extra)]
     for v in earlier:
@@ -85,6 +119,7 @@ def build_tree(root, version="1.4.0", earlier=("1.4.0",), stamp=None, top_extra=
           pc.assemble_workflow_doc(core / "skills" / "linked-intent-dev", stamp or version))
     write(root / "plugins" / "arrow-maintenance" / "skills" / "arrow-maintenance" / "SKILL.md",
           skill_md("arrow-maintenance", "Audit the overlay."))
+    write_readiness_docs(root)
     exp = root / "plugins" / "lid-experimental"
     write(exp / "skills" / "bidirectional-differential" / "SKILL.md",
           skill_md("bidirectional-differential", "Audit coherence."))
@@ -502,6 +537,135 @@ class StructureTest(TreeCase):
                          [str(Path(pc.CORE_SKILL) / "references" / "lld-templates.md") + ":4"])
 
 # ------------------------------------------------------- workflow doc assembly
+
+HAS_YQ4 = pc.find_yq() is not None
+
+
+class ReadinessQueryTest(TreeCase):
+    def query_findings(self, yq="find"):
+        findings, ran = pc.readiness_findings(self.tree) if yq == "find" else pc.readiness_findings(self.tree, yq=yq)
+        return [f for f in findings if f.group == "queries"], ran
+
+    def test_matching_copies_pass_apart_from_indentation(self):
+        # @spec PKG-CHECK-041
+        found, _ = self.query_findings(yq=None)
+        self.assertEqual(found, [], self.reasons(found))
+
+    def test_copies_that_differ_fail(self):
+        # @spec PKG-CHECK-041
+        write_readiness_docs(self.tree, GOOD_READY_QUERY, GOOD_READY_QUERY.replace('"AUDITED"', '"MAPPED"'))
+        found, _ = self.query_findings(yq=None)
+        self.assertTrue(any("differ" in f.reason for f in found), self.reasons(found))
+
+    def test_each_file_holds_exactly_one_readiness_query(self):
+        # @spec PKG-CHECK-041
+        refs = self.tree / pc.ARROW_REFS
+        write(refs / "README-template.md", "# docs/arrows/\n\nNo query here.\n")
+        found, _ = self.query_findings(yq=None)
+        self.assertTrue(any(f.where.endswith("README-template.md") for f in found), self.reasons(found))
+        write_readiness_docs(self.tree)
+        write(refs / "index-schema.md", schema_doc(GOOD_READY_QUERY) + "\nAlso ready for active work:\n\n```bash\n"
+              + GOOD_READY_QUERY + "\n```\n")
+        found, _ = self.query_findings(yq=None)
+        self.assertTrue(any(f.where.endswith("index-schema.md") and "2" in f.reason for f in found),
+                        self.reasons(found))
+
+    def test_fixture_covers_each_case_the_rule_tells_apart(self):
+        # @spec PKG-CHECK-042
+        arrows = pc.READINESS_FIXTURE
+        lists = [v.get("blockedBy") for v in arrows.values()]
+        finished = {k for k, v in arrows.items() if v["status"] in pc.READY_FINISHED}
+        self.assertTrue(any(v.get("blockedBy") is None and not v.get("children") and v["status"] not in
+                            pc.READY_EXCLUDED for v in arrows.values()), "no entry without blockedBy")
+        self.assertIn([], lists, "no entry with an empty blockedBy")
+        self.assertTrue(any(l and set(l) <= finished and {arrows[b]["status"] for b in l} == {"OK", "AUDITED"}
+                            for l in lists), "no entry whose blockers are OK and AUDITED")
+        self.assertTrue(any(l and len(l) > 1 and l[0] in arrows and l[0] not in finished for l in lists),
+                        "no entry with an unfinished blocker listed first")
+        self.assertTrue(any(l and len(l) > 1 and l[0] in finished and l[-1] in arrows and l[-1] not in finished
+                            for l in lists), "no entry with an unfinished blocker after a finished one")
+        self.assertTrue(any(l and any(b not in arrows for b in l) for l in lists), "no missing blocker")
+        self.assertTrue(any(v.get("children") for v in arrows.values()), "no grouping node")
+        for status in ("OK", "OBSOLETE", "MERGED"):
+            self.assertIn(status, {v["status"] for v in arrows.values()}, "no entry at %s" % status)
+        self.assertEqual(sorted(pc.ready_entries(arrows)),
+                         ["after-finished", "audited", "empty-list", "no-list", "open"])
+
+    @unittest.skipUnless(HAS_YQ4, "needs mikefarah yq v4")
+    def test_correct_query_passes(self):
+        # @spec PKG-CHECK-042
+        found, ran = self.query_findings()
+        self.assertTrue(ran)
+        self.assertEqual(found, [], self.reasons(found))
+
+    @unittest.skipUnless(HAS_YQ4, "needs mikefarah yq v4")
+    def test_inline_lookup_query_fails(self):
+        # @spec PKG-CHECK-042
+        write_readiness_docs(self.tree, INLINE_READY_QUERY)
+        found, ran = self.query_findings()
+        self.assertTrue(ran)
+        text = self.reasons(found)
+        for name in ("no-list", "empty-list", "unfinished-after"):
+            self.assertIn(name, text)
+
+    def test_without_yq_the_query_is_not_run_and_the_state_holds(self):
+        # @spec PKG-CHECK-043
+        write_readiness_docs(self.tree, INLINE_READY_QUERY)
+        found, ran = self.query_findings(yq=None)
+        self.assertFalse(ran)
+        self.assertEqual(found, [], self.reasons(found))
+        with mock.patch.object(pc, "find_yq", return_value=None):
+            static = pc.static_part(self.tree, None, {"main": None})
+        self.assertIn("readiness query not run", static.detail)
+        self.assertFalse([f for f in static.findings if f.group == "queries"])
+
+    def test_a_yq_that_is_not_mikefarahs_v4_is_not_used(self):
+        # @spec PKG-CHECK-043
+        bin_dir = self.tmp / "bin"
+        write(bin_dir / "yq", "#!/bin/sh\necho 'yq 3.4.3'\n")
+        os.chmod(bin_dir / "yq", 0o755)
+        with mock.patch.dict(os.environ, {"PATH": str(bin_dir)}):
+            self.assertIsNone(pc.find_yq())
+
+
+class ReadinessRuleRelianceTest(unittest.TestCase):
+    """The readiness-query check relies on `arrow-maintenance`'s readiness rule (`arrow-maintenance` § index.yaml
+    Schema, *Work ordering and readiness*; SCALE-MAINT-042). This reads the statuses the rule excludes and the
+    statuses it counts as finished from that bullet, and checks the entries the check names as ready against
+    them."""
+
+    DEPENDENT = "The readiness-query check (packaging-checks, PKG-CHECK-042)"
+
+    def owner_rule(self):
+        design = (REPO_ROOT / "docs/intent/arrow-maintenance/arrow-maintenance-design.md").read_text()
+        bullet = re.search(r"^- \*\*Ready for work\.\*\*(.*)$", design, re.M)
+        self.assertTrue(bullet, "the arrow-maintenance design has no *Ready for work* bullet, which %s relies on"
+                        % self.DEPENDENT)
+        excluded = re.search(r"its status is not ((?:`[A-Z]+`,? (?:or )?)+)", bullet.group(1))
+        finished = re.search(r"every segment in its `blockedBy` is ((?:`[A-Z]+`(?: or )?)+)", bullet.group(1))
+        self.assertTrue(excluded and finished, "the *Ready for work* bullet no longer names the excluded and "
+                        "finished statuses in words %s can read" % self.DEPENDENT)
+        self.assertIn("an entry with `children`", bullet.group(1), "the bullet no longer marks a grouping node "
+                      "by its `children`, as %s does" % self.DEPENDENT)
+        return (set(re.findall(r"`([A-Z]+)`", excluded.group(1))), set(re.findall(r"`([A-Z]+)`", finished.group(1))))
+
+    def test_readiness_check_follows_the_rule(self):
+        # @spec PKG-CHECK-042
+        excluded, finished = self.owner_rule()
+        arrows = pc.READINESS_FIXTURE
+        done = {k for k, v in arrows.items() if v["status"] in finished}
+        expected = sorted(k for k, v in arrows.items() if v["status"] not in excluded and not v.get("children")
+                          and set(v.get("blockedBy") or []) <= done)
+        self.assertEqual(sorted(pc.ready_entries(arrows)), expected,
+                         "%s names different entries as ready than the rule does" % self.DEPENDENT)
+
+    @unittest.skipUnless(HAS_YQ4, "needs mikefarah yq v4")
+    def test_the_shipped_readiness_query_passes(self):
+        # @spec PKG-CHECK-041, PKG-CHECK-042
+        findings, ran = pc.readiness_findings(REPO_ROOT)
+        self.assertTrue(ran)
+        self.assertEqual([(f.where, f.reason) for f in findings], [])
+
 
 class AssemblyTest(unittest.TestCase):
     def test_reproduces_the_shipped_doc(self):
@@ -1156,6 +1320,14 @@ class OpencodePartTest(unittest.TestCase):
 
 
 # ------------------------------------------------------------- result line
+
+class ReadinessNoteTest(unittest.TestCase):
+    def test_line_notes_a_readiness_query_not_run(self):
+        # @spec PKG-CHECK-033, PKG-CHECK-043
+        static = pc.Part("static", [], detail=pc.NOT_RUN_NOTE)
+        line = pc.result_line({"commit": "a", "tree": "b", "main": "c"}, [static])
+        self.assertIn("static: pass (readiness query not run: no yq 4)", line)
+
 
 class ReportTest(unittest.TestCase):
     def test_every_finding_is_printed_with_where_and_reason(self):

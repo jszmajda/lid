@@ -83,7 +83,7 @@ arrows:
     sampled: 2026-04-25
     audited: null
     audited_sha: null
-    blocks: [bidirectional-differential, review-depth, tour]
+    blocks: [bidirectional-differential, packaging-checks, review-depth, tour]
     blockedBy: [core, project-structure]
     detail: arrow-maintenance/maintenance.md
     next: "Strengthen eval-3's misplaced-EARS assertions: the surfaced-finding and reference-not-flagged clauses pass baselines outright and the no-auto-move clause only stochastically (one baseline run moved the content, another didn't); add assertions for report-vs-state fidelity and for never flipping [x] markers unilaterally."
@@ -236,10 +236,10 @@ arrows:
     audited: null
     audited_sha: null
     blocks: []
-    blockedBy: [alt-model-evals, core, project-structure, tour]
+    blockedBy: [alt-model-evals, core, maintenance, project-structure, tour]
     detail: packaging-checks.md
     next: null
-    drift: "39 of 39 PKG-CHECK specs [x]; 80 tests. PR-process obligations live in project-structure (PROJ-STRUCT-070, 079)."
+    drift: "42 of 42 PKG-CHECK specs [x]; 91 tests. PR-process obligations live in project-structure (PROJ-STRUCT-070, 079)."
 
   cascade-recording:
     status: MAPPED

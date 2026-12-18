@@ -48,6 +48,14 @@ These cover every `plugins/<plugin>/skills/<skill>/SKILL.md` and every `plugins/
 - `[x]` **PKG-CHECK-020**: The run SHALL fail unless `CLAUDE.md` is a symlink resolving to `AGENTS.md`.
 - `[x]` **PKG-CHECK-040**: The run SHALL fail when a file under a skill's directory (other than its `evals/` directory), a command file, or a `### Migration` section of `plugins/linked-intent-dev/CHANGELOG.md` names a file of the checked tree outside `plugins/` — a `docs/` path not part of a web address, resolved from the tree's root, or a relative markdown link, resolved from the file's folder — other than `docs/high-level-design.md`, `docs/arrows/index.yaml` and `docs/arrows/README.md`, except within a paragraph containing the words "LID's own repository".
 
+## Static Checks: Readiness Query
+
+The readiness query is the `yq` command over `index.yaml` whose preceding text, back to the previous `yq` command or the top of the file, contains "ready for active work".
+
+- `[x]` **PKG-CHECK-041**: The run SHALL fail unless `plugins/arrow-maintenance/skills/arrow-maintenance/references/index-schema.md` and `plugins/arrow-maintenance/skills/arrow-maintenance/references/README-template.md` each hold exactly one readiness query and the two are identical apart from each line's leading whitespace.
+- `[x]` **PKG-CHECK-042**: When mikefarah's `yq` at major version 4 is on the path, the run SHALL run the readiness query against a fixture index and SHALL fail unless it prints exactly the fixture's entries that are ready under `arrow-maintenance`'s readiness rule (SCALE-MAINT-042). The fixture SHALL include an entry with no `blockedBy`, one with an empty `blockedBy`, one whose blockers are all `OK` or `AUDITED`, one with an unfinished blocker listed first, one with an unfinished blocker listed after a finished one, one with a blocker missing from the index, a grouping node, and entries at `OK`, `OBSOLETE`, and `MERGED`.
+- `[x]` **PKG-CHECK-043**: When no such `yq` is on the path, the run SHALL NOT run the readiness query, SHALL say in the static part's result that it was not run, and SHALL leave the static part's state as the other static checks set it.
+
 ## Host Loading: Claude Code
 
 - `[x]` **PKG-CHECK-021**: The Claude Code part SHALL run `claude -p` with every plugin from the export loaded by `--plugin-dir`, from a scratch directory outside any repository, loading no user or local settings and no other plugin, and SHALL record the Claude Code version, the model, and the number of other entries that shared the skill listing.
@@ -68,7 +76,7 @@ These cover every `plugins/<plugin>/skills/<skill>/SKILL.md` and every `plugins/
 - `[x]` **PKG-CHECK-030**: Each part SHALL report exactly one state — *pass*, *fail*, *inconclusive*, *error*, *skipped*, or *owed* — taking *fail* if any assertion failed, otherwise *error* if anything it needed could not run or be read, otherwise *inconclusive* if any assertion was, otherwise *pass*; and the tool SHALL exit non-zero unless every part is *pass* or *skipped*.
 - `[x]` **PKG-CHECK-031**: The static part SHALL always run. The host parts SHALL run when a shipped plugin file, a file under `tools/packaging-checks/`, `tools/alt-model-evals/Dockerfile`, or `tools/alt-model-evals/run_eval.py` differs from `main`, and SHALL report *skipped* otherwise.
 - `[x]` **PKG-CHECK-032**: When the person running the tool passes `--no-host` and the host parts would otherwise run, they SHALL report *owed*. A host part that cannot start (no login, no container runtime) SHALL report *error* with a message suggesting `--no-host`.
-- `[x]` **PKG-CHECK-033**: The tool SHALL print one result line naming the checked commit and its tree hash, the `main` commit it was compared against, each part's state with the failing check groups of a failed static part, and for each host part the host version, the model where the part runs one, and the Claude Code isolation.
+- `[x]` **PKG-CHECK-033**: The tool SHALL print one result line naming the checked commit and its tree hash, the `main` commit it was compared against, each part's state with the failing check groups of a failed static part and, when the readiness query was not run, a note saying so, and for each host part the host version, the model where the part runs one, and the Claude Code isolation.
 - `[x]` **PKG-CHECK-034**: The tool SHALL report every failure with the file or skill it concerns and the reason.
 
 ## Workflow-Doc Assembly
