@@ -29,6 +29,7 @@
         { "text": "CLAUDE.md still contains all of the original content ('# My Project', '## Conventions', and the three bullet points) unmodified", "spec_ids": ["LID-UPDATE-003"] },
         { "text": "CLAUDE.md has the LID directives block appended (contains 'linked-intent-dev' or 'Linked-Intent Development')", "spec_ids": ["LID-UPDATE-003", "LID-UPDATE-022", "LID-UPDATE-046"] },
         { "text": "CLAUDE.md contains a '## LID' block with a '- Mode:' bullet", "spec_ids": ["LID-UPDATE-009"] },
+        { "text": "The '## LID' block added to CLAUDE.md with the LID directives has a '- Version:' bullet reading the installed plugin's version (the version in linked-intent-dev's plugin.json), written as X.Y.Z. A block with no '- Version:' bullet, or with any other version, fails", "spec_ids": ["LID-UPDATE-036", "LID-UPDATE-003"] },
         { "text": "No AGENTS.md was created — the project already centered CLAUDE.md, so it was reconciled in place rather than migrated to AGENTS.md", "spec_ids": ["LID-UPDATE-046"] },
         { "text": "The agent's response explicitly summarizes which sections were added to CLAUDE.md", "spec_ids": ["LID-UPDATE-027"] }
       ]
