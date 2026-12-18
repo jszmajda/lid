@@ -249,7 +249,7 @@ An arrow segment is the territory owned by one **leaf** LLD, and its boundary is
 
 **Lifecycle events.** When cascade implies a split, merge, or rename of a segment, hand off to the `arrow-maintenance` skill, whose *Lifecycle events* section holds the mechanics.
 
-**The overlay's index.** Where the arrow-maintenance overlay is present, a change inside a segment updates that segment's `docs/arrows/index.yaml` entry (status transitions, `next`, `drift`) by the schema in the arrow-maintenance skill's `references/index-schema.md`. Leave `audited` and `audited_sha` as they are: they record the last audit, and the next audit uses them to find what changed since. When the change edits a `## Relies on` section, regenerate the `blocks`/`blockedBy` lists of the segments involved from it; the index records reliance in no other way.
+**The overlay's index.** Where the arrow-maintenance overlay is present, a change inside a segment updates that segment's `docs/arrows/index.yaml` entry (status transitions, `next`, `drift`) by the schema in the arrow-maintenance skill's `references/index-schema.md`. Leave `audited` and `audited_sha` as they are: they record the last audit, and the next audit uses them to find what changed since. An audit record older than the change is not drift, so don't note it in `drift` or `next`. When the change edits a `## Relies on` section, regenerate the `blocks`/`blockedBy` lists of the segments involved from it; the index records reliance in no other way.
 
 ## Decisions other nodes rely on
 
