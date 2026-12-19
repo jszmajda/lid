@@ -159,7 +159,7 @@ arrows:
     parent: onboarding
     detail: onboarding/marketing-site.md
     next: "Close the 11 active ONB-SITE gaps, notably ONB-SITE-009 (README/Quickstart cascade) and the build-time checks -026/-027/-028/-029."
-    drift: "104 of 115 ONB-SITE specs [x]; 11 [ ]: the README/Quickstart cascade (009), Start-page length (012), README duplication (023), build-time checks (026-029), and process specs (033-036). The edge marketing-site → cascade-recording (the home page embeds the published take) is left out of blockedBy: it closes a reliance cycle with cascade-recording, whose trial project holds the lines the home page quotes. blockedBy also holds research and examples-showcase, edges no declared reliance implies that run against those segments' declared reliance on this one."
+    drift: "105 of 116 ONB-SITE specs [x]; 11 [ ]: the README/Quickstart cascade (009), Start-page length (012), README duplication (023), build-time checks (026-029), and process specs (033-036). The edge marketing-site → cascade-recording (the home page embeds the published take) is left out of blockedBy: it closes a reliance cycle with cascade-recording, whose trial project holds the lines the home page quotes. blockedBy also holds research and examples-showcase, edges no declared reliance implies that run against those segments' declared reliance on this one."
 
   research:
     status: MAPPED

@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{% if title %}{{ title }} — {% endif %}{{ site.title }}</title>
     <meta name="description" content="{{ description or site.description }}" />
-    <!-- Typefaces from Bunny Fonts, a no-tracking service. @spec ONB-SITE-030, ONB-SITE-130 -->
+    <!-- Typefaces from Bunny Fonts, a no-tracking service, in its own syntax (family=name:400,700|name:400). @spec ONB-SITE-030, ONB-SITE-130, ONB-SITE-142 -->
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin />
-    <link rel="stylesheet" href="https://fonts.bunny.net/css?family=geologica:wght@400;500;600;700;800&family=spline-sans-mono:wght@400;500;600&display=swap" />
+    <link rel="stylesheet" href="https://fonts.bunny.net/css?family=geologica:400,500,600,700,800|spline-sans-mono:400,500,600,700&display=swap" />
     <link rel="stylesheet" href="{{ '/assets/css/main.css' | url }}?v={{ buildId }}" />
     <!-- @spec ONB-SITE-126 -->
     <link rel="icon" href="{{ '/assets/favicon.svg' | url }}" type="image/svg+xml" />
