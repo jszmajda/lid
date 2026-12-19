@@ -115,6 +115,30 @@ describe("structure and navigation", () => {
     assert.match(css, /--mono:\s*"Spline Sans Mono"/);
   });
 
+  // @spec ONB-SITE-142
+  it("requests each typeface at regular, bold, and every weight the style sheet sets for it", () => {
+    const named = { normal: 400, bold: 700 };
+    const weightsIn = (rule) => [...rule.matchAll(/font-weight:\s*(\d{3}|normal|bold)\b|font:\s*(\d{3})\b/g)].map((m) => named[m[1]] ?? Number(m[1] ?? m[2]));
+    const sans = new Set([400, 700]), mono = new Set([400, 700]);
+    for (const [rule] of css.matchAll(/[^{}]*\{[^{}]*\}/g)) {
+      for (const weight of weightsIn(rule)) {
+        sans.add(weight);
+        if (/var\(--mono\)/.test(rule)) mono.add(weight);
+      }
+    }
+    for (const page of Object.values(html)) {
+      const href = page.match(/href="(https:\/\/fonts\.bunny\.net\/css\?[^"]+)"/)[1].replace(/&amp;/g, "&");
+      // Bunny Fonts' own syntax: family=name:400,700|name:400,700. It ignores Google Fonts' wght@ form.
+      const requested = Object.fromEntries(new URL(href).searchParams.get("family").split("|").map((part) => {
+        const [name, weights = ""] = part.split(":");
+        return [name, new Set(weights.split(",").map(Number))];
+      }));
+      for (const [name, needed] of [["geologica", sans], ["spline-sans-mono", mono]]) {
+        for (const weight of needed) assert.ok(requested[name]?.has(weight), `${name} at ${weight} is not requested`);
+      }
+    }
+  });
+
   // @spec ONB-SITE-131
   it("signs every footer with the icon, the author, the license, and the segment's docs", () => {
     for (const page of Object.values(html)) {
