@@ -124,6 +124,7 @@ Status markers: `[x]` implemented · `[ ]` active gap · `[D]` deferred
 - `[x]` **ONB-SITE-128**: On screens narrower than 900 CSS pixels, the navigation SHALL collapse its page links into a button labeled Menu that opens a list of the links, and the button SHALL work without JavaScript.
 - `[x]` **ONB-SITE-129**: The primary Install action SHALL render as an orange pill with ink text, and the secondary action beside it as an outlined pill.
 - `[x]` **ONB-SITE-130**: The site SHALL set headings and text in Geologica and code, file paths, and drawing labels in Spline Sans Mono.
+- `[ ]` **ONB-SITE-142**: The site SHALL request from its font service Geologica at weights 400, 700, and every weight its style sheet sets, and Spline Sans Mono at weights 400, 700, and every weight its style sheet sets in a rule that uses Spline Sans Mono.
 - `[x]` **ONB-SITE-131**: Every page's footer SHALL show the flush-cut L icon, the author's name, the license, and links to this segment's design doc and specs.
 - `[x]` **ONB-SITE-132**: At a screen width of 360 CSS pixels, no page SHALL scroll horizontally.
 
