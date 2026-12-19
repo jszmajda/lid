@@ -238,7 +238,7 @@ The newcomer tour's five steps and its topics as one page, at `/tour`, and one o
 
 **The look: content as linked nodes.** The site carries the logo's idea into its layout. Content sits in rounded nodes on a quiet neutral ground, and the logo's pointer joins things that lead to one another: the bullets of the hero framing, the path links, the reader's way through a sequence. Outside the rings drawing and the showcase's tree drawings, orange appears as a fill in only three places, the logo, the icon, and the primary Install button; elsewhere it is the pointer glyph. Inside the rings drawing, orange marks the built code and anything that is changing; inside a tree drawing, it marks built specs. Text is the logo's brown-black ink in the light theme and a warm off-white in the dark theme, with neutrals biased slightly warm to sit beside the orange.
 
-**Type.** Geologica, a geometric sans whose sturdy shapes sit well beside the logo's letters, for headings and text; Spline Sans Mono for code, file paths, and the drawing's labels. Both load from Bunny Fonts (`ONB-SITE-030`), with system fallbacks for first paint.
+**Type.** Geologica, a geometric sans whose sturdy shapes sit well beside the logo's letters, for headings and text; Spline Sans Mono for code, file paths, and the drawing's labels. Both load from Bunny Fonts (`ONB-SITE-030`) at every weight the site sets in them, with system fallbacks for first paint, so the browser never fakes a bolder weight by thickening a lighter one.
 
 **Buttons.** The primary action is an orange pill with ink text; the secondary action is an outlined pill. Pills are kept for actions, and no content node is a pill, so a button never reads as part of a drawing.
 
