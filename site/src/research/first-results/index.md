@@ -1,13 +1,18 @@
 ---
 title: "What LID costs, and what it buys: first results"
 date: 2026-11-24
-status: pilot
 summary: "Pilot runs on four projects: LID cost 3.3 to 5.8 times as much per change as a bare agent and showed the owner 5 to 12 times as many words. It was ahead on building what was asked, level on not breaking other parts of a system, and untested over a project's long life."
 tested:
   lid: "1.4.6"
   agent: "Claude Code 2.1.323"
   model: "Claude Sonnet 5.5, medium effort"
 records: "https://github.com/jszmajda/lid/tree/main/docs/research/cost-eval"
+depth:
+  baseline: { meets: yes, says: "Against a bare agent" }
+  preregistered: { meets: no, says: "Not pre-registered" }
+  runs: { meets: no, says: "3 runs or fewer a comparison" }
+  projects: { meets: no, says: "4 projects; cost holds, builds mixed" }
+  held_out: { meets: "not recorded", says: "Held out not recorded" }
 ---
 
 Every number here comes from pilot runs of LID 1.4.6, in Claude Code 2.1.323 on Claude Sonnet 5.5. The cost ratios came out much the same on every project. The differences in what each approach built show which way things point, but they rest on three runs or fewer per comparison, so none of them is a precise measurement.

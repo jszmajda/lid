@@ -11,5 +11,6 @@ const researchDir = () => process.env.LID_RESEARCH_DIR || join(srcDir, "research
 export default function () {
   const today = process.env.LID_RESEARCH_TODAY;
   const reports = loadReports(researchDir(), today ? { today } : {});
-  return { reports };
+  // @spec ONB-RESEARCH-004: Evidence, then Leads, each keeping the newest-first order.
+  return { reports, evidence: reports.filter((r) => r.kind === "Evidence"), leads: reports.filter((r) => r.kind === "Lead") };
 }
