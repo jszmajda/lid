@@ -14,7 +14,7 @@ The research section is the part of the site that publishes studies of what LID 
 
 The section is a child of the `onboarding` sub-HLD and inherits its reader, its voice, and its rule for content the site presents. It sits on the site that the `marketing-site` segment owns: that segment owns the navigation, the visual identity, the copy register, and the build; this one owns the research index, the report pages, and the entry format a report arrives in.
 
-**Who owns a report's words.** A report belongs to the study that produced it. Under the parent's rule for content the site presents, the site never edits or paraphrases a report, and the site's copy register does not apply to it. The study's authors change a report by changing its entry. The site's own words in this section are the index's heading and lede, which follow the copy register.
+**Who owns a report's words.** A report belongs to the study that produced it. Under the parent's rule for content the site presents, the site never edits or paraphrases a report, and the site's copy register does not apply to it. The study's authors change a report by changing its entry: a report added, revised, or superseded is content within this design and walks no arrow, and a revision updates `revised`. The site's own words in this section are the index's heading and lede, which follow the copy register.
 
 **What a report claims.** A report makes empirical claims: what the study measured when LID was used. Those claims trace to the study's own records, which each report links to, not to an HLD section. Because a measurement only holds for what was tested, every report states the LID version, the coding agent, the model, and the date of its runs, and the page shows them beside the title.
 
@@ -60,6 +60,8 @@ An entry is one folder, `site/src/research/<slug>/`, whose name is the report's 
 | `tested` | yes | `{lid, agent, model}`: the LID version, the coding agent and its version, and the model and effort, as plain strings shown exactly as written. |
 | `records` | yes | A public URL for the study's records: its folder in `lid-research-records` when it has one, otherwise its notebook. |
 
+When a study's records move, the report's `records` link is updated in the same change.
+
 ## Rules the Build Enforces
 
 **Any rule below that an entry breaks fails the site's build,** with a message naming the entry and the rule.
@@ -91,12 +93,10 @@ This segment is a content artifact, verified as the parent's other children are:
 - **Review:** the maintainer reviews each report before it merges, for privacy (a report quotes no material its study keeps private) and for the claims rule (every number traces to the study's records).
 - **By eye**, in both themes and at phone width: the index, a report's page, and a wide table.
 
-## Cascade
+## Relies on
 
-- **The parent sub-HLD's reader, voice, claims rule, or presentation rule changes:** this segment's pages are reviewed.
-- **`marketing-site` changes its navigation, visual identity, or copy register:** the research pages follow. Adding this section adds Research to the site's top-level navigation, which `marketing-site` owns.
-- **A report is added, revised, or superseded:** no cascade; reports are content within this design. A revision updates `revised`.
-- **A study's records move:** the report's `records` link is updated in the same change.
+- The research pages sit in the site's navigation as its Research page, take its visual identity, and are built by its build (`marketing-site` § Site Structure, § Page: Research, § Visual identity, § Tech Stack; ONB-SITE-019, ONB-SITE-020, ONB-SITE-125–132). Unpinned.
+- The site's copy register binds the index's heading and lede (`marketing-site` § Audience, *Copy register*; ONB-SITE-068–071). Unpinned.
 
 ## Decisions & Alternatives
 

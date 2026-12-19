@@ -1,7 +1,9 @@
 // Content for the Tour page, read at build time from the newcomer tour's own
 // files in the linked-intent-dev plugin, so the page and the in-agent tour
 // share one source. The site renders the marked regions and leaves out the
-// parts marked as making sense only inside the agent.
+// parts marked as making sense only inside the agent. The markers it reads
+// (regions, agent-only parts, topic anchors, step headings) are the tour's
+// decisions, ONB-TOUR-130–133.
 // @spec ONB-SITE-073, ONB-SITE-074, ONB-SITE-077, ONB-SITE-079, ONB-SITE-080
 
 import { readFileSync } from "node:fs";

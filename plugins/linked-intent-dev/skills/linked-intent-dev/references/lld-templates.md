@@ -21,7 +21,7 @@ Implementation status is tracked in:
 
 The template below is used for both greenfield LLDs (authored before implementation) and brownfield LLDs (reverse-engineered from existing code). There is no separate brownfield template. What varies is the *content's starting state*:
 
-- **Brownfield Decisions & Alternatives** rows carry `[inferred]` in the Rationale column when the decision was observed in code rather than authored by the user. As the user confirms or refutes the inference in subsequent sessions, the `[inferred]` marker is removed and the rationale is written out.
+- **Brownfield Decisions & Alternatives** rows carry `[inferred]` in the Rationale column when the decision was inferred from code rather than found written down; a decision whose intent a comment, doc, or commit message states plainly needs no marker. As the user confirms or refutes the inference in subsequent sessions, the `[inferred]` marker is removed and the rationale is written out.
 - **Brownfield Open Questions & Future Decisions** holds observed-but-unexplained behaviors and technical debt discovered during reconnaissance. These migrate into Decisions, into specs, or into a planned remediation as the user engages with the code.
 - **Brownfield Major sections** may describe current state alongside intended behavior when the two differ — flag divergence explicitly rather than pretending the code matches intent.
 
@@ -34,7 +34,7 @@ Every node is a **directory** under `/docs/intent/`, named for the node. A leaf 
 - `docs/intent/payment-processing-pipeline/payment-processing-pipeline-design.md`
 - `docs/intent/offline-sync-strategy/offline-sync-strategy-design.md`
 
-**The directory layout mirrors the design tree's structure (node-as-folder).** A sub-HLD `foo` is the directory `docs/intent/…/foo/` holding `foo-design.md` plus a child directory per child — e.g. the `arrow-maintenance` sub-HLD is `docs/intent/arrow-maintenance/arrow-maintenance-design.md` with child directories `maintenance/` (holding `maintenance-design.md` + `maintenance-specs.md`) and `map-codebase/`. A leaf and a sub-HLD have the same shape, distinguished only by whether the folder holds a `-specs.md` (leaf) or child directories (sub-HLD). When a leaf promotes into a sub-HLD, its `-specs.md` goes away — the EARS move down into the new leaf children — and child directories appear beside its `-design.md`. Directory and file names are human-readable and need not equal the EARS prefix; each node's `prefix:` frontmatter carries it (see the EARS syntax reference). Decision docs follow `references/decision-doc-template.md`.
+**The directory layout mirrors the design tree's structure (node-as-folder).** A sub-HLD `foo` is the directory `docs/intent/…/foo/` holding `foo-design.md` plus a child directory per child — e.g. a `billing` sub-HLD is `docs/intent/billing/billing-design.md` with child directories `invoicing/` (holding `invoicing-design.md` + `invoicing-specs.md`) and `payments/`. A leaf and a sub-HLD have the same shape, distinguished only by whether the folder holds a `-specs.md` (leaf) or child directories (sub-HLD). When a leaf promotes into a sub-HLD, its `-specs.md` goes away — the EARS move down into the new leaf children — and child directories appear beside its `-design.md`. Directory and file names are human-readable and need not equal the EARS prefix; each node's `prefix:` frontmatter carries it (see the EARS syntax reference). Decision docs follow `references/decision-doc-template.md`.
 
 ## Standard Structure
 
@@ -71,10 +71,33 @@ This table is the sanctioned home for rejected alternatives and why they were tr
 ### Deferred
 1. Decision to make during implementation
 
+## Relies on
+
+- (what this node does with the decision) (`owning-node` § Heading in its design doc, OWNER-SPEC-ID). Pinned by `test_name` in `path/to/test`. *(or: Unpinned.)*
+
 ## References
 
+- Intent this node inherits from its ancestors, including rules an ancestor states for a class of nodes that binds it
 - Related docs, external resources
 ```
+
+**`## Relies on`** lists each decision this node relies on that another node owns, one entry per decision. A node relies on a decision whenever something in it is changed, behaves differently, or comes out otherwise because of that decision: code that computes with a value, tests that use another node's test helpers, prose written in a voice another node defines. Each entry names the owning node, points to the decision by the heading it sits under in the owner's design doc together with the owner's spec IDs where they exist (for an owner with nodes beneath it, the descendants' spec IDs that carry the decision out), says in one line what this node does with it, and names the test that pins it or says it is unpinned. An owner outside the repository is named with where its decision is published. Rules for the section:
+
+- Include it only when it has an entry.
+- Point to the decision; never restate its content, so a change at the owner has one place to land.
+- Rely only on what the owner's design doc and specs state, never on its code.
+- Intent from ancestors goes in References, not here.
+- Keep no list of the nodes that rely on this one, in this doc or anywhere else: each dependent declares its own reliance.
+
+```markdown
+## Relies on
+
+- Alerting reads the sync failure count from each log record (`logging` § Log record format, LOG-FMT-003). Pinned by `test_alert_follows_logged_failure_count` in `tests/alerting/test_rules.py`.
+```
+
+The workflow skill's `references/relies-on.md` gives the full rules, including how entries stay true and how reliance is pinned in a test.
+
+**Test helpers for other nodes.** A node whose design offers test helpers for other nodes' tests to use states, under a heading of its own, what each helper does, and checks in its own tests that each does what it states. Other nodes' tests rely on them through that statement.
 
 ## When to Use Narrative vs Structured Format
 

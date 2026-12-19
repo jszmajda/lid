@@ -39,11 +39,13 @@ def section(src, name):
     return src[start:src.index("<!-- /section:%s -->" % name, start)]
 
 
+QUOTE_CARD = r'<figure class="file"><figcaption>([^<]+)</figcaption>\s*<pre>(.*?)</pre></figure>'
+
+
 def page_quotes():
     """The lines each narrowing card quotes, by the file path its caption shows."""
     quotes = {}
-    pattern = r'<figure class="file"><figcaption>([^<]+)</figcaption>\s*<pre>(.*?)</pre></figure>'
-    for path, pre in re.findall(pattern, section(page_source(), "narrowing"), re.S):
+    for path, pre in re.findall(QUOTE_CARD, section(page_source(), "narrowing"), re.S):
         text = html.unescape(re.sub(r"<[^>]+>", "", pre))
         quotes.setdefault(path, []).extend(line.strip() for line in text.splitlines() if line.strip())
     return quotes
@@ -53,6 +55,44 @@ def plain_lines(text):
     """A Markdown file's lines without status markers or bold, as the page renders them."""
     text = re.sub(r"`\[[ xD]\]` ", "", text).replace("**", "")
     return {line.strip() for line in text.splitlines()}
+
+
+DIRECTIVES_TEMPLATE = REPO_ROOT / "plugins/linked-intent-dev/skills/update-lid/references/agents-md-template.md"
+
+
+def level_two_sections(text):
+    """A Markdown file's `## ` sections in order, as (heading, body) pairs; deeper headings stay in the body."""
+    sections = []
+    for part in re.split(r"(?m)^(?=## )", text):
+        if part.startswith("## "):
+            heading, _, body = part.partition("\n")
+            sections.append((heading.strip(), body.strip()))
+    return sections
+
+
+def directives_update_lid_writes(mode, version, overlay, declined):
+    """The sections update-lid's template writes into an instruction file, filled with the project's mode and
+    version and with the template's include rules applied: the `## LID Scope` section only in Scoped mode, the
+    overlay's navigation row only when `docs/arrows/` exists, the decline bullet only after a decline, and no
+    `## LID Tooling` section for a project with no tooling to declare."""
+    template = DIRECTIVES_TEMPLATE.read_text().split("\n---\n", 1)[1]
+    sections = []
+    for heading, body in level_two_sections(template):
+        if (heading == "## LID Scope" and mode != "Scoped") or heading == "## LID Tooling":
+            continue
+        lines = []
+        for line in body.splitlines():
+            if line.startswith("- Workflow doc: declined"):
+                if not declined:
+                    continue
+                line = re.sub(r"\s*\*\(.*\)\*$", "", line)
+            if line.startswith("| Arrow of intent overlay |") and not overlay:
+                continue
+            lines.append(line)
+        body = "\n".join(lines).replace("{Full|Scoped}", mode)
+        body = body.replace("{linked-intent-dev plugin version}", version).replace("{Version}", version)
+        sections.append((heading, body))
+    return sections
 
 
 class TrialProject(unittest.TestCase):
@@ -65,19 +105,39 @@ class TrialProject(unittest.TestCase):
 
     # @spec ONB-REC-002
     def test_every_quoted_line_appears_in_the_project(self):
+        """Pins the trial project's reliance on the home page's narrowing explainer (`marketing-site`
+        § Page: Home, § Markup read from the page source; ONB-SITE-101, ONB-SITE-102, ONB-SITE-104,
+        ONB-SITE-141): every file the explainer quotes, at the path its caption gives, holds each line
+        quoted from it."""
         quotes = page_quotes()
-        self.assertEqual(set(quotes), {"docs/high-level-design.md", "docs/intent/trial/trial-design.md",
-                                       "docs/intent/trial/trial-specs.md", "tests/trial.test.ts"})
+        self.assertTrue(quotes, "the home page's narrowing explainer quotes no file (marketing-site § Markup "
+                                "read from the page source, ONB-SITE-141)")
+        narrowing = section(page_source(), "narrowing")
+        self.assertEqual(len(re.findall(QUOTE_CARD, narrowing, re.S)), narrowing.count("<figure class=\"file\""),
+                         "a card in the home page's narrowing explainer isn't read as a quote; its markup has "
+                         "changed (marketing-site § Markup read from the page source, ONB-SITE-141)")
         for path, lines in quotes.items():
+            self.assertTrue(lines, "the home page's narrowing explainer quotes %s but no line of it" % path)
+            self.assertTrue((TRIAL_APP / path).is_file(),
+                            "The trial project (cascade-recording, ONB-REC-002) has no %s, which the home "
+                            "page's narrowing explainer quotes" % path)
             have = plain_lines((TRIAL_APP / path).read_text())
             for line in lines:
-                self.assertIn(line, have, "%s: %s" % (path, line))
+                self.assertIn(line, have, "The trial project's %s (cascade-recording, ONB-REC-002) lacks a line "
+                                          "the home page's narrowing explainer quotes from it: %s" % (path, line))
 
     # @spec ONB-REC-003
     def test_types_the_change_the_page_shows(self):
+        """Pins the recorder's reliance on the home page's change explainer (`marketing-site` § Page: Home,
+        § Markup read from the page source; ONB-SITE-107, ONB-SITE-141): a take types the request the
+        explainer's first bubble shows."""
         bubble = re.search(r'<div class="bubble"><span class="who">[^<]*</span><p>(.*?)</p>',
                            section(page_source(), "change"), re.S)
-        self.assertEqual(rec.REQUEST, html.unescape(bubble.group(1)))
+        self.assertIsNotNone(bubble, "the home page's change explainer has no request bubble (marketing-site "
+                                     "§ Markup read from the page source, ONB-SITE-141)")
+        self.assertEqual(rec.REQUEST, html.unescape(bubble.group(1)),
+                         "A take (cascade-recording, ONB-REC-003) types a request other than the one the home "
+                         "page's change explainer shows")
 
     # @spec ONB-REC-004
     def test_sets_up_lid_at_the_shipped_version(self):
@@ -88,6 +148,35 @@ class TrialProject(unittest.TestCase):
         self.assertIn("- Version: %s" % shipped, block)
         self.assertTrue((TRIAL_APP / "CLAUDE.md").is_symlink())
         self.assertEqual(os.readlink(TRIAL_APP / "CLAUDE.md"), "AGENTS.md")
+
+    # @spec ONB-REC-004
+    def test_carries_the_directives_update_lid_writes(self):
+        """Pins the trial project's reliance on the LID directives `update-lid` writes into an instruction file
+        (`update-lid` § Instruction-file anchor, § Mode interaction, § Workflow-doc vendoring and sync,
+        § Arrow-maintenance coordination, § Memory→intent directive; LID-UPDATE-003, LID-UPDATE-009,
+        LID-UPDATE-025, LID-UPDATE-032, LID-UPDATE-036, LID-UPDATE-047, LID-UPDATE-048, LID-UPDATE-050): the
+        trial project's AGENTS.md carries each section the skill's template writes, filled with the mode and
+        version its own `## LID` block records."""
+        self.maxDiff = None
+        agents = (TRIAL_APP / "AGENTS.md").read_text()
+        have = level_two_sections(agents)
+        lid = dict(have).get("## LID", "")
+        mode = re.search(r"(?m)^- Mode: (.+)$", lid)
+        version = re.search(r"(?m)^- Version: (.+)$", lid)
+        self.assertTrue(mode and version, "The trial project's AGENTS.md (cascade-recording, ONB-REC-004) records "
+                                          "no mode or version in its `## LID` block")
+        expected = directives_update_lid_writes(mode.group(1).strip(), version.group(1).strip(),
+                                                overlay=(TRIAL_APP / "docs/arrows").exists(),
+                                                declined=bool(re.search(r"(?m)^- Workflow doc: declined", lid)))
+        template_headings = {heading for heading, _ in level_two_sections(DIRECTIVES_TEMPLATE.read_text())}
+        self.assertEqual([heading for heading, _ in expected],
+                         [heading for heading, _ in have if heading in template_headings],
+                         "The trial project's AGENTS.md (cascade-recording, ONB-REC-004) carries other sections "
+                         "than the ones update-lid's template writes for it")
+        for heading, body in expected:
+            self.assertEqual(body, dict(have)[heading],
+                             "The trial project's AGENTS.md (cascade-recording, ONB-REC-004) differs in its %s "
+                             "section from the directives update-lid's template writes" % heading)
 
     # @spec ONB-REC-005
     def test_tests_run_with_vitest_and_pass(self):
@@ -811,6 +900,7 @@ class WhatATakeLeaves(unittest.TestCase):
         self.assertEqual(saved["claude_code_version"], "2.1.321 (Claude Code)")
         self.assertEqual((saved["model"], saved["effort"]), ("claude-opus-5-5", "medium"))
         self.assertEqual(saved["lid_version"], shipped)
+        self.assertEqual(saved["request"], rec.REQUEST)
         self.assertEqual(saved["stops"], [{"at": 1.0, "reply": "approved"}])
         self.assertAlmostEqual(saved["real_length"], 6.0)
         self.assertAlmostEqual(saved["retimed_length"], 4.5)

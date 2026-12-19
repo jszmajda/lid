@@ -10,14 +10,17 @@ container runtime, or network is needed.
 """
 
 # @spec PKG-CHECK-037
+import ast
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent.parent
@@ -51,6 +54,40 @@ def skill_md(name, description, body="Body.\n", extra=""):
     return '---\nname: %s\ndescription: "%s"\n%s---\n\n%s' % (name, description, extra, body)
 
 
+GOOD_READY_QUERY = """yq '.arrows as $a
+  | [$a | to_entries | .[] | select(.value.status == "OK" or .value.status == "AUDITED") | .key] as $done
+  | $a | to_entries | .[]
+  | select(.value.status != "OK" and .value.status != "OBSOLETE" and .value.status != "MERGED")
+  | select((.value.children // []) | length == 0)
+  | select(((.value.blockedBy // []) - $done) | length == 0)
+  | .key' index.yaml"""
+
+# Looks each blocker's status up inline: drops entries with no blockers, misses an unfinished second blocker.
+INLINE_READY_QUERY = """yq '.arrows as $a | $a | to_entries | .[]
+  | select(.value.status != "OK" and .value.status != "OBSOLETE" and .value.status != "MERGED")
+  | select((.value.children // []) | length == 0)
+  | select([(.value.blockedBy // [])[] | $a[.].status | select(. != "OK" and . != "AUDITED")] | length == 0)
+  | .key' index.yaml"""
+
+
+def schema_doc(query):
+    return ("# index.yaml Schema\n\nA segment is ready for active work when its blockers are done.\n\n"
+            "```bash\n# Find segments ready for active work\n%s\n\n# Find segments needing work\n"
+            "yq '.arrows | to_entries | .[] | .key' index.yaml\n```\n" % query)
+
+
+def readme_doc(query):
+    indented = "\n".join("   " + line for line in query.split("\n"))
+    return ("# docs/arrows/\n\n1. Load `index.yaml`.\n2. Query for segments ready for active work:\n\n"
+            "   ```bash\n%s\n   ```\n\n3. Load the arrow doc.\n" % indented)
+
+
+def write_readiness_docs(root, schema_query=GOOD_READY_QUERY, readme_query=None):
+    refs = Path(root) / pc.ARROW_REFS
+    write(refs / "index-schema.md", schema_doc(schema_query))
+    write(refs / "README-template.md", readme_doc(readme_query or schema_query))
+
+
 def changelog(version, earlier=("1.4.0",), top_extra=""):
     entries = ["## [%s] — 2026-10-24\n\n### Fixed\n- A fix.\n%s" % (version, top_extra)]
     for v in earlier:
@@ -82,6 +119,7 @@ def build_tree(root, version="1.4.0", earlier=("1.4.0",), stamp=None, top_extra=
           pc.assemble_workflow_doc(core / "skills" / "linked-intent-dev", stamp or version))
     write(root / "plugins" / "arrow-maintenance" / "skills" / "arrow-maintenance" / "SKILL.md",
           skill_md("arrow-maintenance", "Audit the overlay."))
+    write_readiness_docs(root)
     exp = root / "plugins" / "lid-experimental"
     write(exp / "skills" / "bidirectional-differential" / "SKILL.md",
           skill_md("bidirectional-differential", "Audit coherence."))
@@ -450,7 +488,184 @@ class StructureTest(TreeCase):
         self.assertEqual(pc.structure_findings(self.tree), [])
 
 
+    def test_shipped_text_names_no_repository_file(self):
+        # @spec PKG-CHECK-040
+        write(self.tree / "docs/intent/billing/billing-design.md", "# Billing\n")
+        write(self.tree / "docs/decisions/why.md", "# Why\n")
+        ref = self.tree / pc.CORE_SKILL / "references" / "lld-templates.md"
+        write(ref, "# LLD\n\nSee `docs/intent/billing/billing-design.md` § Lifecycle.\n\n"
+                   "- One.\n- Rationale in [the decision](../../../../../docs/decisions/why.md).\n")
+        command = self.tree / "plugins/lid-experimental/commands/differential-audit.md"
+        write(command, '---\ndescription: "Run the differential audit."\n---\n\nSee docs/decisions/why.md.\n')
+        log = self.tree / pc.CHANGELOG
+        write(log, log.read_text().replace("### Fixed\n- A fix.\n",
+              "### Fixed\n- A fix (docs/decisions/why.md).\n\n### Migration (v1.4 → v1.5)\n\n"
+              "- Read docs/intent/billing/billing-design.md first.\n", 1))
+        found = [f for f in pc.structure_findings(self.tree) if f.group == "structure"]
+        where = " | ".join(f.where for f in found)
+        self.assertIn(str(Path(pc.CORE_SKILL) / "references" / "lld-templates.md") + ":3", where)
+        self.assertIn(str(Path(pc.CORE_SKILL) / "references" / "lld-templates.md") + ":6", where)
+        self.assertIn("plugins/lid-experimental/commands/differential-audit.md:5", where)
+        migration = [f for f in found if f.where.startswith(pc.CHANGELOG)]
+        self.assertEqual(len(migration), 1, self.reasons(found))
+        self.assertIn("docs/intent/billing/billing-design.md", migration[0].reason)
+
+    def test_shipped_text_allows_what_the_rule_allows(self):
+        # @spec PKG-CHECK-040
+        for rel in ("docs/high-level-design.md", "docs/arrows/index.yaml", "docs/arrows/README.md",
+                    "docs/intent/billing/billing-design.md"):
+            write(self.tree / rel, "x\n")
+        write(self.tree / pc.CORE_SKILL / "references" / "lld-templates.md",
+              "# LLD\n\nThe HLD is `docs/high-level-design.md`; the index is docs/arrows/index.yaml, "
+              "explained in docs/arrows/README.md.\n\n"
+              "An example: `docs/intent/auth/auth-design.md`.\n\n"
+              "More detail: https://github.com/jszmajda/lid/blob/main/docs/intent/billing/billing-design.md\n\n"
+              "Inside LID's own repository, read `docs/intent/billing/billing-design.md`.\n\n"
+              "- A list item.\n- In LID's own repository, see docs/intent/billing/billing-design.md.\n")
+        write(self.tree / "plugins/linked-intent-dev/skills/update-lid/evals/evals.json",
+              '{"note": "docs/intent/billing/billing-design.md"}\n')
+        self.assertEqual(pc.structure_findings(self.tree), [])
+
+    def test_lid_only_paragraph_covers_only_itself(self):
+        # @spec PKG-CHECK-040
+        write(self.tree / "docs/intent/billing/billing-design.md", "x\n")
+        write(self.tree / pc.CORE_SKILL / "references" / "lld-templates.md",
+              "# LLD\n\n- In LID's own repository, see docs/intent/billing/billing-design.md.\n"
+              "- Elsewhere, see docs/intent/billing/billing-design.md.\n")
+        found = pc.structure_findings(self.tree)
+        self.assertEqual([f.where for f in found],
+                         [str(Path(pc.CORE_SKILL) / "references" / "lld-templates.md") + ":4"])
+
 # ------------------------------------------------------- workflow doc assembly
+
+HAS_YQ4 = pc.find_yq() is not None
+
+
+class ReadinessQueryTest(TreeCase):
+    def query_findings(self, yq="find"):
+        findings, ran = pc.readiness_findings(self.tree) if yq == "find" else pc.readiness_findings(self.tree, yq=yq)
+        return [f for f in findings if f.group == "queries"], ran
+
+    def test_matching_copies_pass_apart_from_indentation(self):
+        # @spec PKG-CHECK-041
+        found, _ = self.query_findings(yq=None)
+        self.assertEqual(found, [], self.reasons(found))
+
+    def test_copies_that_differ_fail(self):
+        # @spec PKG-CHECK-041
+        write_readiness_docs(self.tree, GOOD_READY_QUERY, GOOD_READY_QUERY.replace('"AUDITED"', '"MAPPED"'))
+        found, _ = self.query_findings(yq=None)
+        self.assertTrue(any("differ" in f.reason for f in found), self.reasons(found))
+
+    def test_each_file_holds_exactly_one_readiness_query(self):
+        # @spec PKG-CHECK-041
+        refs = self.tree / pc.ARROW_REFS
+        write(refs / "README-template.md", "# docs/arrows/\n\nNo query here.\n")
+        found, _ = self.query_findings(yq=None)
+        self.assertTrue(any(f.where.endswith("README-template.md") for f in found), self.reasons(found))
+        write_readiness_docs(self.tree)
+        write(refs / "index-schema.md", schema_doc(GOOD_READY_QUERY) + "\nAlso ready for active work:\n\n```bash\n"
+              + GOOD_READY_QUERY + "\n```\n")
+        found, _ = self.query_findings(yq=None)
+        self.assertTrue(any(f.where.endswith("index-schema.md") and "2" in f.reason for f in found),
+                        self.reasons(found))
+
+    def test_fixture_covers_each_case_the_rule_tells_apart(self):
+        # @spec PKG-CHECK-042
+        arrows = pc.READINESS_FIXTURE
+        lists = [v.get("blockedBy") for v in arrows.values()]
+        finished = {k for k, v in arrows.items() if v["status"] in pc.READY_FINISHED}
+        self.assertTrue(any(v.get("blockedBy") is None and not v.get("children") and v["status"] not in
+                            pc.READY_EXCLUDED for v in arrows.values()), "no entry without blockedBy")
+        self.assertIn([], lists, "no entry with an empty blockedBy")
+        self.assertTrue(any(l and set(l) <= finished and {arrows[b]["status"] for b in l} == {"OK", "AUDITED"}
+                            for l in lists), "no entry whose blockers are OK and AUDITED")
+        self.assertTrue(any(l and len(l) > 1 and l[0] in arrows and l[0] not in finished for l in lists),
+                        "no entry with an unfinished blocker listed first")
+        self.assertTrue(any(l and len(l) > 1 and l[0] in finished and l[-1] in arrows and l[-1] not in finished
+                            for l in lists), "no entry with an unfinished blocker after a finished one")
+        self.assertTrue(any(l and any(b not in arrows for b in l) for l in lists), "no missing blocker")
+        self.assertTrue(any(v.get("children") for v in arrows.values()), "no grouping node")
+        for status in ("OK", "OBSOLETE", "MERGED"):
+            self.assertIn(status, {v["status"] for v in arrows.values()}, "no entry at %s" % status)
+        self.assertEqual(sorted(pc.ready_entries(arrows)),
+                         ["after-finished", "audited", "empty-list", "no-list", "open"])
+
+    @unittest.skipUnless(HAS_YQ4, "needs mikefarah yq v4")
+    def test_correct_query_passes(self):
+        # @spec PKG-CHECK-042
+        found, ran = self.query_findings()
+        self.assertTrue(ran)
+        self.assertEqual(found, [], self.reasons(found))
+
+    @unittest.skipUnless(HAS_YQ4, "needs mikefarah yq v4")
+    def test_inline_lookup_query_fails(self):
+        # @spec PKG-CHECK-042
+        write_readiness_docs(self.tree, INLINE_READY_QUERY)
+        found, ran = self.query_findings()
+        self.assertTrue(ran)
+        text = self.reasons(found)
+        for name in ("no-list", "empty-list", "unfinished-after"):
+            self.assertIn(name, text)
+
+    def test_without_yq_the_query_is_not_run_and_the_state_holds(self):
+        # @spec PKG-CHECK-043
+        write_readiness_docs(self.tree, INLINE_READY_QUERY)
+        found, ran = self.query_findings(yq=None)
+        self.assertFalse(ran)
+        self.assertEqual(found, [], self.reasons(found))
+        with mock.patch.object(pc, "find_yq", return_value=None):
+            static = pc.static_part(self.tree, None, {"main": None})
+        self.assertIn("readiness query not run", static.detail)
+        self.assertFalse([f for f in static.findings if f.group == "queries"])
+
+    def test_a_yq_that_is_not_mikefarahs_v4_is_not_used(self):
+        # @spec PKG-CHECK-043
+        bin_dir = self.tmp / "bin"
+        write(bin_dir / "yq", "#!/bin/sh\necho 'yq 3.4.3'\n")
+        os.chmod(bin_dir / "yq", 0o755)
+        with mock.patch.dict(os.environ, {"PATH": str(bin_dir)}):
+            self.assertIsNone(pc.find_yq())
+
+
+class ReadinessRuleRelianceTest(unittest.TestCase):
+    """The readiness-query check relies on `arrow-maintenance`'s readiness rule (`arrow-maintenance` § index.yaml
+    Schema, *Work ordering and readiness*; SCALE-MAINT-042). This reads the statuses the rule excludes and the
+    statuses it counts as finished from that bullet, and checks the entries the check names as ready against
+    them."""
+
+    DEPENDENT = "The readiness-query check (packaging-checks, PKG-CHECK-042)"
+
+    def owner_rule(self):
+        design = (REPO_ROOT / "docs/intent/arrow-maintenance/arrow-maintenance-design.md").read_text()
+        bullet = re.search(r"^- \*\*Ready for work\.\*\*(.*)$", design, re.M)
+        self.assertTrue(bullet, "the arrow-maintenance design has no *Ready for work* bullet, which %s relies on"
+                        % self.DEPENDENT)
+        excluded = re.search(r"its status is not ((?:`[A-Z]+`,? (?:or )?)+)", bullet.group(1))
+        finished = re.search(r"every segment in its `blockedBy` is ((?:`[A-Z]+`(?: or )?)+)", bullet.group(1))
+        self.assertTrue(excluded and finished, "the *Ready for work* bullet no longer names the excluded and "
+                        "finished statuses in words %s can read" % self.DEPENDENT)
+        self.assertIn("an entry with `children`", bullet.group(1), "the bullet no longer marks a grouping node "
+                      "by its `children`, as %s does" % self.DEPENDENT)
+        return (set(re.findall(r"`([A-Z]+)`", excluded.group(1))), set(re.findall(r"`([A-Z]+)`", finished.group(1))))
+
+    def test_readiness_check_follows_the_rule(self):
+        # @spec PKG-CHECK-042
+        excluded, finished = self.owner_rule()
+        arrows = pc.READINESS_FIXTURE
+        done = {k for k, v in arrows.items() if v["status"] in finished}
+        expected = sorted(k for k, v in arrows.items() if v["status"] not in excluded and not v.get("children")
+                          and set(v.get("blockedBy") or []) <= done)
+        self.assertEqual(sorted(pc.ready_entries(arrows)), expected,
+                         "%s names different entries as ready than the rule does" % self.DEPENDENT)
+
+    @unittest.skipUnless(HAS_YQ4, "needs mikefarah yq v4")
+    def test_the_shipped_readiness_query_passes(self):
+        # @spec PKG-CHECK-041, PKG-CHECK-042
+        findings, ran = pc.readiness_findings(REPO_ROOT)
+        self.assertTrue(ran)
+        self.assertEqual([(f.where, f.reason) for f in findings], [])
+
 
 class AssemblyTest(unittest.TestCase):
     def test_reproduces_the_shipped_doc(self):
@@ -473,6 +688,331 @@ class AssemblyTest(unittest.TestCase):
             self.assertIn("No trailing newline.\n\n\n---\n\n<!-- Appended reference: lld-templates.md -->", text)
         finally:
             shutil.rmtree(tmp)
+
+
+def markdown_sections(text):
+    """[(heading, text)] for each `## ` section of a Markdown body, the text before the first heading
+    under None, each text stripped. Lines inside fenced code are never headings."""
+    out, heading, lines, fenced = [], None, [], False
+    for line in text.split("\n"):
+        if line.startswith("```"):
+            fenced = not fenced
+        if not fenced and line.startswith("## "):
+            out.append((heading, "\n".join(lines).strip()))
+            heading, lines = line[3:].strip(), []
+        else:
+            lines.append(line)
+    out.append((heading, "\n".join(lines).strip()))
+    return out
+
+
+class AssemblyRelianceTest(unittest.TestCase):
+    """The workflow-doc assembly relies on the core skill's layout (`core` § Skill layout, LID-CORE-142):
+    the core SKILL.md closes with a `## Reference files` list naming its reference files in the order
+    they are read, and holds what applies only inside LID's own repository in one section headed
+    `## LID-on-LID exception`. This reads that order and those sections from the shipped SKILL.md and
+    checks that the assembly agrees with them."""
+
+    DEPENDENT = "The workflow-doc assembly (packaging-checks, PKG-CHECK-036)"
+
+    def owner_headings(self):
+        """The two headings as core states them in LID-CORE-142, in the order it names them."""
+        specs = (REPO_ROOT / "docs/intent/linked-intent-dev/core/core-specs.md").read_text()
+        line = re.search(r"^.*\*\*LID-CORE-142\*\*.*$", specs, re.M)
+        self.assertTrue(line, "core's specs have no LID-CORE-142, which states the SKILL.md layout %s relies on"
+                        % self.DEPENDENT)
+        headings = re.findall(r"`## ([^`]+)`", line.group(0))
+        self.assertEqual(len(headings), 2, "LID-CORE-142 names %d `## ` headings; %s reads the list's and the "
+                         "exception's" % (len(headings), self.DEPENDENT))
+        return headings
+
+    def test_assembly_follows_the_core_skill_layout(self):
+        # @spec PKG-CHECK-036
+        self.LIST, self.EXCEPTION = self.owner_headings()
+        skill_dir = REPO_ROOT / pc.CORE_SKILL
+        text = (skill_dir / "SKILL.md").read_text()
+        self.assertTrue(text.startswith("---\n") and "\n---\n" in text,
+                        "%s reads %s/SKILL.md, which has no frontmatter block" % (self.DEPENDENT, pc.CORE_SKILL))
+        owner = markdown_sections(text.split("\n---\n", 1)[1])
+        headings = [heading for heading, _ in owner]
+        self.assertEqual(headings[-1], self.LIST,
+                         "%s relies on the core SKILL.md closing with its `## %s` list (core § Skill layout, "
+                         "LID-CORE-142); it closes with `## %s`" % (self.DEPENDENT, self.LIST, headings[-1]))
+        self.assertEqual(headings.count(self.EXCEPTION), 1,
+                         "%s relies on the core SKILL.md holding one section headed `## %s` (core § Skill "
+                         "layout, LID-CORE-142), and removes it by that heading; SKILL.md has %d"
+                         % (self.DEPENDENT, self.EXCEPTION, headings.count(self.EXCEPTION)))
+        listed = []
+        for item in re.findall(r"^\s*(?:[-*+]|\d+[.)])\s+(.*)$", owner[-1][1], re.M):
+            named = re.search(r"references/([^\s`)\]]+)", item)
+            if named:
+                listed.append(named.group(1))
+        self.assertTrue(listed, "the core SKILL.md's `## %s` list names no file under references/" % self.LIST)
+
+        doc = pc.assemble_workflow_doc(skill_dir, "0.0.0")
+        parts = re.split(r"\n---\n\n<!-- Appended reference: (.+) -->\n\n", doc)
+        appended = parts[1::2]
+        self.assertEqual(appended, listed,
+                         "%s appends %s, but the core SKILL.md's `## %s` list gives %s (core § Skill layout, "
+                         "LID-CORE-142)" % (self.DEPENDENT, appended, self.LIST, listed))
+        for name, content in zip(appended, parts[2::2]):
+            self.assertEqual(content.strip(), (skill_dir / "references" / name).read_text().strip(),
+                             "%s does not append references/%s whole" % (self.DEPENDENT, name))
+
+        header = pc.HEADER.replace("@VERSION@", "0.0.0")
+        self.assertTrue(parts[0].startswith(header))
+        kept = [(heading, body) for heading, body in owner if heading != self.EXCEPTION]
+        self.assertEqual(markdown_sections(parts[0][len(header):]), kept,
+                         "%s must carry the core SKILL.md body without its `## %s` section and with every "
+                         "other section whole (core § Skill layout, LID-CORE-142)" % (self.DEPENDENT, self.EXCEPTION))
+
+
+class SizeLimitRelianceTest(unittest.TestCase):
+    """The size check relies on the skill size and line limits (`project-structure` § Skill and command files, *Size
+    and line limits*; PROJ-STRUCT-092). This reads both limits from that paragraph and drives the check at each
+    edge."""
+
+    DEPENDENT = "The size check (packaging-checks, PKG-CHECK-010, PKG-CHECK-011)"
+
+    def owner_limits(self):
+        design = (REPO_ROOT / "docs/intent/project-structure/project-structure-design.md").read_text()
+        para = re.search(r"^\*\*Size and line limits\.\*\*(.*)$", design, re.M)
+        self.assertTrue(para, "the project-structure design has no *Size and line limits* paragraph, which %s "
+                        "relies on" % self.DEPENDENT)
+        body = re.search(r"body stays under ([\d,]+) KB", para.group(1))
+        line = re.search(r"no line [^.]*? runs past ([\d,]+) characters", para.group(1))
+        self.assertTrue(body and line, "the *Size and line limits* paragraph no longer states a body limit in KB "
+                        "and a line limit in characters in words %s can read" % self.DEPENDENT)
+        return int(body.group(1).replace(",", "")) * 1000, int(line.group(1).replace(",", ""))
+
+    def tree(self, body):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        skill = tmp / "plugins" / "p" / "skills" / "s" / "SKILL.md"
+        skill.parent.mkdir(parents=True)
+        skill.write_text('---\nname: s\ndescription: "A skill."\n---\n' + body)
+        return tmp
+
+    def test_size_check_follows_the_skill_limits(self):
+        # @spec PKG-CHECK-010, PKG-CHECK-011
+        body_limit, line_limit = self.owner_limits()
+
+        def body(size):
+            # Lines kept well inside the line limit, whatever it is, so only the body size is under test.
+            line = "x" * (max(line_limit // 2, 1) - 1) + "\n"
+            text = line * (size // len(line))
+            return text + "x" * (size - len(text))
+        self.assertEqual(pc.size_findings(self.tree(body(body_limit - 1))), [],
+                         "%s fails a body one byte under the design's limit of %d bytes" % (self.DEPENDENT, body_limit))
+        self.assertTrue(pc.size_findings(self.tree(body(body_limit))),
+                        "%s passes a body of exactly %d bytes, which the design's \"under\" excludes"
+                        % (self.DEPENDENT, body_limit))
+        self.assertEqual(pc.size_findings(self.tree("y" * line_limit + "\n")), [],
+                         "%s fails a line of %d characters, the design's limit" % (self.DEPENDENT, line_limit))
+        self.assertTrue(pc.size_findings(self.tree("y" * (line_limit + 1) + "\n")),
+                        "%s passes a line past the design's limit of %d characters" % (self.DEPENDENT, line_limit))
+
+
+class ShippedTextRelianceTest(unittest.TestCase):
+    """The shipped-text check relies on the rule that shipped text names no file of this repository outside
+    `plugins/` (`project-structure` § Skill and command files, *Shipped text works in the user's project*;
+    PROJ-STRUCT-099). This reads the layout paths the rule allows and its LID-only exception from that paragraph,
+    and drives the check with them."""
+
+    DEPENDENT = "The shipped-text check (packaging-checks, PKG-CHECK-040)"
+
+    def owner_rule(self):
+        design = (REPO_ROOT / "docs/intent/project-structure/project-structure-design.md").read_text()
+        para = re.search(r"^\*\*Shipped text works in the user's project\.\*\*(.*)$", design, re.M)
+        self.assertTrue(para, "the project-structure design has no *Shipped text works in the user's project* "
+                        "paragraph, which %s relies on" % self.DEPENDENT)
+        listed = re.search(r"layout paths every LID project has \(([^)]*)\)", para.group(1))
+        self.assertTrue(listed, "the paragraph no longer lists the layout paths every LID project has in words "
+                        "%s can read" % self.DEPENDENT)
+        self.assertIn("applies only inside LID's own repository", para.group(1),
+                      "the paragraph no longer exempts a passage that applies only inside LID's own repository, "
+                      "which %s passes over" % self.DEPENDENT)
+        return re.findall(r"`(docs/[^`]+)`", listed.group(1))
+
+    def test_shipped_text_check_follows_the_rule(self):
+        # @spec PKG-CHECK-040
+        layout = self.owner_rule()
+        self.assertTrue(layout)
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        for rel in layout + ["docs/setup.md"]:
+            write(tmp / rel, "x\n")
+        ref = tmp / "plugins" / "p" / "skills" / "s" / "references" / "r.md"
+        write(ref, "".join("Read `%s`.\n\n" % rel for rel in layout))
+        self.assertEqual(pc.shipped_text_findings(tmp), [],
+                         "%s fails a layout path the rule allows" % self.DEPENDENT)
+        write(ref, "Read `docs/setup.md`.\n\nInside LID's own repository, read `docs/setup.md`.\n")
+        found = pc.shipped_text_findings(tmp)
+        self.assertEqual([f.where for f in found], ["plugins/p/skills/s/references/r.md:1"],
+                         "%s should fail a repository file the rule does not list, and pass it in a paragraph "
+                         "that applies only inside LID's own repository" % self.DEPENDENT)
+
+class TourFilesRelianceTest(unittest.TestCase):
+    """The workflow-doc assembly and the tour-file check rely on the tour's files as the tour states them
+    (`tour` § Component Variant, ONB-TOUR-001, ONB-TOUR-003): `tour-offer.md` holds the addresses of the
+    tour's other files, and those stay out of the core skill's reference list, and so out of the workflow
+    doc. This takes the files' names from the addresses in the shipped `tour-offer.md`."""
+
+    ADDRESS = r"https?://\S*?/plugins/linked-intent-dev/skills/linked-intent-dev/references/([A-Za-z0-9._-]+)"
+
+    def tour_files(self, skill_dir):
+        text = (skill_dir / "references" / "tour-offer.md").read_text()
+        names = []
+        for name in re.findall(self.ADDRESS, text):
+            if name not in names:
+                names.append(name)
+        # An address to the skill's references in another form would drop out of the list silently.
+        stray = [u for u in re.findall(r"https?://\S+", text) if "/references/" in u and not re.match(self.ADDRESS, u)]
+        self.assertEqual(stray, [], "tour-offer.md gives addresses to the tour's files that this test can't read")
+        return names
+
+    def test_keeps_out_the_tour_files_tour_offer_names(self):
+        # @spec PKG-CHECK-036, PKG-CHECK-039
+        skill_dir = REPO_ROOT / pc.CORE_SKILL
+        names = self.tour_files(skill_dir)
+        self.assertTrue(names, "tour-offer.md gives no address for the tour's other files (tour § Component "
+                               "Variant, ONB-TOUR-001)")
+        doc = pc.assemble_workflow_doc(skill_dir, "0.0.0")
+        for name in names:
+            self.assertNotIn("<!-- Appended reference: %s -->" % name, doc,
+                             "The workflow-doc assembly (packaging-checks, PKG-CHECK-036) carries references/%s, "
+                             "a tour file tour-offer.md names (tour § Component Variant, ONB-TOUR-003)" % name)
+        self.assertEqual([f.reason for f in pc.tour_reference_findings(REPO_ROOT)], [])
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            for name in names:
+                tree = tmp / name
+                shutil.copytree(skill_dir, tree / pc.CORE_SKILL, ignore=shutil.ignore_patterns("evals"))
+                skill = tree / pc.CORE_SKILL / "SKILL.md"
+                skill.write_text(skill.read_text().rstrip("\n") + "\n- `references/%s` — the tour.\n" % name)
+                self.assertTrue(any(re.search(r"references/%s(?![\w.-])" % re.escape(name), f.reason)
+                                    for f in pc.tour_reference_findings(tree)),
+                                "The tour-file check (packaging-checks, PKG-CHECK-039) does not fail when "
+                                "references/%s, a tour file tour-offer.md names, is in the core skill's reference "
+                                "list (tour § Component Variant, ONB-TOUR-001, ONB-TOUR-003)" % name)
+        finally:
+            shutil.rmtree(tmp)
+
+
+class RunnerInterfaceRelianceTest(unittest.TestCase):
+    """The opencode part relies on the alternate-model runner's module interface (`alt-model-evals` § Module
+    interface, ALT-EVAL-API-001 to ALT-EVAL-API-003): it loads run_eval.py by its path, stages the export's
+    plugins and the harness configuration with the runner's own functions, and runs opencode's skill report in
+    place of the harness command in the container the runner's argument list starts. This takes the
+    interface's names from those spec lines, and the mounts, the configuration's path, and the skills path from
+    what the runner itself builds; only the container runtime and opencode are stood in for."""
+
+    DEPENDENT = "The opencode part (packaging-checks, PKG-CHECK-027)"
+    OWNER_SPECS = REPO_ROOT / "docs/intent/alt-model-evals/alt-model-evals-specs.md"
+    IMAGE = "lid-alt-evals-test:image"
+
+    def stated_names(self):
+        lines = re.findall(r"^.*\*\*ALT-EVAL-API-\d+\*\*.*$", self.OWNER_SPECS.read_text(), re.M)
+        self.assertTrue(lines, "alt-model-evals states no module interface (ALT-EVAL-API), which %s relies on"
+                        % self.DEPENDENT)
+        names = set()
+        for line in lines:
+            names |= set(re.findall(r"`([A-Za-z_]\w*)\(", line))
+            names |= {n for n in re.findall(r"`([A-Za-z_]\w*)`", line) if not n.islower()}
+        return names
+
+    @staticmethod
+    def loads_runner(node):
+        return (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                and node.func.id == "_runner_module")
+
+    def used_names(self):
+        """Every attribute packaging_checks.py takes from the module `_runner_module()` returns."""
+        source = ast.parse((HERE / "packaging_checks.py").read_text())
+        used = set()
+        for fn in ast.walk(source):
+            if not isinstance(fn, ast.FunctionDef):
+                continue
+            bound = {target.id for node in ast.walk(fn)
+                     if isinstance(node, ast.Assign) and self.loads_runner(node.value)
+                     for target in node.targets if isinstance(target, ast.Name)}
+            for node in ast.walk(fn):
+                if isinstance(node, ast.Attribute) and (
+                        self.loads_runner(node.value)
+                        or (isinstance(node.value, ast.Name) and node.value.id in bound)):
+                    used.add(node.attr)
+        return used
+
+    def test_uses_only_the_runners_stated_interface(self):
+        # @spec PKG-CHECK-027
+        stated, used = self.stated_names(), self.used_names()
+        self.assertTrue(used, "%s takes nothing from the runner module; this test no longer finds how it loads it"
+                        % self.DEPENDENT)
+        self.assertEqual(sorted(used - stated), [],
+                         "%s uses names from run_eval.py that alt-model-evals does not state in its module "
+                         "interface (ALT-EVAL-API)" % self.DEPENDENT)
+        runner = pc._runner_module()
+        self.assertEqual([n for n in sorted(used) if not hasattr(runner, n)], [],
+                         "run_eval.py lacks names its module interface states and %s uses" % self.DEPENDENT)
+
+    def test_runs_opencode_in_the_runners_container(self):
+        # @spec PKG-CHECK-027
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        tree = build_tree(tmp / "tree")
+        runner = pc._runner_module()
+        runner.check_docker = lambda: None
+        runner.ensure_image = lambda: self.IMAGE
+        calls = []
+
+        def docker(cmd, **kwargs):
+            """A container runtime running opencode's skill report: opencode reads the configuration
+            OPENCODE_CONFIG names and loads every SKILL.md under its skills paths, as the container sees them."""
+            calls.append(cmd)
+            mounts = sorted(((value.split(":")[1], Path(value.split(":")[0]))
+                             for flag, value in zip(cmd, cmd[1:]) if flag == "-v"),
+                            key=lambda m: -len(m[0]))
+            env = dict(value.split("=", 1) for flag, value in zip(cmd, cmd[1:]) if flag == "-e" and "=" in value)
+
+            def on_host(path):
+                for inside, host in mounts:
+                    if path == inside or path.startswith(inside.rstrip("/") + "/"):
+                        return host / path[len(inside):].lstrip("/")
+                self.fail("%s uses %s inside the container, which no mount of the runner's container holds "
+                          "(alt-model-evals, ALT-EVAL-API-003)" % (self.DEPENDENT, path))
+
+            self.assertIn(self.IMAGE, cmd, "%s did not start the runner's image" % self.DEPENDENT)
+            command = cmd[cmd.index(self.IMAGE) + 1:]
+            self.assertEqual(command[:2], ["sh", "-c"],
+                             "%s did not put its command where the runner's harness command begins "
+                             "(alt-model-evals, ALT-EVAL-API-003); the container would run %s"
+                             % (self.DEPENDENT, command))
+            self.assertIn("OPENCODE_CONFIG", env, "the runner's container names no OPENCODE_CONFIG")
+            config = json.loads(on_host(env["OPENCODE_CONFIG"]).read_text())
+            report = []
+            for root in config["skills"]["paths"]:
+                base = on_host(root)
+                for skill in sorted(base.rglob("SKILL.md")):
+                    fm, body = pc.read_frontmatter(skill)
+                    report.append({"name": fm.get("name"), "description": fm.get("description"), "content": body,
+                                   "location": root.rstrip("/") + "/" + str(skill.relative_to(base))})
+            target = re.search(r">\s*(\S+)\s*$", command[2])
+            self.assertTrue(target, "%s's command writes opencode's report nowhere this test can read"
+                            % self.DEPENDENT)
+            on_host(target.group(1)).write_text(json.dumps(report))
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+
+        with mock.patch.object(pc, "_runner_module", lambda: runner), \
+                mock.patch.dict(os.environ, {"XDG_CACHE_HOME": str(tmp / "cache")}), \
+                mock.patch.object(pc.subprocess, "run", docker):
+            part = pc.opencode_part(tree)
+        self.assertEqual(len(calls), 1, "%s started %d containers" % (self.DEPENDENT, len(calls)))
+        self.assertEqual(part.state, "pass",
+                         "%s, run in the runner's container with the runner's staging and configuration, does "
+                         "not see the export's skills: %s" % (self.DEPENDENT, [f.reason for f in part.findings]))
+        self.assertIn(runner.HARNESS_VERSION, part.detail)
+        self.assertEqual(list((tmp / "cache").rglob("SKILL.md")), [],
+                         "%s left its scratch directory behind" % self.DEPENDENT)
 
 
 # ------------------------------------------------------------------ states
@@ -780,6 +1320,14 @@ class OpencodePartTest(unittest.TestCase):
 
 
 # ------------------------------------------------------------- result line
+
+class ReadinessNoteTest(unittest.TestCase):
+    def test_line_notes_a_readiness_query_not_run(self):
+        # @spec PKG-CHECK-033, PKG-CHECK-043
+        static = pc.Part("static", [], detail=pc.NOT_RUN_NOTE)
+        line = pc.result_line({"commit": "a", "tree": "b", "main": "c"}, [static])
+        self.assertIn("static: pass (readiness query not run: no yq 4)", line)
+
 
 class ReportTest(unittest.TestCase):
     def test_every_finding_is_printed_with_where_and_reason(self):

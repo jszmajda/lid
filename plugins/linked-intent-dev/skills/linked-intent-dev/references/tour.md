@@ -134,7 +134,7 @@ export function trialEnded(signup: Date, now: Date): boolean {
 }
 ```
 
-When the code is done, I check that the tests pass and that every ID in the tests and code points to a real requirement.
+When the code is done, I check that the tests pass and that every ID in the tests and code points to a real requirement, and I reread each level against the one above it to make sure they still agree.
 
 The IDs are mostly for me. When a requirement changes, I search for its ID to find every test and every piece of code that depends on it, even when they're spread across many files in a large codebase. In a project built from this example, the search for `TRIAL-003` finds:
 
@@ -154,7 +154,7 @@ You stay in charge the whole time. You can skip a pause and keep going without r
 
 ## Tour 5 of 5: what you get, and where to go from here
 
-When you change your mind, you change it once, in a design, and the change is carried down through the requirements, tests, and code, because I find everything that change touches by its IDs. Over time, the documents become what you work in, and I build the code from them. My checks only cover what has been written down, so anything left unsaid is still ours to catch together.
+When you change your mind, you change it once, in a design, and the change is carried down through the requirements, tests, and code, because I search for its IDs and for whatever else relies on it. Over time, the documents become what you work in, and I build the code from them. My checks only cover what has been written down, so anything left unsaid is still ours to catch together.
 
 LID costs you more reading before any code exists, mostly at the pauses.
 
@@ -198,7 +198,7 @@ For the rest of a session in which the person saw at least the first step of the
 - **First test written before its code:**
   > 💡 **First test.** This test fails right now on purpose, because the code it checks doesn't exist yet.
 - **First edit to an existing higher document that's carried down to the lower ones** (if one happens):
-  > 💡 **Carrying a change down.** I'm updating the requirements, tests, and code under this document now, so they still agree with it. If the change would reach another part of the project, I'll stop and ask you first, because that part may be described less fully and a change pushed into it unchecked can spread mistakes.
+  > 💡 **Carrying a change down.** I'm updating the requirements, tests, and code under this document now, and in any other part of the project that relies on it, so they all still agree with it. If the change would decide something new for another part, I'll stop and ask you first, because that part may be described less fully and a decision pushed into it unchecked can spread mistakes.
 - **End of the first change** (when the final checks pass): search for one of the change's requirement IDs, then give this note with the results in a text block below it. If the requirement, its test, or its code is missing because the person skipped that level, say which, in one more sentence.
   > 💡 **All linked.** When `<ID>` changes, searching for it is how I'll find everything that depends on it:
 

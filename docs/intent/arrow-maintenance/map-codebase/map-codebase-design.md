@@ -36,7 +36,7 @@ Map an existing codebase into the tail of the LID arrow so the project can adopt
 Five rules govern the entire workflow, applied consistently by the agent regardless of phase:
 
 1. **Read actual code, don't guess.** Every claim in the generated artifacts traces to file/line evidence. Speculation about behavior is flagged explicitly rather than presented as fact.
-2. **Each STOP is mandatory.** The workflow has multiple stop points (after sweep, after lens selection, after slicing, after user reconciliation, after each per-segment LLD draft, after HLD synthesis, after EARS and arrow-doc generation). None of them are optional. Rushing past a stop is how brownfield mapping produces bad LLDs that poison subsequent work.
+2. **Each STOP is mandatory.** The workflow has multiple stop points (after lens selection, after slicing, after user reconciliation, and, during artifact generation, after each segment's arrow doc, after each segment's skeleton LLD, after each segment's EARS spec file, and after the skeleton HLD if one is drafted). None of them are optional. Rushing past a stop is how brownfield mapping produces bad LLDs that poison subsequent work.
 3. **LLDs describe current reality, not aspirational design.** The output is what the code *is*, not what a greenfield version *would be*. Inferred design decisions carry `[inferred]` markers; known technical debt and behavioral quirks are recorded in Open Questions — the user decides later whether to endorse, fix, or change.
 4. **Be thorough over fast.** Token budget is a real constraint but not a dominant one; skimming produces mappings that miss behaviors and lock in the wrong segmentation.
 5. **Be humble but guide.** The agent is not the expert on the user's system; the user is. But the agent also doesn't silently defer to whatever the user says — when the user's framing seems wrong given the evidence, the agent surfaces the tension with evidence rather than just going along. Humble but not passive.
@@ -82,16 +82,16 @@ Phases:
 5. **Artifact generation.** For each approved segment, the agent drafts the following, **with a STOP after each sub-step**:
 
    - **Per-segment arrow doc** (at the tree-mirrored path under `docs/arrows/`, per the parent sub-HLD's directory layout) with references to actual files and initial status `MAPPED`. **STOP after each segment's arrow doc.**
-   - **Skeleton LLD** (at the mirroring path under `docs/intent/`). Uses the standard LLD template — *not* a separate brownfield template. Content reflects brownfield state: the Decisions & Alternatives table is populated with observed decisions carrying `[inferred]` markers in the Rationale column; Open Questions holds observed-but-unexplained behaviors and technical debt; major sections describe current state. **STOP after each segment's LLD.**
+   - **Skeleton LLD** (at the mirroring path under `docs/intent/`). Uses the standard LLD template — *not* a separate brownfield template. Content reflects brownfield state: the Decisions & Alternatives table is populated with observed decisions, carrying `[inferred]` markers in the Rationale column unless a comment, doc, or commit message states a decision's intent plainly; Open Questions holds observed-but-unexplained behaviors and technical debt; major sections describe current state, each claim traced to the code that shows it. Dependencies the sweep recorded from this segment into another segment become `## Relies on` entries pointing to the decision in the other segment's skeleton, each marked `[inferred]` until the user confirms it: one entry per decision relied on, however many call sites use it, each confirmed on its own. Where the other segment's skeleton does not state the decision, it is added there as an `[inferred]` decision for the entry to point to. An entry the user rejects is deleted, along with any `[inferred]` decision added to the other skeleton only for it; an entry the user leaves unanswered keeps its marker. An entry names an existing test that pins the reliance where the sweep found one, and otherwise says the reliance is unpinned; the sweep writes no tests. A dependency on the other segment's internals, rather than on anything its design would state, is listed under Open Questions instead. **STOP after each segment's LLD.**
    - **EARS spec file** beside the segment's design doc (`docs/intent/<segment-path>/{segment-name}-specs.md`) with a reserved spec-ID prefix (the segment's root-to-leaf path). Initial status semantics for brownfield mapping:
      - `[x]` — behavior is observed in current code (the spec describes what exists and works).
      - `[ ]` — behavior is specified but broken or partial in current code.
      - `[D]` — explicit non-wants (intentional non-features); rare in brownfield.
      **STOP after each segment's specs.**
-   - **Entry in `index.yaml`** including the taxonomy placement and `parent`/`children` tree links chosen during reconciliation.
+   - **Entry in `index.yaml`** including the taxonomy placement and `parent`/`children` tree links chosen during reconciliation, and the `blocks`/`blockedBy` lists derived from the skeletons' `## Relies on` entries.
    - **Skeleton HLD** (`docs/high-level-design.md`) *if one does not already exist*. Uses the standard HLD template with bodies marked "not yet specified." **STOP after HLD draft.** If an HLD already exists, skip this step.
 
-6. **Terminal verification and flesh-out prompt.** After artifact generation completes, the skill runs `/update-lid` (or its equivalent bootstrap logic) to ensure CLAUDE.md is configured with LID directives and the chosen mode marker — passing through the mode determined by the invocation scope question so the user is not re-prompted. Then it issues a **flesh-out prompt** directing the user to move into the `linked-intent-dev` workflow segment-by-segment to populate the skeleton LLDs and EARS specs. Without this prompt the user may leave the reconstruction incomplete, and partial arrows propagate incoherence into future sessions. The prompt is not optional from the skill's side; it is the terminal step. The exact ordering of the `update-lid` call and the flesh-out prompt is an implementation choice — both must happen before the command exits.
+6. **Terminal verification and flesh-out prompt.** After artifact generation completes, the skill runs `/update-lid` (or its equivalent bootstrap logic) to ensure the project's instruction file (`AGENTS.md`, with `CLAUDE.md` as its alias) is configured with LID directives and the chosen mode marker — passing through the mode determined by the invocation scope question so the user is not re-prompted. Then it issues a **flesh-out prompt** directing the user to move into the `linked-intent-dev` workflow segment-by-segment to populate the skeleton LLDs and EARS specs. Without this prompt the user may leave the reconstruction incomplete, and partial arrows propagate incoherence into future sessions. The prompt is not optional from the skill's side; it is the terminal step. The exact ordering of the `update-lid` call and the flesh-out prompt is an implementation choice — both must happen before the command exits.
 
 ## Output Summary
 
@@ -101,7 +101,7 @@ After `/map-codebase` completes (whether the user has started fleshing out skele
 - a complete-but-empty `docs/intent/` tree (one file per segment);
 - a reserved set of EARS spec files with IDs claimed by segment;
 - a skeleton HLD (or the existing one, untouched);
-- `CLAUDE.md` updated with a `## LID` block carrying `- Mode: Full` (or the user-chosen mode) and the standard LID directives;
+- the project's instruction file (`AGENTS.md`, with `CLAUDE.md` as its alias) updated with a `## LID` block carrying `- Mode: Full` (or the user-chosen mode) and the standard LID directives;
 - the prompt to resume via `linked-intent-dev` on a segment-by-segment basis.
 
 This is enough for `linked-intent-dev` to start operating immediately on subsequent changes. The agent does not need `arrow-maintenance`-specific knowledge to fill in the skeletons — they live in standard LID locations, so the core workflow picks them up naturally.
@@ -139,10 +139,19 @@ This is enough for `linked-intent-dev` to start operating immediately on subsequ
 1. **Subagent output reconciliation format.** When parallel subagents report their mapping results, what exact structure does the top-level agent consume to identify seams? Likely a JSON schema with observed behaviors, dependencies, and entry points; specifics pend the first real `/map-codebase` run on a non-trivial codebase.
 2. **Sweep-file format.** The file-based handoff is the mechanism; the exact schema of each `docs/arrows/_map-codebase/sweep-{N}.md` file is left to implementation. Likely YAML front matter plus markdown sections, but shape should follow from what subagents naturally produce.
 
+## Relies on
+
+- Shows the tour offer as the tour states it, reaching `tour-offer.md` through the `linked-intent-dev` skill's references (`tour` § Offering the tour; ONB-TOUR-001, ONB-TOUR-002). Unpinned.
+- Skeleton LLDs follow core's content rules for brownfield LLDs (`core` § Brownfield LLD content, LID-CORE-038). Unpinned: reliance in prose.
+- Skeleton LLDs declare the reliance the sweep finds between segments in `## Relies on` entries written as core writes them, limited to decisions the owning skeleton states (`core` § Decisions other nodes rely on, *Declaring reliance*; LID-CORE-097, LID-CORE-098, LID-CORE-100, LID-CORE-102, LID-CORE-143). Unpinned: reliance in prose.
+- Each inferred entry names the existing test that pins its reliance, or says it is unpinned, as core's pinning rule asks of an entry (`core` § Decisions other nodes rely on, *Pinning reliance in a test*; LID-CORE-108, LID-CORE-111). Unpinned: reliance in prose.
+- Each segment's spec file reserves the segment's root-to-leaf path as its spec-ID prefix (`linked-intent-dev` § Spec ID Format; LID-CORE-029, LID-CORE-146). Unpinned: reliance in prose.
+- Terminal verification runs `update-lid` with the mode the scope question set, relying on it to take that mode without asking again and to write the LID directives, the mode marker, and the arrow-navigation rows into the instruction file it creates or finds (`update-lid` § Instruction-file anchor, § State dispatch, § Arrow-maintenance coordination, § Mode interaction; LID-UPDATE-002, LID-UPDATE-003, LID-UPDATE-007, LID-UPDATE-009, LID-UPDATE-025, LID-UPDATE-045). Unpinned: reliance in prose.
+
 ## References
 
 - `docs/intent/arrow-maintenance/arrow-maintenance-design.md` — parent sub-HLD; authoritative for the `docs/arrows/` overlay it produces, the `index.yaml` schema (including `parent`/`children` tree links), the arrow-doc format, and the tree-mirrored directory layout.
 - `docs/intent/arrow-maintenance/map-codebase/map-codebase-specs.md` — the `SCALE-MAP` specs this LLD owns.
 - `docs/intent/arrow-maintenance/maintenance/maintenance-design.md` — sibling leaf; the navigation/audit skill that takes over once the overlay exists, and the redirect target for full-LID projects that only need overlay bootstrap.
-- `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — core plugin LLD; authoritative for the LLD/HLD/EARS templates the skeletons use, the brownfield-LLD content conventions, the spec-ID format, and the `/update-lid` bootstrap this skill's terminal step invokes.
+- `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — the core plugin's sub-HLD, over the `core` leaf, whose skill's references hold the LLD, HLD, and EARS templates the skeletons use, and the `update-lid` leaf this skill's terminal step invokes.
 - `plugins/arrow-maintenance/skills/map-codebase/` — the compiled skill (`SKILL.md` + `references/`).

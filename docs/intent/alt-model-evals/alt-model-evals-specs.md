@@ -101,7 +101,7 @@ Status markers: `[x]` implemented · `[ ]` active gap · `[D]` deferred
 
 ## Rosters
 
-- `[x]` **ALT-EVAL-ROSTER-001**: The runner SHALL define a roster preset named `capability` made of five batches, in this order: `linked-intent-dev` evals 0 and 1 with 10 runs of each eval; `linked-intent-dev` evals 2 and 3 with 10 runs of each; `lid-coach` evals 10 and 11 with 10 runs of each; `lid-coach` evals 15 and 16 with 10 runs of each; and `update-lid` with all evals and 1 run of each. The preset SHALL name its evals as single IDs, never as ranges.
+- `[x]` **ALT-EVAL-ROSTER-001**: The runner SHALL define a roster preset named `capability` that runs every test project `linked-intent-dev` § Capability Flags names, at the runs per test project that section sets, in batches of two evals from the same suite in ascending ID order (`linked-intent-dev` before `lid-coach`), followed by a batch of `update-lid` with all evals and 1 run of each. The preset SHALL name its evals as single IDs, never as ranges.
 - `[x]` **ALT-EVAL-ROSTER-002**: The `capability` preset's cost probe SHALL be one run of `linked-intent-dev` eval 0 and one run of `lid-coach` eval 15.
 - `[x]` **ALT-EVAL-ROSTER-003**: Each batch of a roster SHALL produce the outputs a single-batch invocation of the same skill, eval selector, model, and run count would produce, apart from the roster fields of ALT-EVAL-OUT-022.
 - `[x]` **ALT-EVAL-ROSTER-004**: When a roster names several models, the runner SHALL queue its batches interleaved by model: the preset's first batch for each model, in the order the models were named, then the preset's second batch for each model, and so on.
@@ -161,6 +161,12 @@ Status markers: `[x]` implemented · `[ ]` active gap · `[D]` deferred
 - `[x]` **ALT-EVAL-OUT-021**: `timing.json` SHALL record `priced_cost_usd` for the first turn and, in the follow-up turn's record, for that turn, each `null` when the runner has no prices.
 - `[x]` **ALT-EVAL-OUT-022**: `batch.json` SHALL record `prices` (the model's per-token prices of ALT-EVAL-COST-001 and the time they were read, or `null` without prices), `max_cost` (the cap, or `null`), `probe` (`true` for a cost probe's batch, `false` otherwise), and `roster` (the preset name and a roster ID shared by every batch the invocation started, or `null` in the single-batch form).
 - `[x]` **ALT-EVAL-OUT-013**: The runner's event-stream parsing SHALL produce the expected response, cost, token, tool-call, and error values from event streams recorded from the pinned harness version and committed as `tools/alt-model-evals/testdata/opencode-events-*.jsonl`.
+
+## Module interface
+
+- `[x]` **ALT-EVAL-API-001**: The runner SHALL load as a Python module from its file path without starting a batch, and SHALL keep, under these names: `HARNESS_VERSION`, the constant of ALT-EVAL-BOX-002; `UsageError`, which `check_docker()` and `ensure_image()` raise when they cannot go on; `check_docker()`, the check of ALT-EVAL-BOX-006; `ensure_image()`, which builds the image of ALT-EVAL-BOX-004 when no image with its tag exists and returns the tag; and `make_scratch()`, which creates a scratch directory as ALT-EVAL-STAGE-001 places it and returns its path.
+- `[x]` **ALT-EVAL-API-002**: The runner SHALL keep `stage_plugins(repo_root, dest)`, which copies `repo_root`'s `plugins/` to `dest` with symbolic links kept as links and without the directories ALT-EVAL-STAGE-006 excludes, and `opencode_config(plugins_dir, model, effort)`, which returns the configuration of ALT-EVAL-STAGE-007 as a mapping whose only skills path is `plugins_dir`.
+- `[x]` **ALT-EVAL-API-003**: The runner SHALL keep `docker_run_argv(name, image, scratch, model, prompt)`, which returns the argument list that starts a container named `name` from `image` with the mounts, settings, and environment of ALT-EVAL-BOX-007 through ALT-EVAL-BOX-012 for the scratch directory `scratch`, ending with the harness command of ALT-EVAL-BOX-001, which begins at the list's first element equal to `opencode`.
 
 ## Recording results
 

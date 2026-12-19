@@ -4,27 +4,27 @@ The behavioral `update-lid` skill (invokable as `/update-lid`) — bootstraps a 
 
 ## Status
 
-**AUDITED** — last audited 2026-06-07 (git SHA `65a143750760`). `update-lid` complete (53/53 specs `[x]`; workflow-doc vendoring 048-053 added after the last audit).
+**AUDITED** — last audited 2026-06-07 (git SHA `65a143750760`). All 60 specs `[x]`.
 
 ## References
 
 ### HLD
-- `docs/high-level-design.md` § Architecture / Plugins (linked-intent-dev plugin); § Versioning
+- `docs/high-level-design.md` § Architecture / Plugins (linked-intent-dev plugin); § Versioning; § Key Design Decisions / *Repository conventions every node follows* (content in `project-structure`)
 
 ### LLD
 - `docs/intent/linked-intent-dev/update-lid/update-lid-design.md` — this segment's leaf LLD.
-- `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — parent `LID` sub-HLD for plugin-level concerns (mode detection, spec ID format, eval-metadata schema).
+- `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — parent `LID` sub-HLD for plugin-level concerns (plugin structure, mode detection, spec ID format, capability flags).
 
 ### EARS
-- `docs/intent/linked-intent-dev/update-lid/update-lid-specs.md` (53 specs, prefix `LID-UPDATE-*`)
+- `docs/intent/linked-intent-dev/update-lid/update-lid-specs.md` (60 specs, prefix `LID-UPDATE-*`)
 - `plugins/linked-intent-dev/skills/update-lid/references/workflow-doc.md` (shipped vendoring asset, release-assembled)
 
 ### Tests / Evals
-- `plugins/linked-intent-dev/skills/update-lid/evals/evals.json` — 14 fixtures; 8–13 cover workflow-doc vendoring (LID-UPDATE-048–053: no offer at bootstrap, user-requested vendoring, a preserved decline, version-walk re-sync, modified-doc surfacing, Aider bridge)
-- `plugins/linked-intent-dev/skills/update-lid-workspace/` (skill-creator iteration outputs; iteration-4, 2026-08-08, 52/52 with-skill assertions, new-fixture baseline 63%; the 1.4.0 roster ran 11 configurations on the fixtures unchanged since, and fixtures 2, 6 and 8-10, revised afterward for on-demand vendoring, were piloted on claude-sonnet-5-5; from 2026-10-17 to 2026-11-20 fifteen more configurations ran fixtures 0–13 as they stood before 5, 9, and 11 were revised)
+- `plugins/linked-intent-dev/skills/update-lid/evals/evals.json` — 26 fixtures; 3 and 24 cover fixing a malformed `## LID` block directly (LID-UPDATE-004, -060); 8–13 cover workflow-doc vendoring (LID-UPDATE-048–053: no offer at bootstrap, user-requested vendoring, a preserved decline, version-walk re-sync, modified-doc surfacing, Aider bridge); 14–20 the version walk (037, 042, 054, 055, 057); 21–23 the newcomer tour offer (058, 059, with `ONB-TOUR-*` assertions); 25 a project whose LID directives have no `## LID` block and no recorded version, walked from the start (004, 038–040, 060)
+- `plugins/linked-intent-dev/skills/update-lid-workspace/` (skill-creator iteration outputs, untracked; iteration-4, 2026-08-08, 52/52 with-skill assertions, new-fixture baseline 63%; the 1.4.0 roster ran 11 configurations on the fixtures unchanged since, and fixtures 2, 6 and 8-10, revised afterward for on-demand vendoring, were piloted on claude-sonnet-5-5; from 2026-10-17 to 2026-11-20 fifteen more configurations ran fixtures 0–13 as they stood before 5, 9, and 11 were revised)
 
 ### Code (skill prompt and references)
-- `plugins/linked-intent-dev/skills/update-lid/SKILL.md` + `references/claude-md-template.md`
+- `plugins/linked-intent-dev/skills/update-lid/SKILL.md` + `references/agents-md-template.md`
 
 No command stub — the skill is directly invokable as `/update-lid` per Claude Code's skills model.
 
@@ -34,24 +34,27 @@ No command stub — the skill is directly invokable as `/update-lid` per Claude 
 
 ## Spec Coverage
 
-| Category | Spec range | Implemented | Active gap | Deferred |
+| Category (spec-file section) | Spec range | Implemented | Active gap | Deferred |
 |---|---|---|---|---|
-| Invocation / Dispatch | LID-UPDATE-001..006 | 6 | 0 | 0 |
+| Invocation / State Dispatch | LID-UPDATE-001..006, 058..060 | 9 | 0 | 0 |
+| Instruction-File Anchor | LID-UPDATE-045, 046 | 2 | 0 | 0 |
 | Mode Interaction / Transitions | LID-UPDATE-007..014 | 8 | 0 | 0 |
-| Directory / Legacy | LID-UPDATE-015..019, 035 | 6 | 0 | 0 |
+| Directory Structure / Legacy | LID-UPDATE-015..019, 035 | 6 | 0 | 0 |
 | Idempotency / Detection | LID-UPDATE-020..024 | 5 | 0 | 0 |
-| Arrow-Maintenance Coordination | LID-UPDATE-025..026 | 2 | 0 | 0 |
+| Arrow-Maintenance Coordination | LID-UPDATE-025, 026 | 2 | 0 | 0 |
+| Memory→Intent Directive | LID-UPDATE-047 | 1 | 0 | 0 |
+| Workflow-Doc Vendoring | LID-UPDATE-048..053 | 6 | 0 | 0 |
 | Verification | LID-UPDATE-027..029 | 3 | 0 | 0 |
 | Scope Declaration | LID-UPDATE-030..034 | 5 | 0 | 0 |
-| Version-Walk | LID-UPDATE-036..043, 054..057 | 12 | 0 | 0 |
-| Workflow doc, memory directive, Aider (added after this table was first drawn) | LID-UPDATE-044..053 | 10 | 0 | 0 |
-| **Total** (recounted from the spec file) | | **57** | **0** | **0** |
+| Version Walk | LID-UPDATE-036..044, 054..057 | 13 | 0 | 0 |
+| **Total** | | **60** | **0** | **0** |
 
-**Summary:** All 57 active specs implemented. The version-walk fires only on major.minor lag (`LID-UPDATE-037`, `039`); a project newer than the installed plugin, patch included, gets a suggestion to update the LID plugins and no changes (`054`); a malformed `- Version:` is read for what parses and walked (`055`); reconcile-conventions records the installed version when it applies an update (`057`); and the skill is model-invocable (`056`). Evals 14–20 exercise these, with eval 3 covering a malformed block that keeps its recorded version (`004`).
+**Summary:** All 60 specs implemented. The version walk fires only on major.minor lag (`LID-UPDATE-037`, `039`); a project newer than the installed plugin, patch included, gets a suggestion to update the LID plugins and no changes (`054`); a malformed `- Version:` is read for what parses and walked (`055`); reconcile-conventions records the installed version when it applies an update (`057`); and the skill is model-invocable (`056`). On a project with no LID directives the skill makes the newcomer tour offer as `tour-offer.md` states it, unless a calling skill passed the mode (`058`, `059`).
 
 ## Key Findings
 
-1. **`@spec` annotations live in the spec header, not the skill prompt (LID-on-LID inversion).** `docs/intent/linked-intent-dev/update-lid/update-lid-specs.md` carries the `**Implementing artifacts**:` header; the `SKILL.md` body stays clean.
+1. **`@spec` annotations live in the spec header, not the skill prompt (LID-on-LID inversion).** `docs/intent/linked-intent-dev/update-lid/update-lid-specs.md` carries the `**Implementing artifacts**:` header `project-structure` § Spec-file headers states (PROJ-STRUCT-090, 091); the `SKILL.md` body stays clean.
+2. **Reliance cycle with `tour`.** `update-lid` shows the tour offer as the tour states it (`## Relies on`: `tour` § Offering the tour), and the tour explains `/update-lid`. The edge update-lid → tour is left out of `blockedBy` in `index.yaml`; the cycle is open for the user to resolve.
 
 ## Work Required
 

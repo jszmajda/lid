@@ -51,6 +51,7 @@ Status markers: `[x]` implemented · `[ ]` active gap · `[D]` deferred
 - `[x]` **ONB-SITE-109**: The change explainer's last card SHALL show `TRIAL-003`'s new text and SHALL state that `TRIAL-001` and `TRIAL-002` still hold and only `TRIAL-003` changes.
 - `[x]` **ONB-SITE-110**: The cascade recording (ONB-SITE-003) SHALL follow the change explainer's cards, under the heading "Watch Claude Code make the same change", with an introduction saying that the agent's working time is sped up and that each pause for review plays at full speed.
 - `[x]` **ONB-SITE-134**: The published recording's cast file SHALL be committed at `site/recordings/cascade.cast`, beside the log of the take it came from at `site/recordings/cascade.take.json`. The log SHALL record the asciinema.org address the recording was uploaded to, and the home page's embed SHALL load that recording and open on the poster frame the log names.
+- `[x]` **ONB-SITE-141**: The home page SHALL give the narrowing and change explainers' sections the ids `narrowing` and `change` and end each with a `<!-- /section:NAME -->` comment, SHALL mark each quoted file as a `<figure class="file">` whose `<figcaption>` is the file's path and whose `<pre>` holds the quoted lines, and SHALL put the change request in the `<p>` of the change explainer's first `<div class="bubble">`, after its `<span class="who">`.
 
 ## Home: The Rings Drawing
 

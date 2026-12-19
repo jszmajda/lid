@@ -1,6 +1,6 @@
 # `docs/arrows/index.yaml` Schema
 
-The `index.yaml` is the manifest of all arrow segments in a project. It is authoritative for per-segment state (status, timestamps, dependencies). Agents load it first to orient before touching any per-segment arrow doc.
+The `index.yaml` is the manifest of all arrow segments in a project. It is authoritative for per-segment state (status, timestamps, next action, drift); its `blocks` / `blockedBy` work ordering is derived from the design docs' `## Relies on` sections. Agents load it first to orient before touching any per-segment arrow doc.
 
 ## Full schema
 
@@ -26,9 +26,9 @@ arrows:
     sampled: YYYY-MM-DD           # when first mapped
     audited: YYYY-MM-DD | null    # when last audited (calendar date)
     audited_sha: <git-sha> | null # git HEAD SHA at last audit; enables incremental audit
-    blocks: [other-segment, ...]  # segments blocked by this one
-    blockedBy: [other-segment, ...] # segments this one depends on
-    detail: {path}.md             # the doc to open on this node — a leaf's arrow doc (tree-mirrored under docs/arrows/); a sub-HLD's design doc (../intent/<path>.md), since a sub-HLD has no arrow doc
+    blocks: [other-segment, ...]  # segments that rely on this one; derived, never hand-edited
+    blockedBy: [other-segment, ...] # segments this one relies on; derived, never hand-edited
+    detail: {path}.md             # the doc to open on this node — a leaf's arrow doc (tree-mirrored under docs/arrows/); a sub-HLD's design doc (../intent/<path>/<name>-design.md), since a sub-HLD has no arrow doc; omitted on a grouping node until its design doc exists
     next: "one-line next action or null"
     drift: "description of current drift or null"
     merged_into: {primary-segment}  # only present if status is MERGED
@@ -48,8 +48,8 @@ unmapped:
 - **`status`** — see the enum table in the arrow-maintenance SKILL.md. `MERGED` segments keep their entry for tombstone purposes; `merged_into` points at the primary.
 - **`sampled`** — first-mapped date. Doesn't change after initial mapping.
 - **`audited` + `audited_sha`** — both get refreshed on each audit pass. `audited` is human-readable for staleness judgment; `audited_sha` enables incremental audit.
-- **`blocks` / `blockedBy`** — dependency graph. Segments with non-empty `blockedBy` cannot be fully audited until their dependencies are `AUDITED` or `OK`. Agents preferentially pick unblocked segments for active work.
-- **`detail`** — the doc to open on this node. A leaf segment points to its arrow doc (a path relative to `docs/arrows/`); a sub-HLD points to its design doc (`../intent/<path>.md`), since a sub-HLD has no arrow doc of its own.
+- **`blocks` / `blockedBy`** — work ordering by reliance, derived from the design docs' `## Relies on` sections (see *Work ordering* in the arrow-maintenance `SKILL.md`): a segment's `blockedBy` lists the segments it relies on, including through a rule an ancestor states for it, and `blocks` is the inverse. Ancestors and owners outside the repository never appear. Regenerated on every audit and whenever a change edits a `## Relies on` section; an edge stays when the work it orders is done and goes only when the reliance does. Where reliance forms a cycle, one of its edges is left out of both lists and named in the `drift` of the segment it would have blocked. A segment is ready for active work when its status is not `OK`, `OBSOLETE`, or `MERGED`, it has no `children`, and every segment in its `blockedBy` is `OK` or `AUDITED`.
+- **`detail`** — the doc to open on this node. A leaf segment points to its arrow doc (a path relative to `docs/arrows/`); a sub-HLD points to its design doc (`../intent/<path>/<name>-design.md`), since a sub-HLD has no arrow doc of its own. A grouping node whose design doc hasn't been written yet, as `/map-codebase` leaves it, has no `detail`; add one when the doc is written.
 - **`next`** — short actionable sentence describing pending work. Nil when the segment is `OK` or `OBSOLETE`.
 - **`drift`** — short description of current drift, if any. Nil when coherent.
 - **`unmapped`** — things found during exploration that don't yet belong to a segment. `linked-intent-dev` may add to this when it finds an unmapped doc; `arrow-maintenance` cleans it up on each audit.
@@ -59,16 +59,27 @@ unmapped:
 Agents query this file with `yq`, or read it directly for small projects. Example queries:
 
 ```bash
-# Find all unblocked segments
-yq '.arrows | to_entries | .[] | select(.value.blockedBy | length == 0) | .key' index.yaml
+# Find segments ready for active work
+yq '.arrows as $a
+  | [$a | to_entries | .[] | select(.value.status == "OK" or .value.status == "AUDITED") | .key] as $done
+  | $a | to_entries | .[]
+  | select(.value.status != "OK" and .value.status != "OBSOLETE" and .value.status != "MERGED")
+  | select((.value.children // []) | length == 0)
+  | select(((.value.blockedBy // []) - $done) | length == 0)
+  | .key' index.yaml
 
-# Find segments needing work
-yq '.arrows | to_entries | .[] | select(.value.status != "OK" and .value.status != "OBSOLETE") | .key' index.yaml
+# Find segments needing work, whether or not their blockers are finished
+yq '.arrows | to_entries | .[]
+  | select(.value.status != "OK" and .value.status != "OBSOLETE" and .value.status != "MERGED")
+  | select((.value.children // []) | length == 0)
+  | .key' index.yaml
 
 # Get next action for a segment
 yq '.arrows["auth"].next' index.yaml
 ```
 
+The query for ready work collects the finished segments first and subtracts them from each `blockedBy`. Looking up each blocker's status inline (`$a[.]`) reads the same but answers wrongly in `yq` v4: it drops every segment with no blockers, and misses an unfinished blocker listed after a finished one.
+
 ## Schema extensions
 
-Extensions (new status values, additional metadata) are permitted but should be added to `docs/intent/arrow-maintenance/arrow-maintenance-design.md` first so the schema stays coherent across projects. Project-specific extensions go in the project's own `docs/arrows/README.md`.
+A project may extend the schema (new status values, more metadata); it documents its extensions in its own `docs/arrows/README.md`.

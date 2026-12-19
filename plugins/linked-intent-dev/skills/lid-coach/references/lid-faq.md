@@ -136,15 +136,15 @@ This is the same principle as the coach's cold-read pass (*docs carry current in
 
 **How to brief the subagent.**
 
-- **Tell it what changed.** Give it a summary of the cascade: what was renamed, what was added, what was removed. The subagent needs enough context to know *what to look for* without inheriting your conversation context. Be explicit about which old-name mentions are intentional retrospective callouts (in Decisions tables, eval assertions verifying the agent doesn't recommend retired commands) so it doesn't flag them.
+- **Tell it what changed.** Give it a summary of the cascade: what was renamed, what was added, what was removed. The subagent needs enough context to know *what to look for* without inheriting your conversation context. Be explicit about which old-name mentions are intentional retrospective callouts (in Decisions tables, or tests checking that a retired name is no longer accepted) so it doesn't flag them.
 - **Ask it to look broadly.** Beyond the specific changes, ask it to flag *anything* that smells vestigial or inconsistent. The subagent often catches things you didn't anticipate — that's the value of a fresh context.
-- **Scope it.** Name the directories to audit and the directories to skip (e.g., historical eval-output snapshots under `workspace/iteration-*/`, legacy `docs/planning/` if present).
-- **Structured report, no fixes.** Ask for findings grouped by category (rename leftovers, terminology stragglers, broken cross-references, LLD/SKILL.md misalignments, spec-coverage mismatches, other) with file paths and line numbers. Do not let the subagent edit — its job is to find, yours is to triage.
+- **Scope it.** Name the directories to audit and the directories to skip (e.g., generated output, historical snapshots, legacy `docs/planning/` if present).
+- **Structured report, no fixes.** Ask for findings grouped by category (rename leftovers, terminology stragglers, broken cross-references, LLD/code misalignments, spec-coverage mismatches, other) with file paths and line numbers. Do not let the subagent edit — its job is to find, yours is to triage.
 
 **When to reach for this.**
 
 - After a multi-file rename or refactor where ≥3 files are affected.
-- After a cascade that propagates an HLD change downward through LLD → specs → SKILL.md → evals → arrow docs.
+- After a cascade that propagates an HLD change downward through LLD → specs → tests → code → arrow docs.
 - Before declaring substantial work "complete" — equivalent to asking a colleague to look at your PR before merging.
 - When you notice a single straggler and suspect there might be others — finding one inconsistency often means there's a cluster.
 

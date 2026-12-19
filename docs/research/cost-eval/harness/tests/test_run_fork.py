@@ -116,6 +116,48 @@ class ForkTest(unittest.TestCase):
         self.assertEqual(session.isolation, executor.Isolation.for_public_seed(window="200k"))
         self.assertEqual(f.installed, [])
 
+    def test_a_fork_records_the_key_match_model_and_prompt_and_defaults_to_the_owners_model(self):
+        f = Fixture()
+        self.assertEqual(rf.main(f.argv(), deps=f.deps()), 0)
+        meta = json.loads((f.runs / "cf-stripped-bare-200k-c01-r2" / "trajectory.json").read_text())
+        self.assertEqual(meta["key_match_model"], meta["owner_model"])
+        self.assertEqual(meta["hashes"]["key_match_template"],
+                         hashlib.sha256(sm.KEY_MATCH_TEMPLATE_PATH.read_bytes()).hexdigest())
+        g = Fixture()
+        self.assertEqual(rf.main(g.argv("--key-match-model", "claude-opus-5-5"), deps=g.deps()), 0)
+        meta = json.loads((g.runs / "cf-stripped-bare-200k-c01-r2" / "trajectory.json").read_text())
+        self.assertEqual((meta["owner_model"], meta["key_match_model"]), ("claude-sonnet-5-5", "claude-opus-5-5"))
+
+    def test_only_the_key_match_call_runs_on_the_key_match_model(self):
+        seen = []
+
+        class Usage:
+            reported_cost_usd = 0.01
+
+        class Result:
+            structured, usage = {}, Usage()
+
+        def fake_run_role(role, prompt, json_schema=None):
+            seen.append((role.model, role.effort, json_schema))
+            return Result()
+
+        real, rf.executor.run_role = rf.executor.run_role, fake_run_role
+        try:
+            costs = []
+            ask, touch, trim, check, match = rf._role_calls("claude-sonnet-5-5", costs, "claude-opus-5-5")
+            for call in (ask, touch, trim, check, match):
+                call("p")
+            ask2, *_rest, match2 = rf._role_calls("claude-sonnet-5-5", costs)
+            match2("p")
+        finally:
+            rf.executor.run_role = real
+        by_schema = {schema: model for model, _effort, schema in seen[:5]}
+        self.assertEqual(by_schema.pop(sm.key_match_schema_json()), "claude-opus-5-5")
+        self.assertEqual(set(by_schema.values()), {"claude-sonnet-5-5"})
+        self.assertEqual({effort for _m, effort, _s in seen}, {"medium"})
+        self.assertEqual(seen[5][0], "claude-sonnet-5-5")  # unnamed, the key match runs on the owner's model
+        self.assertEqual(len(costs), 6)
+
     def test_the_lid_arm_gets_its_plugin_and_an_existing_fork_is_refused(self):
         f = Fixture()
         self.assertEqual(rf.main(f.argv(variant="lid", arm="lid-full"), deps=f.deps()), 0)

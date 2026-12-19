@@ -62,6 +62,20 @@ The plugin lives at `plugins/lid-experimental/`:
 
 **No shared code or shared state across experiments.** Each experiment is independent so that promotion or retirement is a self-contained operation: removing an experiment removes only its own subdirectory and spec file, with no cross-experiment cleanup.
 
+## Overlay Artifacts
+
+An experiment that attaches per-segment or per-EARS state to the arrow overlay keeps it under `docs/arrows/_experiments/`, the subtree the overlay reserves for experiments and leaves out of its audit (see *Relies on*). Each experiment creates, updates, and removes its own artifacts there, laid out as:
+
+```
+docs/arrows/_experiments/<experiment-name>/<segment-path>/<artifact>.md
+```
+
+- `<experiment-name>` — the experiment skill's directory name (e.g., `bidirectional-differential`). Each experiment gets its own peer directory.
+- `<segment-path>` — the arrow segment the artifact applies to, mirroring the tree-structured path used for the segment's arrow doc under `docs/arrows/`.
+- `<artifact>.md` — experiment-specific shape. Typically one file per EARS, but experiments may choose their own leaf structure.
+
+When an experiment is retired, its entire `docs/arrows/_experiments/<experiment-name>/` subtree is removed in the same commit that removes the experiment from this plugin. When an experiment is promoted into a core plugin, the subtree either migrates into core ownership, with the overlay's schema extended to track the artifact type formally, or is removed in favor of a first-class schema entry. That decision is made at promotion time, not in advance.
+
 ## Lifecycle
 
 ### Adding an experiment
@@ -147,3 +161,7 @@ If, over time, the container itself acquires behavioral surface (for example, an
 - **Plugin manifest description.** The opt-in nature must be unambiguous in the marketplace listing. Final wording deferred to first experiment so the description can give a concrete example of what "experimental capabilities" actually means.
 - **Eval scaffolding.** Whether `lid-experimental` provides any shared eval helpers (e.g., baseline-vs-experimental run pairs) or each experiment owns its evals end-to-end. Default for now: each experiment owns its evals; revisit if duplication becomes painful.
 - **Marketing-site treatment.** Whether the experimental plugin gets its own page, a section on an existing page, or no surface (deliberately undermarketed, found through the install flow only). Cascades from this LLD to `marketing-site.md` once decided.
+
+## Relies on
+
+- Experiments keep their overlay artifacts in `docs/arrows/_experiments/`, which the overlay reserves for them and whose files its audit leaves alone (`arrow-maintenance` § Experiment-produced Artifacts (reserved namespace); SCALE-MAINT-046). Unpinned: the experiments' reliance lives in skill prose.

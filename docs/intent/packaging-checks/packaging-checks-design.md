@@ -9,9 +9,7 @@ prefix: PKG-CHECK
 
 Users install LID's plugins from `main`, so a merge to `main` ships (HLD § Key Design Decisions / *Code and tests for LID*, test layer 3). The packaging checks confirm, before each merge, that what the plugins ship is well-formed and loads whole on a host that reads it.
 
-They enforce rules other segments own, and leave those rules with their owners:
-- the skill and command layout, the frontmatter form, the version and CHANGELOG rules, and the marketplace manifests, in `project-structure`;
-- the skill size limits, in the `linked-intent-dev` core design.
+They enforce rules `project-structure` owns — the skill and command layout, the frontmatter form, the skill size limits, the version and CHANGELOG rules, and the marketplace manifests — and leave those rules with their owner. One check also runs the query for ready work that `arrow-maintenance` ships, against that plugin's readiness rule.
 
 The tool also assembles the shipped workflow doc, so the release step and the check use one recipe.
 
@@ -33,7 +31,7 @@ A run has three parts — **static**, **Claude Code**, and **opencode** — and 
 
 ## Static checks
 
-The static checks read files and need no model. They enforce the rules in `project-structure` § *Skill and command files*, § *Versions and releases*, and § *`CHANGELOG.md`*, and the core design's size limits.
+The static checks read files and need no model. They enforce the rules in `project-structure` § *Skill and command files* (its size and line limits and its rule on shipped text among them), § *Versions and releases*, and § *`CHANGELOG.md`*.
 
 **Frontmatter.** These cover every file a plugin host reads to register a skill or command: each `plugins/<plugin>/skills/<skill>/SKILL.md` and each `plugins/<plugin>/commands/<name>.md`.
 
@@ -55,7 +53,9 @@ The checks therefore test outcomes, whatever scalar form a value is written in:
   - No command file shares a name with a skill in its plugin (`project-structure` § *Skill and command files*: one file per invocable name).
   - No skill name repeats across the three plugins, because a host that loads them into one namespace keeps whichever loads last.
 
-**Size.** Each `SKILL.md` body is under 50,000 bytes, and no line in a file under a skill's directory (its `evals/` aside) runs past 2,000 characters. These are the limits the `linked-intent-dev` core design sets so every harness loads a skill whole. The byte limit sits below opencode's 51,200-byte cut on a tool's output, leaving room for the wrapper a host puts around the body.
+When a host is found to misread frontmatter in a way these checks do not cover, the checks gain a rule for it, and `project-structure`'s preferred form is re-examined against the misreading.
+
+**Size.** Each `SKILL.md` body is under 50,000 bytes, and no line in a file under a skill's directory (its `evals/` aside) runs past 2,000 characters. These are the limits `project-structure` sets so every harness loads a skill whole. The byte limit sits below opencode's 51,200-byte cut on a tool's output, leaving room for the wrapper a host puts around the body.
 
 **Versions.** "The version" below is the shared version, read from `linked-intent-dev`'s `plugin.json` even when the plugins disagree.
 
@@ -70,6 +70,18 @@ The checks therefore test outcomes, whatever scalar form a value is written in:
 - internal markdown links in `CONTRIBUTING.md` and `docs/setup.md` resolve to existing files and anchors;
 - both marketplace manifests are valid JSON whose plugin `source` paths resolve to directories under `plugins/`;
 - `CLAUDE.md` is a symlink resolving to `AGENTS.md`.
+
+**Shipped text.** No file under a skill's directory (its `evals/` aside), no command file, and no `### Migration` section of the CHANGELOG names a file of this repository outside `plugins/` (`project-structure` § *Skill and command files*, *Shipped text works in the user's project*). The check reads two kinds of path:
+- each `docs/…` path that is not part of a web address, resolved from the repository root;
+- each relative markdown link, resolved from the file's folder.
+
+It fails a path that resolves to a file outside `plugins/`, other than the layout paths every LID project has (`docs/high-level-design.md`, `docs/arrows/index.yaml`, `docs/arrows/README.md`). It passes over a paragraph containing the words "LID's own repository", the mark of a passage that applies only there. A made-up example path resolves to nothing and passes, so the check catches pointers into this repository's real tree, not every mention of `docs/`.
+
+**Readiness query.** `arrow-maintenance` ships a `yq` query that lists the segments ready for active work, in its index schema reference and again in the README template a project copies into `docs/arrows/`. Agents run it as written. Some ways of writing it read correctly and still answer wrongly under `yq` v4: looking up each blocker's status inline drops every segment with no blockers and misses an unfinished blocker listed after a finished one. Reading the query cannot catch that, so the check runs it.
+
+- Each of the two files holds exactly one readiness query, the `yq` command over `index.yaml` whose preceding text, back to the previous `yq` command or the top of the file, says "ready for active work". The two match apart from each line's indentation.
+- When `yq` v4 (mikefarah's `yq`) is installed, the check runs the query against a fixture index and fails unless it prints exactly the entries the readiness rule names. The fixture covers each case the rule tells apart: no `blockedBy`, an empty one, blockers all `OK` or `AUDITED`, an unfinished blocker listed first and listed after a finished one, a blocker missing from the index, a grouping node, and entries at `OK`, `OBSOLETE`, and `MERGED`.
+- Without `yq` v4 the query is not run. The static part's result says so, and its state does not change.
 
 ## Host-loading check
 
@@ -92,6 +104,8 @@ opencode 1.x ignores `disable-model-invocation` and loads no command files. The 
 
 **Other hosts.** Cursor, and the tools that read only `AGENTS.md`, have no harness in this repository. Their documentation and users' bug reports cover them.
 
+**When a host changes.** A Claude Code or opencode upgrade, or a bug report from another host, reruns the host-loading check. A new failure walks the arrow like any bug, and a rule the design depends on (which of a same-named command and skill wins; whether opencode honors the guard) is re-measured.
+
 ## Result states
 
 Each part of a run reports one state:
@@ -110,7 +124,7 @@ A part with mixed outcomes reports *fail* if any assertion failed; otherwise *er
 Every pull request records a run before it merges. There is no hosted CI: whoever prepares the pull request runs the tool and pastes the one-line result it prints into the pull request's *Packaging checks* line. The line records:
 - the checked commit and its tree hash;
 - the `main` commit it was compared against;
-- each part's state, naming for a static failure which check groups failed (frontmatter, size, versions, structure);
+- each part's state, naming for a static failure which check groups failed (frontmatter, size, versions, structure, queries), and noting when the readiness query was not run;
 - for each host part, the host version, the model where the part runs one, and for Claude Code the isolation used.
 
 A push after the run therefore visibly needs a new one.
@@ -119,7 +133,7 @@ The static part always runs. The host parts run when anything that could change 
 
 On a contributor's pull request, the maintainer owns raising the version, writing the CHANGELOG entry, and regenerating the workflow doc (`project-structure` § *Versions and releases*). A contributor's run may therefore fail only the version checks, and its host parts may be *owed*. The run that gates the merge is the maintainer's, on the final commit, after the version is raised.
 
-The tool's tests run the static checks against fixture files that exercise each failure, with a local fixture repository standing in for the GitHub remote. They run the host parts against stub hosts, as the alternate-model runner's tests do, so the tests need no model, key, or network.
+The tool's tests run the static checks against fixture files that exercise each failure, with a local fixture repository standing in for the GitHub remote. They run the host parts against stub hosts, as the alternate-model runner's tests do, so the tests need no model, key, or network. The tests that run the readiness query use the installed `yq` and are skipped when there is none.
 
 ## Workflow-doc assembly
 
@@ -133,16 +147,18 @@ The newcomer tour's `tour.md` and `tour-topics.md` sit in the core skill's `refe
 
 The release step runs it (`project-structure` § *Versions and releases*), and the version checks compare the shipped doc against a fresh assembly. A doc left stale after a later source edit therefore fails, and an edit that leaves the assembled content unchanged, such as one inside the removed section, needs no new stamp.
 
-## Cascade
+## Relies on
 
-- **`project-structure`'s rules change** (*Skill and command files*, *Versions and releases*, *`CHANGELOG.md`*, the marketplace manifests) → the static checks update in the same change.
-- **The `linked-intent-dev` core design's size limits change** → the size check updates in the same change.
-- **Where a host reads skills or commands changes** → the checks' file discovery updates in the same change.
-- **A host is found to misread frontmatter in a way the checks do not cover** → the checks gain a rule, and `project-structure`'s preferred form is re-examined against it.
-- **A host's loading behavior changes** (a Claude Code or opencode upgrade, or a bug report from another host) → the host-loading check reruns. A new failure walks the arrow like any bug. A rule the design depends on (which of a same-named command and skill wins; whether opencode honors the guard) is re-measured.
-- **The alternate-model eval runner's container, pinned opencode version, or staging changes** → the opencode part updates with it, and `docs/setup.md`'s opencode section is checked against the new staging.
-- **The core skill source's layout changes** (a reference file added or renamed, the exception section renamed) → the workflow-doc assembly updates in the same change.
-- **The tool's entry point moves or is renamed** → `CONTRIBUTING.md`, `AGENTS.md`, and the pull-request template update in the same change.
+- The static checks enforce the skill and command layout, the frontmatter rules, the shared version, the CHANGELOG, the marketplace manifests, and the `CLAUDE.md` symlink (`project-structure` § Skill and command files, § Versions and releases, § `CHANGELOG.md`, § Plugin marketplace manifests, § `AGENTS.md`; PROJ-STRUCT-020, -029, -030, -044–046, -054, -057, -058, -063, -073–075, -077, -078, -084). Unpinned: `project-structure` states these layouts, names and formats only in sentences, with no value or file a test could read from it, so a test could only copy them.
+- The opencode part loads the plugins through `skills.paths`, the way `docs/setup.md` tells opencode users to load them, but lists the parent `plugins/` folder so that the opt-in experimental plugin loads too (`project-structure` § `docs/setup.md`, PROJ-STRUCT-072). Unpinned.
+- The size check enforces the skill size and line limits (`project-structure` § Skill and command files, *Size and line limits*; PROJ-STRUCT-092). Pinned by `test_size_check_follows_the_skill_limits` in `tools/packaging-checks/test_packaging_checks.py`.
+- The shipped-text check enforces the rule that shipped text names no file of this repository outside `plugins/`, and passes over the layout paths and the paragraphs scoped to LID's own repository that the rule allows (`project-structure` § Skill and command files, *Shipped text works in the user's project*; PROJ-STRUCT-099). Pinned by `test_shipped_text_check_follows_the_rule` in `tools/packaging-checks/test_packaging_checks.py`.
+- The workflow-doc assembly appends the reference files in the order the workflow skill's list of them gives, and removes the section that holds guidance for LID's own repository (`core` § Skill layout, LID-CORE-142). Pinned by `test_assembly_follows_the_core_skill_layout` in `tools/packaging-checks/test_packaging_checks.py`.
+- The assembly leaves out the tour files whose addresses `tour-offer.md` gives, and a check fails when any of them is in the workflow skill's reference list (`tour` § Component Variant, ONB-TOUR-001, ONB-TOUR-003). Pinned by `test_keeps_out_the_tour_files_tour_offer_names` in `tools/packaging-checks/test_packaging_checks.py`.
+- The readiness-query check names as ready the entries `arrow-maintenance`'s readiness rule names (`arrow-maintenance` § index.yaml Schema, *Work ordering and readiness*; SCALE-MAINT-042). Pinned by `test_readiness_check_follows_the_rule` in `tools/packaging-checks/test_packaging_checks.py`.
+- The opencode part runs in the alternate-model eval runner's container, at its pinned opencode version, with the skill loading its staging sets up, through the runner's module interface (`alt-model-evals` § Module interface; ALT-EVAL-API-001–003). Pinned by `test_uses_only_the_runners_stated_interface` and `test_runs_opencode_in_the_runners_container` in `tools/packaging-checks/test_packaging_checks.py`.
+- The Claude Code part loads the plugins with `--plugin-dir` and reads the session's opening event and transcript (Claude Code, by Anthropic: its documentation at code.claude.com/docs; the transcript format is not published). Unpinned; the Claude Code part reports *error* on records it cannot read, so a change to them shows as an error rather than a pass (PKG-CHECK-026).
+- The opencode part reads opencode's report of its loaded skills, and reports the guard and command aliases as known host limits (opencode: its skills documentation at opencode.ai/docs/skills/). Unpinned; the opencode part reports the guard as honored once opencode's report shows it, so a version that starts honoring it changes the result (PKG-CHECK-029).
 
 ## Decisions & Alternatives
 
@@ -161,7 +177,8 @@ The release step runs it (`project-structure` § *Versions and releases*), and t
 | Workflow-doc assembly | A deterministic assembly in this tool, run by the release step and re-run by the check | Assembly by hand at release, following a prose recipe | A hand assembly cannot be checked: a doc left stale after a later source edit still differs from `main` and carries the new stamp. One assembly serves both the release step and the check. It is repository tooling that ships in no plugin. |
 | Untagged version | The static checks fail when `main`'s version has no `v<version>` tag | Rely on the release step alone | A project's instruction file links to the workflow doc at the tag of its recorded version, so a missing tag is a broken link for every project recorded at that version. The next pull request's run is the first point a check can see it. |
 | Host parts after a static failure | Run anyway | Stop after the static part, with a state for "not run" | What a host loads from a tree with a known fault still tells the author something — often the same fault, seen from the host's side — and the host parts are cheap. Stopping early would need a seventh state for little gain. |
-| Size limit in bytes | A `SKILL.md` body under 50,000 bytes | 51,200 bytes (opencode's cut) | The hazard is opencode cutting a tool's output past 51,200 bytes, and that output wraps the body in the host's own text, so a body just under the cut would still lose its tail. 50,000 bytes reads the core design's "under 50 KB" in the way that leaves room for the wrapper. |
+| Size limit in bytes | A `SKILL.md` body under 50,000 bytes | 51,200 bytes (opencode's cut) | The hazard is opencode cutting a tool's output past 51,200 bytes, and that output wraps the body in the host's own text, so a body just under the cut would still lose its tail. 50,000 bytes reads `project-structure`'s "under 50 KB" in the way that leaves room for the wrapper. |
+| Readiness query with no `yq` v4 installed | Not run, and the result line says so | Report *error*; ship a `yq` with the tool; check only that the two copies match | The query changes rarely, and the maintainer whose run gates the merge has `yq`. An *error* would block every contributor's run over a tool their change has nothing to do with. The result line records that the query did not run, so a reviewer can see it. Shipping a `yq` adds a platform-specific binary to a Python tool. Matching copies alone pass a wrong query written the same way twice. |
 | Line endings in frontmatter files | A line feed alone | Line feed or carriage return plus line feed | The check exists so a file loads the same on every host. A file saved with carriage returns is a host-by-host risk for no benefit, and every file in the repository uses line feeds. |
 
 ## Open Questions & Future Decisions
@@ -173,8 +190,8 @@ The release step runs it (`project-structure` § *Versions and releases*), and t
 ## References
 
 - `docs/high-level-design.md` — § Key Design Decisions / *Code and tests for LID* (test layer 3); Non-Goal *Not a linter or validator*; § Architecture / Distribution.
-- `docs/intent/project-structure/project-structure-design.md` — the layout, frontmatter, version, CHANGELOG, and manifest rules these checks enforce; `docs/setup.md`, which states opencode's setup and limits.
-- `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — the skill size limits; the core skill source the workflow doc is assembled from.
+- `docs/intent/project-structure/project-structure-design.md` — the layout, frontmatter, size, version, CHANGELOG, and manifest rules these checks enforce; `docs/setup.md`, which states opencode's setup and limits.
+- `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — the core skill source the workflow doc is assembled from.
 - `docs/intent/linked-intent-dev/update-lid/update-lid-design.md` — how projects vendor and re-sync the workflow doc; the version-walk that reads the CHANGELOG's migration sections.
 - `docs/intent/alt-model-evals/alt-model-evals-design.md` — the runner whose container and skill staging the opencode part reuses.
 - `tools/packaging-checks/` — the tool.

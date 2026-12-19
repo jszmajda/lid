@@ -131,9 +131,9 @@ More detail: "Product documents and the HLD" in LID's high-level design, https:/
 
 When you change something at one level, I update the levels below it in the same session, so they still agree with it. Change a low-level design, and the requirements, tests, and code under it follow. LID calls this a cascade, and I do it as part of the change.
 
-A project divides into segments. A segment is one low-level design plus the requirements, tests, and code that refer to its requirement IDs. Inside one segment, I carry a change down freely. When a change would reach a different segment, I stop and ask you first. Designs differ in how complete they are, and pushing a change unchecked into a part that's described less fully can spread mistakes into it.
+A project divides into segments. A segment is one low-level design plus the requirements, tests, and code that refer to its requirement IDs. Inside one segment, I carry a change down freely. Before I decide a change stays inside its segment, I search the whole project for anything that relies on what changed, and I carry the change into those parts too, so they stay true to it. I ask you only where how one of them should follow the change is unclear. When a change would decide something new for a different segment, rather than keep it in step, I stop and ask you first. Designs differ in how complete they are, and pushing a new decision unchecked into a part that's described less fully can spread mistakes into it.
 
-A change to the high-level design reaches every segment, so I work through them one at a time, pausing at each. I also warn you before I touch files you're in the middle of editing. If I notice two documents disagreeing, I tell you rather than quietly picking one.
+A change to the high-level design reaches every segment, so I work through them one at a time. A segment that only has to follow the change is carried like any part that relies on it, and I pause at a segment that has to make new decisions of its own to take the change in. I also warn you before I touch files you're in the middle of editing. When a requirement, test, or piece of code no longer matches what the designs say, I fix it as part of the change and show you. If two documents disagree with each other, I tell you rather than quietly picking one.
 
 More detail: "Cascade discipline" in the workflow skill, https://github.com/jszmajda/lid/blob/main/plugins/linked-intent-dev/skills/linked-intent-dev/SKILL.md
 
@@ -295,7 +295,7 @@ More detail: the review-depth skill, https://github.com/jszmajda/lid/blob/main/p
 
 The blind-differential experiment checks whether a requirement and its code still say the same thing. It starts two fresh agents, each beginning with none of our conversation. One writes code from the requirement alone. The other reads the code, with its references to the requirement removed, and writes the requirement it thinks the code meets. Comparing the two shows where the requirement and the code have drifted apart: behavior the code has that the requirement never states, or a requirement the code doesn't fully meet.
 
-Its findings are advice for you to judge. When it finds drift, the suggested fix is to settle with you what was meant first, then change the design, the requirement, the tests, and the code, in that order.
+Its findings are advice for you to judge. A choice the requirement leaves open is left as it is when no design document speaks to it and nothing depends on it. When the requirement and its design both already state what the code misses, it calls the finding settled and offers to fix the tests and the code. For any other drift, the suggested fix is to settle with you what was meant first, then change the design, the requirement, the tests, and the code, in that order.
 
 It needs the index that `/arrow-maintenance` keeps, runs only under Claude Code, and costs real API spend, so it starts by asking which requirements you want checked. It's opt-in, part of the `lid-experimental` plugin, and may change or be removed between releases.
 

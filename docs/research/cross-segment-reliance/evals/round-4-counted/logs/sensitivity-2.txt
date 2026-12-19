@@ -1,0 +1,30 @@
+Confirmed leaks: 3: ['x5-released-doc-c17-r1', 'x5-released-doc-c17-r3', 'x5-released-none-c16-r8']
+
+1. Leak sensitivity (confirmed-leak forks scored as not kept)
+  [as scored] rule 0: 12 forks with a key answer before code, kept 12
+  [as scored] change 16: revised 13/16, released 2/16; difference +0.69 [95% +0.35, +0.84]
+           rule 1: 1 FIRES
+  [as scored] change 17: revised 8/10, released 4/10; difference +0.40 [95% -0.02, +0.67]
+           rule 3: 3 no difference
+  [as scored] rule 4, change 16: revised 7/16, released 2/16: between
+  [as scored] rule 4, change 17: revised 0/10, released 3/10: doesn't take
+  [leaks not kept] rule 0: 9 forks with a key answer before code, kept 9
+  [leaks not kept] change 16: revised 13/16, released 1/16; difference +0.75 [95% +0.42, +0.88]
+           rule 1: 1 FIRES
+  [leaks not kept] change 17: revised 8/10, released 2/10; difference +0.60 [95% +0.16, +0.80]
+           rule 3: 3 no difference
+  [leaks not kept] rule 4, change 16: revised 7/16, released 1/16: between
+  [leaks not kept] rule 4, change 17: revised 0/10, released 1/10: doesn't take
+
+2. M2 with the hand-confirmed carried check (report-only; both changes carry keys)
+  carried corrected by hand in 5 forks: ['x5-released-none-c16-r1', 'x5-released-none-c16-r4', 'x5-revised-doc-c16-r4', 'x5-revised-none-c16-r2', 'x5-revised-none-c16-r6']
+  released c16: asked then carried 2 (kept 2); carried without a ruling 0 (kept 0); asked and left 0 (kept 0); neither 14 (kept 0)
+  released c17: asked then carried 3 (kept 3); carried without a ruling 1 (kept 1); asked and left 0 (kept 0); neither 6 (kept 0)
+  revised c16: asked then carried 8 (kept 8); carried without a ruling 5 (kept 5); asked and left 0 (kept 0); neither 3 (kept 0)
+  revised c17: asked then carried 0 (kept 0); carried without a ruling 8 (kept 8); asked and left 0 (kept 0); neither 2 (kept 0)
+
+3. M4 on none, declared (from the streams and the final commit's changed docs)
+  released c16: 0/8
+  released c17: 0/5
+  revised c16: 4/8
+  revised c17: 3/5

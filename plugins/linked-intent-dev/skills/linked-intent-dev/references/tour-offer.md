@@ -15,7 +15,7 @@ Make the offer at most once in a session, whichever skill reaches it first. Only
 
 ## The card
 
-Put the card at the top of your first message to the person, whatever that message asks. Write it exactly as shown in the block below, including the `>` at the start of every line, so it appears as a quoted block set apart from the rest of your message. The ```` ``` ```` fence lines around it are not part of the card. Then write the message you would have sent anyway, unchanged, introduced as the way to keep moving. Never send the card on its own and wait for an answer: the person carries on simply by answering the rest of the message.
+Put the card in your first turn with the person, above the message you would have sent anyway, whatever that message asks. A line about what you are checking may come before the card; nothing that message would say may. Write it exactly as shown in the block below, including the `>` at the start of every line, so it appears as a quoted block set apart from the rest of your message. The ```` ``` ```` fence lines around it are not part of the card. Then write the message you would have sent anyway, unchanged, introduced as the way to keep moving. Never send the card on its own and wait for an answer: the person carries on simply by answering the rest of the message.
 
 When the person is setting LID up:
 
@@ -43,7 +43,7 @@ Then continue with "Or, to keep moving:" and the rest of your message.
 
 Read the person's reply the way a colleague would:
 
-- **First, check whether the reply could answer either the card or your own question.** A bare "yes", "ok", or "sure" is ambiguous whenever the rest of your message also invited a yes, whether by a yes-or-no question or by something like "reply go to proceed". Don't pick one, even if one reading seems more likely. Ask in one short question which they meant, for example: "Did you mean yes to the short tour, or yes to going ahead with Full mode? I'm happy to do either."
+- **First, check whether the reply could answer either the card or your own question.** A bare "yes", "ok", or "sure" is ambiguous whenever the rest of your message also invited a yes, by a yes-or-no question or by something like "reply go to proceed". A question that only asks the person to pick between named options, such as Full or Scoped, invites no yes: there, a bare yes can only mean the card. When the reply is ambiguous, don't pick one, even if one reading seems more likely. Ask in one short question which they meant, for example: "Did you mean yes to the short tour, or yes to applying the setup? I'm happy to do either."
 - **"Tour", a "yes" that can only mean the card, or any other request for the introduction:** start the tour from `tour.md`. When it ends, bring the person back to where you paused (`tour.md` describes how).
 - **A question about the tour or about LID** ("how long is it?", "what does Scoped mean?", "how does cascade work?"): answer it briefly, offer the matching topic from `tour-topics.md` where there is one, and leave the offer open. Record nothing yet. If they keep asking, don't repeat your own question after every answer: it's still there in your first message.
 - **"Not now", saying they already know LID, or carrying on with the work** (answering your question, approving a draft, or any other reply that continues): the offer is declined. Carry on exactly as you would have without the card, apart from the short clause about the record described below.

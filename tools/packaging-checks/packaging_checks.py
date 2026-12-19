@@ -9,7 +9,8 @@ fetches main from github.com/jszmajda/lid, and runs three parts from the
 export's own copy of this tool:
 
   static       frontmatter, sizes, versions, CHANGELOG, workflow doc, links,
-               manifests, symlink; no model, no host
+               manifests, symlink, and arrow-maintenance's query for ready
+               work (run with yq v4 when installed); no model, no host
   claude-code  loads the plugins into `claude -p` and reads what Claude Code
                recorded: registration, the model's skill listing, delivered
                skill bodies, and the refusal of guarded skills
@@ -32,6 +33,7 @@ import io
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -71,11 +73,12 @@ STAMP_LINE = re.compile(
 HEADER = """<!-- GENERATED FILE — do not edit here.
      Assembled from the linked-intent-dev plugin (version @VERSION@) at release.
      Changes belong upstream (in the plugin) or in this project's instruction file.
-     Re-sync via /update-lid where available; see docs/setup.md otherwise. -->
+     Re-sync via /update-lid where available; otherwise see LID's setup guide,
+     https://github.com/jszmajda/lid/blob/main/docs/setup.md -->
 
 # LID Workflow (vendored)
 
-The full linked-intent-development workflow, vendored for agent harnesses without a plugin system. Read this before making code changes in this project. The reference material this workflow cites (`references/...` paths) is appended as sections at the end of this document — the content is here, not in a references directory. References to `docs/decisions/` and `docs/intent/...` paths inside LID-specific passages describe LID's own repository — consult them at the LID repo, not in this project. Mentions of the `update-lid` skill, `/arrow-maintenance`, and `/lid-coach` name LID plugin skills a harness without a plugin system does not have; this project is already set up, so treat them as pointers to the LID repository rather than steps to run.
+The full linked-intent-development workflow, vendored for agent harnesses without a plugin system. Read this before making code changes in this project. The reference material this workflow cites (`references/...` paths) is appended as sections at the end of this document — the content is here, not in a references directory. Mentions of the `update-lid` skill, `/arrow-maintenance`, and `/lid-coach` name LID plugin skills a harness without a plugin system does not have; this project is already set up, so treat them as pointers to the LID repository rather than steps to run.
 
 ---
 
@@ -552,8 +555,89 @@ def structure_findings(tree):
     if not claude.is_symlink() or claude.resolve() != (tree / "AGENTS.md").resolve():
         findings.append(Finding("structure", "CLAUDE.md", "must be a symlink resolving to AGENTS.md"))
     findings += tour_reference_findings(tree)
+    findings += shipped_text_findings(tree)
     return findings
 
+
+LAYOUT_PATHS = ("docs/high-level-design.md", "docs/arrows/index.yaml", "docs/arrows/README.md")
+LID_ONLY = "LID's own repository"
+_ITEM = re.compile(r"^\s*(?:[-*+]|\d+\.)\s")
+_DOCS_PATH = re.compile(r"(?<![\w/.-])docs/[A-Za-z0-9_./-]+")
+_MD_LINK = re.compile(r"\[[^\]]*\]\(<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\)")
+
+
+def _units(numbered):
+    """Paragraphs and list items, each as (number of its first line, text). A blank line, a list item's
+    opening, or a gap in the numbering starts a new unit."""
+    units, buf, last = [], [], None
+    for number, line in numbered:
+        if buf and (not line.strip() or _ITEM.match(line) or number != last + 1):
+            units.append((buf[0][0], "\n".join(text for _, text in buf)))
+            buf = []
+        if line.strip():
+            buf.append((number, line))
+        last = number
+    if buf:
+        units.append((buf[0][0], "\n".join(text for _, text in buf)))
+    return units
+
+
+def _migration_lines(numbered):
+    inside, kept = False, []
+    for number, line in numbered:
+        if line.startswith("## ") or line.startswith("### "):
+            inside = line.startswith("### Migration")
+        if inside:
+            kept.append((number, line))
+    return kept
+
+
+# @spec PKG-CHECK-040
+def shipped_text_findings(tree):
+    """Shipped text names no file of this repository outside plugins/, other than the layout paths every LID
+    project has, except in a paragraph that applies only inside LID's own repository."""
+    tree = Path(tree)
+    root = tree.resolve()
+    sources = []
+    for path in sorted(tree.glob("plugins/*/skills/*/**/*")):
+        if path.is_file() and "evals" not in path.relative_to(tree).parts[4:]:
+            sources.append((path, False))
+    sources += [(path, False) for path in command_files(tree)]
+    if (tree / CHANGELOG).is_file():
+        sources.append((tree / CHANGELOG, True))
+    findings = []
+    for path, migration_only in sources:
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        numbered = list(enumerate(text.split("\n"), 1))
+        if migration_only:
+            numbered = _migration_lines(numbered)
+        rel = path.relative_to(tree)
+        for start, unit in _units(numbered):
+            if LID_ONLY in unit:
+                continue
+            seen = set()
+            candidates = [(m.start(), m.group(0).rstrip(".,;:"), root) for m in _DOCS_PATH.finditer(unit)]
+            for m in _MD_LINK.finditer(unit):
+                target = m.group(1).partition("#")[0]
+                if target and not re.match(r"^[a-z]+:", target):
+                    candidates.append((m.start(), target, path.parent))
+            for offset, target, base in candidates:
+                dest = (base / target).resolve()
+                try:
+                    named = dest.relative_to(root).as_posix()
+                except ValueError:
+                    continue
+                if (not dest.is_file() or named.startswith("plugins/") or named in LAYOUT_PATHS
+                        or named in seen):
+                    continue
+                seen.add(named)
+                findings.append(Finding("structure", "%s:%d" % (rel, start + unit[:offset].count("\n")),
+                                        "names %s, a file of this repository outside plugins/; state what the "
+                                        "agent needs in the skill or its references instead" % named))
+    return findings
 
 # @spec PKG-CHECK-039
 def tour_reference_findings(tree):
@@ -565,6 +649,133 @@ def tour_reference_findings(tree):
     return [Finding("structure", CORE_SKILL + "/SKILL.md",
                     "references/%s is in the reference list, so the workflow doc would carry the whole tour" % name)
             for name in ("tour.md", "tour-topics.md") if name in listed]
+
+
+# ------------------------------------------------------------ readiness query
+
+ARROW_REFS = "plugins/arrow-maintenance/skills/arrow-maintenance/references/"
+READINESS_FILES = (ARROW_REFS + "index-schema.md", ARROW_REFS + "README-template.md")
+READY_LABEL = "ready for active work"
+READY_EXCLUDED = ("OK", "OBSOLETE", "MERGED")   # statuses never ready (SCALE-MAINT-042)
+READY_FINISHED = ("OK", "AUDITED")              # blocker statuses that count as finished (SCALE-MAINT-042)
+NOT_RUN_NOTE = "readiness query not run: no yq 4"
+
+# One entry for each case the readiness rule tells apart.
+READINESS_FIXTURE = {
+    "done": {"status": "OK"},
+    "audited": {"status": "AUDITED"},
+    "open": {"status": "PARTIAL"},
+    "no-list": {"status": "PARTIAL"},
+    "empty-list": {"status": "MAPPED", "blockedBy": []},
+    "after-finished": {"status": "PARTIAL", "blockedBy": ["done", "audited"]},
+    "unfinished-first": {"status": "PARTIAL", "blockedBy": ["open", "done"]},
+    "unfinished-after": {"status": "PARTIAL", "blockedBy": ["done", "open"]},
+    "missing-blocker": {"status": "PARTIAL", "blockedBy": ["done", "gone"]},
+    "group": {"status": "PARTIAL", "children": ["no-list"]},
+    "obsolete": {"status": "OBSOLETE"},
+    "merged": {"status": "MERGED", "merged_into": "done"},
+}
+
+
+# @spec PKG-CHECK-042
+def ready_entries(arrows):
+    """The entries the readiness rule names: not excluded, not a grouping node, every blocker finished."""
+    done = {k for k, v in arrows.items() if v.get("status") in READY_FINISHED}
+    return [k for k, v in arrows.items()
+            if v.get("status") not in READY_EXCLUDED and not v.get("children")
+            and set(v.get("blockedBy") or []) <= done]
+
+
+# @spec PKG-CHECK-042, PKG-CHECK-043
+def find_yq():
+    """mikefarah's yq at major version 4 on the path, or None."""
+    path = shutil.which("yq")
+    if not path:
+        return None
+    try:
+        out = subprocess.run([path, "--version"], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    text = out.stdout + out.stderr
+    return path if "mikefarah" in text and re.search(r"version v?4\.", text) else None
+
+
+# @spec PKG-CHECK-041
+def readiness_queries(text):
+    """Each yq command over index.yaml whose preceding text, back to the last yq command, names ready work."""
+    lines = text.split("\n")
+    found, since, i = [], 0, 0
+    while i < len(lines):
+        if lines[i].lstrip().startswith("yq "):
+            end = i
+            while end < len(lines) - 1 and not lines[end].rstrip().endswith("index.yaml"):
+                end += 1
+            if READY_LABEL in "\n".join(lines[since:i]):
+                found.append((i + 1, "\n".join(line.lstrip() for line in lines[i:end + 1])))
+            since = i = end + 1
+            continue
+        i += 1
+    return found
+
+
+# @spec PKG-CHECK-042
+def run_readiness_query(command, yq):
+    """Run one readiness query over the fixture index; return the reasons it fails, if any."""
+    try:
+        argv = shlex.split(command)
+    except ValueError as e:
+        return ["cannot be read as a command: %s" % e]
+    if len(argv) != 3 or argv[0] != "yq" or argv[2] != "index.yaml":
+        return ["is not a single `yq '<expression>' index.yaml` command"]
+    with tempfile.TemporaryDirectory() as tmp:
+        Path(tmp, "index.yaml").write_text(yaml.safe_dump({"schema_version": 2, "arrows": READINESS_FIXTURE},
+                                                           sort_keys=False))
+        try:
+            out = subprocess.run([yq, argv[1], "index.yaml"], cwd=tmp, capture_output=True, text=True, timeout=30)
+        except (OSError, subprocess.SubprocessError) as e:
+            return ["yq could not run it: %s" % e]
+    if out.returncode != 0:
+        return ["yq rejects it: %s" % (out.stderr.strip() or "exit %d" % out.returncode)]
+    printed = [line for line in out.stdout.split("\n") if line.strip()]
+    expected = ready_entries(READINESS_FIXTURE)
+    reasons = []
+    missing = [k for k in expected if k not in printed]
+    extra = sorted({k for k in printed if k not in expected})
+    if missing:
+        reasons.append("leaves out %s, which the readiness rule names ready" % ", ".join(missing))
+    if extra:
+        reasons.append("prints %s, which the readiness rule does not name ready" % ", ".join(extra))
+    if not missing and not extra and len(printed) != len(expected):
+        reasons.append("prints an entry more than once")
+    return reasons
+
+
+# @spec PKG-CHECK-041, PKG-CHECK-042, PKG-CHECK-043
+def readiness_findings(tree, yq="find"):
+    """Check arrow-maintenance's query for ready work. Returns (findings, whether yq ran it)."""
+    tree = Path(tree)
+    findings, queries = [], {}
+    for rel in READINESS_FILES:
+        path = tree / rel
+        found = readiness_queries(path.read_text()) if path.exists() else []
+        if len(found) != 1:
+            findings.append(Finding("queries", rel, "holds %d readiness queries (a `yq` command over index.yaml "
+                                    "after the words \"%s\"); it should hold exactly 1" % (len(found), READY_LABEL)))
+            continue
+        queries[rel] = found[0]
+    if len(queries) == 2 and len({q for _, q in queries.values()}) == 2:
+        findings.append(Finding("queries", READINESS_FILES[1], "its readiness query differs from the one in %s"
+                                % READINESS_FILES[0]))
+    if yq == "find":
+        yq = find_yq()
+    if yq is None:
+        return findings, False
+    for command in dict.fromkeys(q for _, q in queries.values()):
+        reasons = run_readiness_query(command, yq)
+        for rel, (line, q) in queries.items():
+            if q == command:
+                findings += [Finding("queries", "%s:%d" % (rel, line), "its readiness query " + r) for r in reasons]
+    return findings, True
 
 
 # ------------------------------------------------------- workflow doc assembly
@@ -954,7 +1165,7 @@ def report(parts):
             print("%-11s %-12s %s: %s" % (part.name, f.kind(), f.where, f.reason))
 
 
-# @spec PKG-CHECK-002, PKG-CHECK-038
+# @spec PKG-CHECK-002, PKG-CHECK-038, PKG-CHECK-043
 def static_part(tree, main_tree, facts):
     tree = Path(tree)
     findings = []
@@ -963,6 +1174,8 @@ def static_part(tree, main_tree, facts):
     for path in command_files(tree):
         findings += frontmatter_findings(path, str(path.relative_to(tree)), is_skill=False)
     findings += name_findings(tree) + size_findings(tree) + structure_findings(tree)
+    query_findings, ran = readiness_findings(tree)
+    findings += query_findings
     findings += local_version_findings(tree)
     if facts.get("main") is None:
         findings.append(Finding("versions", "main", "could not fetch main from %s: %s"
@@ -974,7 +1187,7 @@ def static_part(tree, main_tree, facts):
     else:
         findings += main_version_findings(tree, main_tree, facts.get("changed", []))
         findings += tag_findings(version_of(main_tree), facts.get("main_tagged"))
-    return Part("static", findings)
+    return Part("static", findings, detail="" if ran else NOT_RUN_NOTE)
 
 
 def short_id(value):

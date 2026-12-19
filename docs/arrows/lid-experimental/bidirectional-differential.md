@@ -4,7 +4,7 @@ The first `lid-experimental` experiment — audits EARS↔code coherence by spaw
 
 ## Status
 
-**MAPPED** — bootstrapped on 2026-04-25 (git SHA `b64c439`). All 22 BIDIFF specs implemented and marked `[x]`. One residual drift: EXP-BIDIFF-007's prose references a reference file (`stripping-rules.md`) that was consolidated into `audit-protocol.md`.
+**AUDITED** — last audited 2026-06-07 (git SHA `65a143750760`); bootstrapped 2026-04-25. All 25 EXP-BIDIFF specs `[x]`.
 
 ## References
 
@@ -13,14 +13,14 @@ The first `lid-experimental` experiment — audits EARS↔code coherence by spaw
 
 ### LLD
 - `docs/intent/lid-experimental/bidirectional-differential/bidirectional-differential-design.md` (sub-LLD)
-- `docs/intent/lid-experimental/lid-experimental-design.md` § Active Experiments / bidirectional-differential (parent container's pointer)
+- `docs/intent/lid-experimental/lid-experimental-design.md` § Active Experiments / bidirectional-differential (parent container's pointer); § Overlay Artifacts (the layout the audit records follow)
 
 ### EARS
-- `docs/intent/lid-experimental/bidirectional-differential/bidirectional-differential-specs.md` (22 specs, prefix `EXP-BIDIFF-*`)
+- `docs/intent/lid-experimental/bidirectional-differential/bidirectional-differential-specs.md` (25 specs, prefix `EXP-BIDIFF-*`)
 
 ### Tests / Evals
-- `plugins/lid-experimental/skills/bidirectional-differential/evals/evals.json` (3 baseline fixtures: `bd-coherent-bounded-matrix`, `bidirectional-drift-missing-subdecision`, `b-only-drift-unstated-invariant`)
-- `plugins/lid-experimental/skills/bidirectional-differential-workspace/iteration-1/` — workspace runs against the three eval fixtures
+- `plugins/lid-experimental/skills/bidirectional-differential/evals/evals.json` (5 fixtures: `bd-coherent-bounded-matrix`, `bidirectional-drift-missing-subdecision`, `b-only-drift-unstated-invariant`, `settled-possible-bug-starts-at-tests`, `a-only-drift-advisory-vs-lld-stated-choice`; no run recorded in `tested_with`)
+- `plugins/lid-experimental/skills/bidirectional-differential-workspace/iteration-1/` — workspace runs against the first three eval fixtures (untracked)
 
 ### Code (skill prompt and references)
 - `plugins/lid-experimental/skills/bidirectional-differential/SKILL.md`
@@ -37,27 +37,24 @@ The first `lid-experimental` experiment — audits EARS↔code coherence by spaw
 **Key Components:**
 1. Scoping conversation — natural-language → arrow → EARS mapping; cost-estimate confirmation before spawning subprocesses.
 2. Six-step audit protocol — input resolution, identifier stripping, parallel `claude -p` spawns (N runs per direction, default 3), classification, per-EARS audit-record write.
-3. Reserved output subtree — `docs/arrows/_experiments/bidirectional-differential/` (sanctioned namespace per `arrow-maintenance` LLD § *Experiment-produced artifacts*).
+3. Reserved output subtree — `docs/arrows/_experiments/bidirectional-differential/`, which the overlay reserves for experiments and its audit leaves alone (`arrow-maintenance` § *Experiment-produced Artifacts*, SCALE-MAINT-046), laid out as `lid-experimental` § *Overlay Artifacts* states.
 
 ## Spec Coverage
 
 | Category | Spec range | Implemented | Active gap | Deferred |
 |---|---|---|---|---|
-| All BIDIFF | EXP-BIDIFF-001..023 (no -004) | 22 | 0 | 0 |
+| All BIDIFF | EXP-BIDIFF-001..026 (no -004) | 25 | 0 | 0 |
 
-**Summary:** 22 of 22 active specs implemented. Reconciled in this audit run — markers had been stale since commit `b64c439`.
+**Summary:** 25 of 25 specs implemented, including EXP-BIDIFF-023 to 026: A-runs are compared with the code by behavior, an approach counting only where a design doc speaks to it; a finding's Action names the first layer its repair changes, an `A-ONLY-DRIFT` result is advisory only when the design docs say nothing about any choice the A-runs diverge on and nothing a reader would expect pinned depends on it (and is then left as is, with a reason), and the summary marks the findings the design docs settle; command mode offers to carry their repair as one `linked-intent-dev` change, and ambient mode hands them to the change in progress, which repairs them before it completes.
 
 ## Key Findings
 
-1. **EXP-BIDIFF-007 spec text points at a non-existent reference file.** The spec says *"strip leaky identifiers from the code input per `references/stripping-rules.md`"*, but the stripping-rule content was consolidated into `references/audit-protocol.md` § *Step 2 / Stripping rule categories*. The behavior is implemented; the spec prose is stale. Recommended fix: reword EXP-BIDIFF-007 to reference `references/audit-protocol.md §Stripping rule categories`. Not auto-rewriting because spec edits should walk the LID arrow cascade with user confirmation.
-2. **Hard precondition exercised in this session.** Invoking `/differential-audit` with no overlay aborted with the prescribed message (EXP-BIDIFF-005, EXP-BIDIFF-019) and spawned no `claude -p` sessions — observable evidence the precondition behavior is correct.
-3. **Output namespace unused.** `docs/arrows/_experiments/bidirectional-differential/` does not yet exist in this repo. First real audit run will create it.
-4. **No skill-creator eval verification yet for this repo.** The three eval fixtures in `evals/evals.json` exist but have not been run against the current state. Workspace runs in `bidirectional-differential-workspace/iteration-1/` are from the implementation landing, not a post-spec-reconciliation run.
+1. **Hard precondition.** Invoking `/differential-audit` with no overlay aborts with the prescribed message (EXP-BIDIFF-005, EXP-BIDIFF-019) and spawns no `claude -p` sessions.
+2. **Output namespace unused.** `docs/arrows/_experiments/bidirectional-differential/` does not yet exist in this repo. The first real audit run creates it.
+3. **Reliance.** The `## Relies on` section declares reliance on the `arrow-maintenance` sub-HLD's overlay decisions (the index, the arrow docs, and their format), citing the specs that carry them out in `maintenance` (SCALE-MAINT-002, 011, 027, 045) and `map-codebase` (SCALE-MAP-013, 016, 042); on `maintenance` (command mode creates a missing overlay), `update-lid` (the LID-ready state the abort sends the user to), and `core` (where EARS and `@spec` annotations live, the Phase 6 entry point, settled versus open findings, and the repair offered as one change), each unpinned since the segment's only checks are model-graded evals; and on Claude Code's print mode and Anthropic's API prices, owners outside the repository. The `lid-experimental` sub-HLD declares, for its experiments, reliance on the overlay's reservation of `_experiments/` (SCALE-MAINT-046), and the HLD binds `project-structure`'s repository conventions to every node. So `blockedBy` holds `core`, `maintenance`, `map-codebase`, `project-structure`, and `update-lid`. The tour's topic on the differential relies on this segment, so these edges close cycles through `tour`; the edges core → tour, map-codebase → tour, update-lid → tour, and project-structure → tour, left out of the lists, break them.
+4. **No skill-creator eval verification yet.** The five fixtures in `evals/evals.json` have no run in `tested_with`; the workspace runs in `bidirectional-differential-workspace/iteration-1/` are from the implementation landing.
 
 ## Work Required
 
-### Should Fix
-1. Reword EXP-BIDIFF-007 to point at `references/audit-protocol.md §Stripping rule categories` instead of the non-existent `references/stripping-rules.md`. Walk the cascade per `linked-intent-dev` (LLD check, then EARS rewrite — no test or code change required since behavior is unchanged).
-
 ### Nice to Have
-2. Run the eval suite (`plugins/lid-experimental/skills/bidirectional-differential/evals/evals.json`) to validate that the three baseline fixtures still classify as expected against the current SKILL.md.
+1. Run the eval suite (`plugins/lid-experimental/skills/bidirectional-differential/evals/evals.json`) to validate that the five fixtures classify as expected against the current SKILL.md.

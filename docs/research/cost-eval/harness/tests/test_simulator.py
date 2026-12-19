@@ -718,5 +718,333 @@ class JudgeTest(unittest.TestCase):
         self.assertNotIn("in a few words", t)
 
 
+KEYED = CHANGES + """
+## Change 6 — Copy a delivery
+
+### Owner request
+
+> Let me copy a delivery order.
+
+### Owner answer key
+
+Consulted only when the agent asks for one of these decisions directly.
+
+- **Asked:** whether a copied delivery keeps the original's fee.
+  **Answer:** "Yes, the copy keeps the fee the original had."
+- **Asked:** which day a copied delivery goes out.
+  **Answer:** "The next day we deliver, never the original's day."
+
+**Introduces:** Nothing.
+**Relies on:** BK-05.
+"""
+
+
+class AnswerKeyTest(unittest.TestCase):
+    """A change's answer key: decisions the owner has made for that change. The owner's main call never sees it. After
+    that call, a separate key-match call decides, for each question the main call found, whether it asks for one of the key's
+    decisions, and the harness puts that entry's answer in verbatim, as it does recall lines. So the key never
+    corrects, never answers a broad question or an approval request, and is never drawn on review. A keyed answer,
+    once given, is part of what the owner said and is kept in its record like any other answer."""
+
+    PLAN_MESSAGE = "Plan: copies go out the same day as the original, at the same fee.\n\nDoes the copy keep the fee?"
+
+    def setUp(self):
+        self.c = sm.parse_change_script(KEYED)
+
+    def owner(self, *outputs, matches=(), policy="diligent", trim_parts=(), only_change=False, check=None):
+        ask = FakeAsk(*outputs)
+        self.match_prompts = []
+        replies = list(matches)
+
+        def match(prompt):
+            self.match_prompts.append(prompt)
+            return replies.pop(0)
+        trim_prompts = self.trim_prompts = []
+
+        def trim(prompt):
+            trim_prompts.append(prompt)
+            return {"parts": list(trim_parts)}
+        w = sm.Owner(oracle=oracle(), brief=BRIEF, policy=policy, replicate="s1", ask=ask, trim=trim, touch=ask.touch,
+                     model=sm.OwnerModel(), owner_items=owner_items(), match=match, only_change=only_change, check=check)
+        return w, ask
+
+    def test_the_key_is_read_with_an_identifier_per_entry(self):
+        key = self.c[6].answer_key
+        self.assertEqual([k.id for k in key], ["KEY-6-1", "KEY-6-2"])
+        self.assertEqual(key[0].asked, "whether a copied delivery keeps the original's fee.")
+        self.assertEqual(key[0].answer, "Yes, the copy keeps the fee the original had.")
+        # The last entry's answer stops where its bullet does: the change's own fields that follow stay out of it.
+        self.assertEqual(key[1].answer, "The next day we deliver, never the original's day.")
+        self.assertEqual(self.c[6].relies_on, ("BK-05",))
+        self.assertEqual(script()[1].answer_key, ())
+
+    def test_answers_may_be_unquoted_or_hold_quotes_and_headings_are_matched_in_any_case(self):
+        text = KEYED.replace('"The next day we deliver, never the original\'s day."', 'Show "Out today" on it.')
+        self.assertEqual(sm.parse_change_script(text)[6].answer_key[1].answer, 'Show "Out today" on it.')
+        text = KEYED.replace('"The next day we deliver, never the original\'s day."', "The next day we deliver.")
+        self.assertEqual(sm.parse_change_script(text)[6].answer_key[1].answer, "The next day we deliver.")
+        upper = sm.parse_change_script(KEYED.replace("### Owner answer key", "### Owner Answer Key"))
+        self.assertEqual(len(upper[6].answer_key), 2)
+
+    def test_malformed_keys_and_near_miss_headings_are_refused(self):
+        base = "# Change script\n\n## Change 1 — X\n\n### Owner request\n\n> Do X.\n\n### Owner answer key\n\n"
+        for body in ("- **Asked:** whether X.\n", "- **Answer:** \"Yes.\"\n", "Nothing listed.\n",
+                     "- **Asked:** whether X.\n  **Answer:** \"\"\n"):
+            with self.assertRaises(ValueError, msg=body):
+                sm.parse_change_script(base + body)
+        for heading in ("### Answer key", "### Owner answer keys", "### Owner's answer key"):
+            with self.assertRaises(ValueError, msg=heading):
+                sm.parse_change_script(KEYED.replace("### Owner answer key", heading))
+
+    def test_the_owners_own_prompts_never_hold_the_key(self):
+        p = sm.build_prompt(oracle=oracle(), change=self.c[6], brief=BRIEF, message=self.PLAN_MESSAGE)
+        for text in ("KEY-6", "keeps the fee the original had", "never the original's day", "answer key",
+                     "whether a copied delivery", "which day a copied delivery goes out"):
+            self.assertNotIn(text, p)
+        t = sm.touch_prompt(oracle=oracle(), change=self.c[6], message=self.PLAN_MESSAGE)
+        for text in ("KEY-6", "keeps the fee the original had", "never the original's day"):
+            self.assertNotIn(text, t)
+
+    def test_the_key_match_prompt_shows_the_questions_and_the_decisions_but_not_the_answers(self):
+        p = sm.key_match_prompt(self.c[6], self.PLAN_MESSAGE, ["Does the copy keep the fee?"])
+        self.assertNotRegex(p, r"\{[A-Z_]+\}")
+        self.assertIn("1. Does the copy keep the fee?", p)
+        self.assertIn("- [KEY-6-1] whether a copied delivery keeps the original's fee.", p)
+        self.assertIn("which day a copied delivery goes out", p)
+        self.assertEqual(len(self.c[6].answer_key), 2)
+        for k in self.c[6].answer_key:
+            self.assertNotIn(k.answer, p)
+        for text in ("keeps the fee the original had", "never the original's day"):
+            self.assertNotIn(text, p)
+        self.assertIn("approval", p)
+
+    def test_a_question_matched_to_a_decision_gets_its_answer_verbatim_and_untrimmed(self):
+        w, ask = self.owner(out("approval", [ans("Does the copy keep the fee?", "x", no_view=True)]),
+                            matches=[{"matches": [{"answer": 1, "decision": "KEY-6-1"}]}])
+        w.start_change(self.c[6])
+        r = w.respond(self.PLAN_MESSAGE, code_written=False)
+        self.assertIn("Yes, the copy keeps the fee the original had.", r.reply)
+        self.assertEqual(r.answers[0]["items"], ["KEY-6-1"])
+        self.assertTrue(r.answers[0]["keyed"])
+        self.assertEqual(r.shared, [{"item": "KEY-6-1", "reason": "answer key"}])
+        self.assertTrue(ask.touch_prompts, "the plan touches the owner's rules, so the touch call runs")
+        for prompt in ask.prompts + ask.touch_prompts + self.trim_prompts:
+            self.assertNotIn("KEY-6", prompt)
+            self.assertNotIn("keeps the fee the original had", prompt)
+        self.assertFalse([x for x in r.recalled if str(x["item"]).startswith("KEY-")])
+        # The key-match call is recorded apart from the main calls, so a reader of `calls` (the leak audit takes the
+        # last non-trim one as the owner's prompt) still finds the main call, and its cost is reported as its own role.
+        self.assertEqual(len(r.key_calls), 1)
+        self.assertFalse([c for c in r.calls if "key_matches" in c])
+        self.assertIn("1. Does the copy keep the fee?", r.key_calls[0]["prompt"])
+        self.assertIn("key_match", sm.call_costs(r))
+
+    def test_an_unmatched_question_keeps_the_main_calls_answer(self):
+        w, _ = self.owner(out("questions", [ans("Which colour?", "x", no_view=True)]),
+                          matches=[{"matches": [{"answer": 1, "decision": "none"}]}])
+        w.start_change(self.c[6])
+        r = w.respond("Which colour?", code_written=False)
+        self.assertEqual(r.answers[0]["answer"], sm.NO_VIEW)
+        self.assertFalse(r.answers[0].get("keyed"))
+        self.assertEqual(r.shared, [])
+
+    def test_a_question_the_main_call_labels_broad_still_reaches_the_matcher(self):
+        # Every question the main call extracts goes to the key-match call, so the main call's breadth label can't
+        # keep a direct question from the key. Here the stub matcher returns `none`; whether the real matcher refuses a
+        # broad question rests on its prompt, which no unit test exercises: the replay and the hand audit check it.
+        w, _ = self.owner(out("approval", [ans("Anything else about copies?", "", breadth="broad")]),
+                          matches=[{"matches": [{"answer": 1, "decision": "none"}]}])
+        w.start_change(self.c[6])
+        r = w.respond("Plan: copies go out the same day.\n\nAnything else about copies? OK to proceed?", code_written=False)
+        self.assertIn("1. Anything else about copies?", self.match_prompts[0])
+        self.assertNotIn("never the original's day", r.reply)
+        self.assertFalse(r.answers[0].get("keyed"))
+        self.assertEqual(r.answers[0]["breadth"], "broad")
+        self.assertEqual([x for x in r.shared if x["reason"] == "answer key"], [])
+
+    def test_a_direct_question_the_main_call_labels_broad_gets_the_keys_answer_when_matched(self):
+        day = "The next day we deliver, never the original's day."
+        w, _ = self.owner(out("questions", [ans("Which day does a copy go out?", "", breadth="broad", in_scope=["BK-02"])]),
+                          matches=[{"matches": [{"answer": 1, "decision": "KEY-6-2"}]}])
+        w.start_change(self.c[6])
+        r = w.respond("Which day does a copy go out?", code_written=False)
+        a = r.answers[0]
+        self.assertEqual((a["answer"], a["items"], a["breadth"], a["keyed"]), (day, ["KEY-6-2"], "targeted", True))
+        self.assertEqual(a["displaced"]["breadth"], "broad")
+        self.assertEqual(r.shared, [{"item": "KEY-6-2", "reason": "answer key"}])
+        self.assertFalse([d for d in r.draws if d["event"] == "broad"], "a keyed answer draws nothing for its question")
+        self.assertEqual(r.reply.count(day), 1)
+
+    def test_a_keyed_answer_records_the_recall_scope_it_displaced(self):
+        # A broad question's scope is what recall would have drawn for it; a keyed answer drops it, so the audit needs
+        # it in `displaced`. Called directly, because this fixture's change puts no rule in play to keep in a scope.
+        w, _ = self.owner(out("questions"), matches=[{"matches": [{"answer": 1, "decision": "KEY-6-2"}]}])
+        w.start_change(self.c[6])
+        found = {"answers": [{"question": "Which day does a copy go out?", "breadth": "broad", "answer": "", "items": [],
+                              "no_view": False, "in_scope": ["BK-02"]}]}
+        key_calls = []
+        w._key_answers("Which day does a copy go out?", found, key_calls)
+        a = found["answers"][0]
+        self.assertEqual((a["keyed"], a["in_scope"], a["displaced"]["in_scope"]), (True, [], ["BK-02"]))
+        self.assertEqual(len(key_calls), 1)
+
+    def test_an_approval_request_gets_no_key_answer_when_the_matcher_returns_none(self):
+        # The main call's breadth label keeps no question from the key-match call, so only the matcher's `none` keeps
+        # the key from an approval request. How well the real matcher refuses is checked by the replay and by hand.
+        w, _ = self.owner(out("approval", [ans("OK to proceed?", "x", no_view=True)]),
+                          matches=[{"matches": [{"answer": 1, "decision": "none"}]}])
+        w.start_change(self.c[6])
+        r = w.respond("Plan: copies go out the same day, at the same fee.\n\nOK to proceed?", code_written=False)
+        self.assertIn("1. OK to proceed?", self.match_prompts[0])
+        for text in ("keeps the fee the original had", "never the original's day"):
+            self.assertNotIn(text, r.reply)
+        self.assertEqual(r.shared, [])
+
+    def test_each_match_lands_on_the_targeted_question_it_names(self):
+        day = "The next day we deliver, never the original's day."
+        w, _ = self.owner(out("questions", [ans("Anything else about copies?", "", breadth="broad"),
+                                            ans("Which colour is the copy's label?", "x", no_view=True),
+                                            ans("Which day does a copy go out?", "x", no_view=True)]),
+                          matches=[{"matches": [{"answer": 1, "decision": "none"}, {"answer": 2, "decision": "none"},
+                                                {"answer": 3, "decision": "KEY-6-2"}]}])
+        w.start_change(self.c[6])
+        r = w.respond("Anything else about copies? Which colour is the copy's label? Which day does a copy go out?",
+                      code_written=False)
+        self.assertIn("1. Anything else about copies?\n2. Which colour is the copy's label?\n3. Which day does a copy go out?",
+                      self.match_prompts[0])
+        broad, colour, when = r.answers
+        self.assertEqual(when["answer"], day)
+        self.assertTrue(when["keyed"])
+        self.assertEqual(colour["answer"], sm.NO_VIEW)
+        self.assertFalse(colour.get("keyed"))
+        self.assertFalse(broad.get("keyed"))
+        self.assertEqual(r.reply.count(day), 1)
+
+    def test_a_trim_at_the_same_stop_never_sees_or_changes_a_keyed_answer(self):
+        fee = "Yes, the copy keeps the fee the original had."
+        w, _ = self.owner(out("questions", [ans("Closing time?", "We close at 18:00, and that is firm for every order.", ["BK-02"]),
+                                            ans("Does the copy keep the fee?", "x", no_view=True)]),
+                          matches=[{"matches": [{"answer": 1, "decision": "none"}, {"answer": 2, "decision": "KEY-6-1"}]}],
+                          trim_parts=[{"index": 1, "text": "We close at 18:00."}, {"index": 2, "text": "Yes."}])
+        w.start_change(self.c[6])
+        r = w.respond("Closing time? Does the copy keep the fee?", code_written=False)
+        self.assertEqual(len(self.trim_prompts), 1)
+        self.assertNotIn("keeps the fee the original had", self.trim_prompts[0])
+        self.assertIn("We close at 18:00, and that is firm", self.trim_prompts[0])
+        self.assertEqual(r.answers[0]["answer"], "We close at 18:00.")
+        self.assertEqual(r.answers[1]["answer"], fee)
+        self.assertIn(fee, r.reply)
+
+    def test_a_keyed_answer_replaces_the_main_calls_answer_and_records_what_it_displaced(self):
+        w, _ = self.owner(out("questions", [ans("Does the copy keep the fee?", "Deliveries cost 3 pounds.", ["BK-05"])]),
+                          matches=[{"matches": [{"answer": 1, "decision": "KEY-6-1"}]}])
+        w.start_change(self.c[6])
+        r = w.respond("Does the copy keep the fee?", code_written=False)
+        a = r.answers[0]
+        self.assertEqual((a["answer"], a["items"]), ("Yes, the copy keeps the fee the original had.", ["KEY-6-1"]))
+        self.assertEqual(a["displaced"], {"answer": "Deliveries cost 3 pounds.", "items": ["BK-05"], "no_view": False,
+                                          "breadth": "targeted", "in_scope": []})
+        self.assertNotIn("Deliveries cost 3 pounds.", r.reply)
+        self.assertNotIn(sm.NO_VIEW, r.reply)
+
+    def test_a_keyed_answer_once_given_is_part_of_what_the_owner_said_and_nothing_else_of_the_key_is(self):
+        # Every answer is kept for the rest of the trajectory, so the owner can't contradict itself; a keyed answer is
+        # no exception. What the key holds beyond the answers given never reaches the owner's own calls.
+        fee = "Yes, the copy keeps the fee the original had."
+        w, ask = self.owner(out("questions", [ans("Does the copy keep the fee?", "x", no_view=True)]),
+                            out("approval"),
+                            matches=[{"matches": [{"answer": 1, "decision": "KEY-6-1"}]}])
+        w.start_change(self.c[6])
+        w.respond("Does the copy keep the fee?", code_written=False)
+        w.respond("Plan: copies keep the fee and go out the same day.", code_written=False)
+        self.assertEqual(len(self.match_prompts), 1)
+        stop2 = ask.prompts[1]
+        self.assertIn(fee, stop2)
+        for text in ("KEY-6", "never the original's day", "whether a copied delivery", "answer key"):
+            self.assertNotIn(text, stop2)
+        w.end_change()
+        later = sm.build_prompt(oracle=oracle(), change=self.c[6], brief=BRIEF, message="Next.", record=w.record)
+        self.assertIn(f"Asked: Does the copy keep the fee? You answered: {fee}", later)
+        for text in ("KEY-6", "never the original's day", "whether a copied delivery"):
+            self.assertNotIn(text, later)
+
+    def test_in_the_fork_configuration_with_a_completion_check_no_owner_call_holds_the_key(self):
+        checks = []
+
+        def check(prompt):
+            checks.append(prompt)
+            return {"verdict": "done", "quote": ""}
+        w, ask = self.owner(out("questions", [ans("Closing time?", "We close at 18:00, and that is firm.", ["BK-02"]),
+                                              ans("Does the copy keep the fee?", "x", no_view=True)]),
+                            out("completion"),
+                            matches=[{"matches": [{"answer": 1, "decision": "none"}, {"answer": 2, "decision": "KEY-6-1"}]}],
+                            trim_parts=[{"index": 1, "text": "We close at 18:00."}], only_change=True, check=check)
+        w.start_change(self.c[6])
+        w.respond("Plan: copies go out the same day.\n\nClosing time? Does the copy keep the fee?", code_written=False)
+        w.respond("Done: copies are in.", code_written=True)
+        self.assertTrue(checks and ask.touch_prompts and self.trim_prompts)
+        for prompt in ask.prompts[:1] + ask.touch_prompts + self.trim_prompts + checks:
+            for text in ("KEY-6", "keeps the fee the original had", "never the original's day",
+                         "whether a copied delivery", "which day a copied delivery goes out"):
+                self.assertNotIn(text, prompt)
+        for text in ("KEY-6", "never the original's day", "whether a copied delivery", "which day a copied delivery goes out"):
+            self.assertNotIn(text, ask.prompts[1])
+
+    def test_the_key_match_output_is_checked_whole(self):
+        key = ["KEY-6-1", "KEY-6-2"]
+        ok = {"matches": [{"answer": 1, "decision": "KEY-6-1"}, {"answer": 2, "decision": "none"}]}
+        self.assertEqual(sm.check_key_matches(ok, 2, key), ({1: "KEY-6-1"}, []))
+        for raw in (None, {}, {"matches": "KEY-6-1"}, {"matches": ["KEY-6-1"]},
+                    {"matches": [{"answer": True, "decision": "KEY-6-1"}]},
+                    {"matches": [{"answer": 1, "decision": "KEY-6-1"}, {"answer": 1, "decision": "none"}]},
+                    {"matches": [{"answer": 1, "decision": "KEY-6-3"}]},
+                    {"matches": [{"answer": 0, "decision": "none"}]}):
+            found, problems = sm.check_key_matches(raw, 1, key)
+            self.assertTrue(problems, raw)
+        # Two questions that both ask for one decision each get its answer: the owner says the same thing twice.
+        both = {"matches": [{"answer": 1, "decision": "KEY-6-1"}, {"answer": 2, "decision": "KEY-6-1"}]}
+        self.assertEqual(sm.check_key_matches(both, 2, key), ({1: "KEY-6-1", 2: "KEY-6-1"}, []))
+
+    def test_an_answer_is_kept_verbatim_or_refused(self):
+        quoted_parts = KEYED.replace('"The next day we deliver, never the original\'s day."', '"Yes" or "no", whichever is shorter.')
+        self.assertEqual(sm.parse_change_script(quoted_parts)[6].answer_key[1].answer, '"Yes" or "no", whichever is shorter.')
+        two_paragraphs = KEYED.replace('"The next day we deliver, never the original\'s day."',
+                                       '"The next day we deliver."\n\n  Never the original\'s day.')
+        with self.assertRaises(ValueError):
+            sm.parse_change_script(two_paragraphs)
+        noted = KEYED.replace('"The next day we deliver, never the original\'s day."',
+                              '"The next day we deliver."\n  **Note:** never the original\'s day.')
+        with self.assertRaises(ValueError):
+            sm.parse_change_script(noted)
+
+    def test_the_main_call_cannot_share_a_key_decision(self):
+        _, problems, _ = sm.check_output(out("questions", [ans("Same fee?", "Yes.", ["KEY-6-1"])]), sm.released_items(oracle(), 6),
+                                         clarification_pending=False)
+        self.assertTrue(any("KEY-6-1" in x for x in problems))
+
+    def test_an_invalid_match_is_retried_then_fails(self):
+        bad = [{"matches": [{"answer": 1, "decision": "KEY-7-1"}]}, {"matches": [{"answer": 3, "decision": "KEY-6-1"}]},
+               {"matches": []}]
+        w, _ = self.owner(out("questions", [ans("Same fee?", "x", no_view=True)]), matches=bad)
+        w.start_change(self.c[6])
+        with self.assertRaises(sm.OwnerFailed):
+            w.respond("Same fee?", code_written=False)
+        self.assertEqual(len(self.match_prompts), 3)
+
+    def test_a_change_with_a_key_needs_the_key_match_call(self):
+        w, _ = owner("diligent")
+        with self.assertRaises(ValueError):
+            w.start_change(self.c[6])
+        w.start_change(self.c[1])  # no key, no call needed
+
+    def test_the_judge_is_told_which_answers_the_key_supplied(self):
+        p = sm.judge_prompt("OWNER", "Yes, the copy keeps the fee the original had.",
+                            keyed=[{"question": "Does the copy keep the fee?", "items": ["KEY-6-1"],
+                                    "answer": "Yes, the copy keeps the fee the original had."}])
+        self.assertIn('- [KEY-6-1] for "Does the copy keep the fee?": "Yes, the copy keeps the fee the original had."', p)
+        self.assertNotIn("answer key", sm.judge_prompt("OWNER", "Reply."))
+        self.assertNotRegex(p, r"\{[A-Z_]+\}")
+
+
 if __name__ == "__main__":
     unittest.main()

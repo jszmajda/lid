@@ -6,7 +6,7 @@ The same shape also appears *below* the root. When a subsystem grows too deep fo
 
 **Non-root pointers.** A sub-HLD carries a `parent:` pointer naming its parent node (so the tree is walkable upward) and a `prefix:` carrying the EARS namespace it roots. The directory and file names are human-readable and need not equal that prefix; `prefix:` is the authoritative bridge from the human name to the namespace. Its child LLDs extend the prefix and own the actual specs — the sub-HLD owns none directly — but `prefix:` lets a reader grep the whole subtree (`grep EXP`). The root HLD has neither pointer.
 
-**File placement — node-as-folder.** Every node is a directory. A sub-HLD `foo` is `docs/intent/…/foo/` holding `foo-design.md` plus a child directory per child — e.g. the `arrow-maintenance` sub-HLD is `docs/intent/arrow-maintenance/arrow-maintenance-design.md` with child directories `maintenance/` and `map-codebase/`. (A leaf is the same shape, additionally holding `foo-specs.md`.) Promoting a leaf to a sub-HLD adds child directories beside its `-design.md` and moves its EARS down into the new leaf children. (See the LLD template reference for the matching detail.)
+**File placement — node-as-folder.** Every node is a directory. A sub-HLD `foo` is `docs/intent/…/foo/` holding `foo-design.md` plus a child directory per child — e.g. a `billing` sub-HLD is `docs/intent/billing/billing-design.md` with child directories `invoicing/` and `payments/`. (A leaf is the same shape, additionally holding `foo-specs.md`.) Promoting a leaf to a sub-HLD adds child directories beside its `-design.md` and moves its EARS down into the new leaf children. (See the LLD template reference for the matching detail.)
 
 ```markdown
 ---
@@ -19,7 +19,7 @@ prefix: EXP
 
 The HLD uses these sections. In **Full LID**, every section is filled. In **Scoped LID**, sections may be explicitly marked `*(not yet specified)*` rather than filled with placeholder prose — gaps are visible rather than hidden.
 
-```markdown
+````markdown
 # High-Level Design: {Project Name}
 
 ## Problem
@@ -59,6 +59,22 @@ High-level architecture: major components, how they fit, what boundaries separat
 
 Load-bearing choices and the reasoning behind them. Each decision names the alternatives considered and why this direction was chosen. Prefer a few deep decisions with clear rationale over many shallow ones.
 
+A rule that a class of this node's descendants must follow is one of its decisions, stated once here or under whatever heading fits: the rule, and which descendants it binds, in the project's own words. It is stated at the lowest node whose subtree holds every node it binds, so it sits in a sub-HLD when its whole class lies in that subtree. The nodes it binds trace it in their References and cite it in their specs rather than restate it.
+
+```markdown
+### Background jobs log in the shared record format
+
+Every component that runs a background job writes its log in the shared record format, so alerting can read any job's log the same way.
+```
+
+## Relies on
+
+Decisions this node relies on that another node owns, one entry per decision: the owning node, the heading the decision sits under in its design doc with its spec IDs where they exist (for an owner with nodes beneath it, the descendants' spec IDs that carry the decision out), one line on what this node does with it, and the test that pins it or a note that it is unpinned. An owner outside the repository (a vendor's API, another repository, a published standard) is named with where its decision is published. An entry points to the decision and never restates it. When this node states a rule whose content another node owns (the record format above), it points to that owner here, unless the owner is an ancestor of every node the rule binds. Include the section only when it has an entry. The workflow skill's `references/relies-on.md` gives the rules.
+
+```markdown
+- Background jobs log in the record format the logging component defines (`logging` § Log record format, LOG-FMT-001). Unpinned.
+```
+
 ## Success Metrics
 
 How you know the project is working. Where possible, describe falsification signals — conditions under which the project would be judged broken.
@@ -69,8 +85,8 @@ Questions the team has answered often enough that the answer belongs in the HLD.
 
 ## References
 
-Prior art, linked specs, related projects, external docs.
-```
+Prior art, linked specs, related projects, external docs. A sub-HLD also traces here the intent it inherits from its ancestors, including rules an ancestor states for a class of nodes that binds it.
+````
 
 ## Notes
 
@@ -78,6 +94,7 @@ Prior art, linked specs, related projects, external docs.
 - **Docs carry current intent, written to be read cold.** When the HLD changes, update in place and delete what's wrong. Write it as if authored fresh today from current intent alone — no narration of how it changed, no meaning that needs the conversation that produced it, no rebuttals to questions only a past discussion raised. Rationale and considered alternatives that a fresh author would independently write stay; they are present intent, not history.
 - **Diagrams.** Mermaid is the default for structural, flow, state, and ERD diagrams — renders natively on GitHub and is token-efficient for agent consumption. ASCII is the convention for UI mockups. Detect existing project conventions first; ask once if unclear.
 - **Trade-off sketches.** When drafting a new HLD or making a consequential architectural change, first sketch 2–3 competing options (~200 words each with downstream consequences) and present them for user selection before committing to a full draft. See the `linked-intent-dev` skill's Phase 1 guidance.
+- **Test the structure before spec IDs fix it.** When drafting an HLD for a project with no spec IDs yet, ask the user for a few changes they expect to make, walk each through the proposed structure, and report how many segments each would touch. Structural advice is cheapest now.
 - **Non-Goals earn their place.** An explicit non-goal that constrains future surface growth is worth more than a vague goal.
 - **Tenets are elicited, not assumed.** When drafting or revising the HLD, surface the few decisions that could reasonably go more than one acceptable way and ask the user to state a preference. See the `linked-intent-dev` skill's Phase 1 guidance.
 

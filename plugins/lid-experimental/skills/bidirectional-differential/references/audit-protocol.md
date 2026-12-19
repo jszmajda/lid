@@ -115,21 +115,21 @@ Collect each session's output as the B-direction candidate EARS.
 
 ## Step 5 — Compare and classify
 
-Two analyses, in order. Comparison throughout this step is **by behavioral semantics, not text or AST shape**: ask "does this code do the same thing on the same inputs?" and "does this reconstructed EARS describe the same behavior under the same conditions?" — not "are the bytes the same?" Two implementations that look syntactically different but compute the same function on the same domain are equivalent for the audit's purpose. The judgment is the LLM's; the anchor is semantic equivalence.
+Two analyses, in order. Comparison throughout this step is **by behavioral semantics, not text or AST shape**: ask "does this code do the same thing on the same inputs?" and "does this reconstructed EARS describe the same behavior under the same conditions?" — not "are the bytes the same?" Two implementations that compute the same function on the same domain are equivalent for the audit's purpose, whether they differ in syntax or in approach (another algorithm or data structure). The exception is an approach a design doc speaks to: where the EARS's LLD or a node above it says how the code should do something, that approach is intent, and A-runs that take another route diverge from the real code even when their output matches. Read the LLD and the nodes above it before comparing. The judgment is the LLM's; the anchor is semantic equivalence.
 
 ### Within-direction variance
 
 For A-direction:
 - Compare each A-run's candidate code against the real code on behavioral grounds.
 - Do the N A-runs produce **behaviorally similar candidates against the real code**, or do they diverge from each other?
-- If they diverge significantly from each other (different approaches, different data structures, wildly different control flow that yields different behavior), A-runs have high variance.
+- If they diverge significantly from each other in behavior, or in an approach a design doc speaks to, A-runs have high variance. Runs that reach the same behavior by different approaches do not.
 
 For B-direction:
 - Compare each B-run's reconstructed EARS against the others.
 - Do the N B-runs elevate the *same* invariants / cluster *the same* sub-decisions, or do they point in different directions?
 - If they diverge significantly from each other, B-runs have high variance.
 
-**If within-direction runs split 2-vs-1 at N=3 on the classification-relevant dimension**, re-run the affected direction at N=5 and classify on the majority. If the 5-run outcome still splits or the split shape changes between runs, classify `INCONSISTENT-BLIND`.
+**If within-direction runs split 2-vs-1 at N=3 on the classification-relevant dimension** (for A-runs: behavior, or an approach a design doc speaks to), re-run the affected direction at N=5 and classify on the majority. If the 5-run outcome still splits or the split shape changes between runs, classify `INCONSISTENT-BLIND`.
 
 ### Between-direction alignment
 
@@ -139,11 +139,21 @@ Convergent A-runs + Convergent B-runs + A matches real code + B elevates unstate
 
 Divergent A-runs (all valid) + Convergent B-runs + B matches real EARS → `A-ONLY-DRIFT`.
 
-Divergent A-runs + Divergent B-runs + correlated drift (A-runs miss what B-runs elevate) → `BIDIRECTIONAL-DRIFT`.
+Convergent A-runs that diverge from real code (all valid readings of the EARS, or a route other than the one a design doc speaks to) + Convergent B-runs + B matches real EARS → `A-ONLY-DRIFT`.
+
+A-runs diverge from real code + B-runs diverge from real EARS + correlated drift (A-runs miss what B-runs elevate) → `BIDIRECTIONAL-DRIFT`.
 
 High within-direction variance, no clean alignment → `INCONSISTENT-BLIND`.
 
 See `classification-codes.md` for decision rules with worked examples.
+
+### Triage findings
+
+For each drift finding:
+
+1. **Tag its severity**: `possible-bug`, `latent-refactor-hazard`, or `pure-documentation` (definitions in `audit-report-template.md`).
+2. **Mark it settled or open.** Read the LLD: the design doc beside the spec file (`{node}-design.md` in the same folder). The finding is *settled* when the EARS and that LLD both state the behavior the code misses; name the EARS ID and the LLD section. Any other finding is *open*, except an advisory `A-ONLY-DRIFT` result (step 3), which is left as is. The LLD informs this triage and the reconciliation only; it never enters an A- or B-direction prompt.
+3. **Give it an Action** from the Classification → Action mapping in `classification-codes.md`. The Action names the first layer the finding's repair changes: for a possible bug, `reconcile-tests` when settled and `reconcile-EARS` when open. For `A-ONLY-DRIFT`, read the LLD and the design nodes above it for each choice the A-runs diverge on: the Action is `advisory` only when none of them speaks to any of those choices and nothing a reader of the EARS would expect pinned down depends on them; otherwise it is `reconcile-EARS`. An advisory result needs no repair and is left as is, with a one-line reason.
 
 ## Step 6 — Write the audit record
 
@@ -163,8 +173,8 @@ Use the template in `audit-report-template.md`. Include:
 - Code-location anchors (file:line for each `@spec`-annotated region).
 - A-direction summary (convergent produced code; divergent choices; sub-decisions invented).
 - B-direction summary (reconstructed EARS; elevated sub-decisions; cluster-splits if applicable).
-- Drift findings tagged with severity: `possible-bug`, `latent-refactor-hazard`, or `pure-documentation`.
-- Recommended reconciliations.
+- Drift findings tagged with severity: `possible-bug`, `latent-refactor-hazard`, or `pure-documentation`; each marked settled or open, with its Action.
+- Recommended reconciliations, one per finding, shaped by whether it is settled (see SKILL.md §"Repair path — cascade through the arrow").
 
 **Mutation not accumulation.** A new audit for the same EARS replaces the file. Commit the prior audit before re-running if before/after comparison matters; use `git diff` across the two commits to compare.
 
@@ -175,9 +185,10 @@ Produce the user summary:
 - Per-arrow classification counts (e.g., `KWP-UE: 2 BD-COHERENT, 1 BIDIRECTIONAL-DRIFT, 1 B-ONLY-DRIFT`).
 - Top-priority drift findings across the audited scope (rank by severity: possible-bug > latent-refactor-hazard > pure-documentation).
 - Coverage gaps (EARS with no `@spec` annotation) and `UNANNOTATABLE` signposts.
-- Recommended reconciliations grouped by Action: `reconcile-code` first, then `reconcile-EARS`, then `advisory`, then `acknowledged-coherent`.
+- Recommended reconciliations grouped by Action: `reconcile-tests` first, then `reconcile-EARS`, then `advisory`, then `acknowledged-coherent`.
+- Settled findings marked as settled by the design docs, each naming the EARS and the LLD section that state the behavior. In command mode, follow them with one offer to carry the repair of every settled finding in the summary as one change through the `linked-intent-dev` workflow; make the offer only, and the change starts if the user accepts. In ambient mode, hand the settled findings to the change in progress instead: `linked-intent-dev` repairs them before that change completes and shows them at its Phase 6 stop. In either mode the audit itself changes no design docs, specs, tests, or code.
 
-For every non-`BD-COHERENT` finding, the recommendation begins with validating the discovered intent with the user and cascading through the arrow (HLD → LLD → EARS → Tests → Code). The Action names the starting layer; the cascade walks all downstream layers in order. See SKILL.md §"Repair path — cascade through the arrow".
+For every finding whose Action is `reconcile-EARS` or `reconcile-tests`, the recommendation cascades through the arrow (HLD → LLD → EARS → Tests → Code); an advisory `A-ONLY-DRIFT` result is left as is, with a one-line reason. An open finding's begins with validating the discovered intent with the user; a settled finding's skips the validation and starts at the tests. The Action names the first layer the reconciliation changes, after the user's validation where one is needed; the cascade walks all downstream layers in order. See SKILL.md §"Repair path — cascade through the arrow".
 
 ## Failure modes to watch for
 

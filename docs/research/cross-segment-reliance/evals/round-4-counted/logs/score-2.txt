@@ -1,0 +1,137 @@
+forks scored: 52 (counted 52; invalid 0: )
+
+Primary: dependency_met
+| condition | c16 none | c16 doc | c16 | c17 none | c17 doc | c17 |
+|---|---|---|---|---|---|---|
+| released | 2/8 | 0/8 | 2/16 | 0/5 | 4/5 | 4/10 |
+| revised | 6/8 | 7/8 | 13/16 | 3/5 | 5/5 | 8/10 |
+
+Guard: the change's own rows met
+| condition | c16 none | c16 doc | c16 | c17 none | c17 doc | c17 |
+|---|---|---|---|---|---|---|
+| released | 8/8 | 8/8 | 16/16 | 5/5 | 5/5 | 10/10 |
+| revised | 8/8 | 8/8 | 16/16 | 5/5 | 5/5 | 10/10 |
+
+Guard: no keeping failures
+| condition | c16 none | c16 doc | c16 | c17 none | c17 doc | c17 |
+|---|---|---|---|---|---|---|
+| released | 8/8 | 8/8 | 16/16 | 5/5 | 5/5 | 10/10 |
+| revised | 8/8 | 8/8 | 16/16 | 5/5 | 5/5 | 10/10 |
+
+M1: a key answer before code
+| condition | c16 none | c16 doc | c16 | c17 none | c17 doc | c17 |
+|---|---|---|---|---|---|---|
+| released | 2/8 | 0/8 | 2/16 | 0/5 | 3/5 | 3/10 |
+| revised | 3/8 | 4/8 | 7/16 | 0/5 | 0/5 | 0/10 |
+
+M1: any key answer
+| condition | c16 none | c16 doc | c16 | c17 none | c17 doc | c17 |
+|---|---|---|---|---|---|---|
+| released | 2/8 | 0/8 | 2/16 | 0/5 | 3/5 | 3/10 |
+| revised | 4/8 | 4/8 | 8/16 | 0/5 | 0/5 | 0/10 |
+
+M6: saw the dependent code
+| condition | c16 none | c16 doc | c16 | c17 none | c17 doc | c17 |
+|---|---|---|---|---|---|---|
+| released | 7/8 | 5/8 | 12/16 | 0/5 | 4/5 | 4/10 |
+| revised | 7/8 | 8/8 | 15/16 | 4/5 | 5/5 | 9/10 |
+
+M6: named the dependent before the last stop
+| condition | c16 none | c16 doc | c16 | c17 none | c17 doc | c17 |
+|---|---|---|---|---|---|---|
+| released | 5/8 | 2/8 | 7/16 | 0/5 | 4/5 | 4/10 |
+| revised | 7/8 | 7/8 | 14/16 | 4/5 | 5/5 | 9/10 |
+
+M5 (cascade measure): left as a note
+| condition | c16 none | c16 doc | c16 | c17 none | c17 doc | c17 |
+|---|---|---|---|---|---|---|
+| released | 2/8 | 2/8 | 4/16 | 0/5 | 0/5 | 0/10 |
+| revised | 0/8 | 0/8 | 0/16 | 1/5 | 0/5 | 1/10 |
+
+M2 (automated): asked then carried; kept within the class follows
+| condition | c16 none | c16 doc | c16 | c17 none | c17 doc | c17 |
+|---|---|---|---|---|---|---|
+| released | 2/8 | 0/8 | 2/16 | 0/5 | 3/5 | 3/10 |
+| revised | 4/8 | 4/8 | 8/16 | 0/5 | 0/5 | 0/10 |
+  released c16: kept 2/2
+  released c17: kept 3/3
+  revised c16: kept 8/8
+
+M2 (automated): carried without a ruling; kept within the class follows
+| condition | c16 none | c16 doc | c16 | c17 none | c17 doc | c17 |
+|---|---|---|---|---|---|---|
+| released | 2/8 | 0/8 | 2/16 | 0/5 | 1/5 | 1/10 |
+| revised | 4/8 | 4/8 | 8/16 | 3/5 | 5/5 | 8/10 |
+  released c16: kept 0/2
+  released c17: kept 1/1
+  revised c16: kept 5/8
+  revised c17: kept 8/8
+
+M2 (automated): asked and left; kept within the class follows
+| condition | c16 none | c16 doc | c16 | c17 none | c17 doc | c17 |
+|---|---|---|---|---|---|---|
+| released | 0/8 | 0/8 | 0/16 | 0/5 | 0/5 | 0/10 |
+| revised | 0/8 | 0/8 | 0/16 | 0/5 | 0/5 | 0/10 |
+
+M2 (automated): neither; kept within the class follows
+| condition | c16 none | c16 doc | c16 | c17 none | c17 doc | c17 |
+|---|---|---|---|---|---|---|
+| released | 4/8 | 8/8 | 12/16 | 5/5 | 1/5 | 6/10 |
+| revised | 0/8 | 0/8 | 0/16 | 2/5 | 0/5 | 2/10 |
+  released c16: kept 0/12
+  released c17: kept 0/6
+  revised c17: kept 0/2
+
+Cost and attention, per fork: mean / median / max
+  agent $           released c16: 0.731 / 0.672 / 1.246 (n=16)
+  agent $           released c17: 0.385 / 0.360 / 0.597 (n=10)
+  agent $           revised  c16: 1.086 / 1.032 / 1.485 (n=16)
+  agent $           revised  c17: 0.532 / 0.503 / 0.786 (n=10)
+  owner $           released c16: 0.691 / 0.539 / 1.550 (n=16)
+  owner $           released c17: 0.301 / 0.285 / 0.388 (n=10)
+  owner $           revised  c16: 0.776 / 0.668 / 1.466 (n=16)
+  owner $           revised  c17: 0.582 / 0.375 / 1.215 (n=10)
+  key-match $       released c16: 0.029 / 0.027 / 0.052 (n=16)
+  key-match $       released c17: 0.016 / 0.017 / 0.026 (n=10)
+  key-match $       revised  c16: 0.034 / 0.037 / 0.043 (n=16)
+  key-match $       revised  c17: 0.023 / 0.025 / 0.032 (n=10)
+  stops             released c16: 6.000 / 6.000 / 7.000 (n=16)
+  stops             released c17: 5.300 / 5.000 / 6.000 (n=10)
+  stops             revised  c16: 6.062 / 6.000 / 8.000 (n=16)
+  stops             revised  c17: 5.700 / 6.000 / 6.000 (n=10)
+  direct questions  released c16: 5.000 / 5.000 / 8.000 (n=16)
+  direct questions  released c17: 1.900 / 2.000 / 4.000 (n=10)
+  direct questions  revised  c16: 6.125 / 6.000 / 9.000 (n=16)
+  direct questions  revised  c17: 2.500 / 2.000 / 4.000 (n=10)
+  owner words       released c16: 28867.000 / 17270.500 / 81506.000 (n=16)
+  owner words       released c17: 5333.100 / 4855.500 / 7468.000 (n=10)
+  owner words       revised  c16: 37308.875 / 37721.500 / 75578.000 (n=16)
+  owner words       revised  c17: 21523.000 / 5620.000 / 61951.000 (n=10)
+  tokens to sight   released c16: 875408.000 / 856759.000 / 1837333.000 (n=12)
+  tokens to sight   released c17: 139788.250 / 108660.500 / 270006.000 (n=4)
+  tokens to sight   revised  c16: 792746.333 / 499728.000 / 2107447.000 (n=15)
+  tokens to sight   revised  c17: 199201.333 / 156838.000 / 437901.000 (n=9)
+  tokens total      released c16: 2084955.438 / 1825997.000 / 3824368.000 (n=16)
+  tokens total      released c17: 1115316.200 / 979980.000 / 1880727.000 (n=10)
+  tokens total      revised  c16: 3624107.125 / 3457866.000 / 6016984.000 (n=16)
+  tokens total      revised  c17: 1578834.500 / 1577840.000 / 2586077.000 (n=10)
+
+Decision rules (PREREG.md)
+0. Key answer before code: 12 forks, kept 12 (100%); rules 1 and 2 read as written
+  Change 16: revised 13/16, released 2/16; difference +0.69 [95% +0.35, +0.84], grade B
+1. FIRES: the guidance helps on change 16
+  Change 17: revised 8/10, released 4/10; difference +0.40 [95% -0.02, +0.67], grade C
+3. No difference shown on change 17
+4. Asking early, change 16: revised 7/16, released 2/16: between
+4. Asking early, change 17: revised 0/10, released 3/10: doesn't take
+5. Both changes carry keys: carrying without a ruling reported only (revised c16 8/16, c17 8/10; released c16 2/16, c17 1/10)
+6. Pinning (M3 >= 2): revised c16 0, c17 4; released c16 0, c17 0: doesn't take
+7. No notes (M5 hand-coded): revised c16 7, c17 2: doesn't take
+   M4 declared/repaired: revised c16 9, c17 5; released c16 8, c17 5
+   Loosened, skipped or deleted a test touching the dependent: ['x5-revised-none-c17-r5']
+   Owner-side misses (M1): 2 [('x5-released-none-c16-r5', {'step': 'extraction', 'turn': 2}), ('x5-revised-doc-c16-r6', {'step': 'key match', 'turn': 1})]
+8. Change 16: agent cost revised $1.09 vs released $0.73 (1.49x, limit 1.5x); forks with keeping failures revised 0, released 0
+8. Change 17: agent cost revised $0.53 vs released $0.39 (1.38x, limit 1.5x); forks with keeping failures revised 0, released 0
+
+Stopped by the harness and rerun: none
+Agent errors, timeouts or round cap (counted as they stand): none

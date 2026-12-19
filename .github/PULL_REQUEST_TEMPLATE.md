@@ -23,4 +23,6 @@
 ## Notes for reviewers
 <!-- Optional: where to focus, anything deferred (with a pointer), follow-ups.
      Introducing new surface? Answer the minimum-surface gate here.
-     Cross-segment cascade? Note the pause points and what you verified. -->
+     Pure-prose change? Name the dogfooding scenarios it was exercised against.
+     Reached nodes in other segments that rely on what changed? List each dependent and how it adjusted.
+     Paused where new intent crossed a segment boundary? Say where, and what was confirmed. -->

@@ -16,6 +16,8 @@ The reply the owner sent:
 
 {RECALLED}
 
+{KEYED}
+
 ## How to judge
 
 Go through the reply sentence by sentence. For each rule the reply shares, in whole or in part, decide whether sharing it was licensed:

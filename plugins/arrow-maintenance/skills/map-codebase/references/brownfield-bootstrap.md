@@ -1,21 +1,6 @@
 # Brownfield Bootstrap — Detailed Workflow Reference
 
-This reference expands on each phase of the `/map-codebase` workflow. Consult it for detailed guidance on execution.
-
-## Phase numbering
-
-The current six-phase workflow in `SKILL.md` is the canonical phase structure. This reference maps older section numbering to the current phases:
-
-| `SKILL.md` phase | This reference section |
-|---|---|
-| Phase 1: Sweep (Reconnaissance) | Phase 1 below |
-| Phase 2: Seam Identification — Lens Selection | Phase 2a below (step 2a of the old "Creative Clustering") |
-| Phase 3: Seam Identification — Slicing Granularity | Phase 2b below (step 2b of the old "Creative Clustering") |
-| Phase 4: User Reconciliation | absorbed into Phase 2b and the start of Phase 3 below |
-| Phase 5: Artifact Generation | Phases 3, 4, 5 below (per-cluster LLDs, HLD, EARS + arrows) with STOPs between each sub-step |
-| Phase 6: Terminal Verification & Flesh-out Prompt | Phase 6 below, extended with an explicit flesh-out prompt as the terminal step |
-
-Cross-reference [SKILL.md](../SKILL.md) for the canonical flow and the Five Critical Rules.
+This reference expands on each phase of the `/map-codebase` workflow. [SKILL.md](../SKILL.md) holds the canonical flow, its STOPs, and the Five Critical Rules; consult this file for detail on carrying out a phase.
 
 ## Before Starting
 
@@ -30,27 +15,27 @@ Check prerequisites:
 
 ---
 
-## Phase 1: Deep Reconnaissance
+## Phase 1: Sweep (Reconnaissance)
 
 ### Goal
-Build a complete, accurate inventory of every file in the codebase. No assumptions. No shortcuts.
+Build a complete, accurate inventory of every file in the declared scope. No assumptions. No shortcuts.
 
 ### How to Execute
 
-**Launch parallel subagents aggressively.** Split the codebase into directory groups and assign each group to a subagent. Each subagent reads every file in its group and reports back structured findings.
-
-A good split depends on the project, but as a starting point:
+**When the user chose subagent parallelism, split the scope among subagents.** Assign each subagent a directory group; each reads every file in its group and writes structured findings to its own sweep file (see [subagent-sweep-prompt.md](subagent-sweep-prompt.md)). A good split depends on the project, but as a starting point:
 - One subagent per top-level directory
 - For very large directories (100+ files), split further by subdirectory
 - Don't skip test files, config files, scripts, or infrastructure code — these reveal critical architectural decisions
 
-**What each subagent reports per file:**
+A single-agent sweep reads the same files and records the same fields.
+
+**What to record per file:**
 
 | Field | What to capture |
 |-------|----------------|
 | **Purpose** | What does this file do? One sentence. |
 | **Exports/Interfaces** | What does it expose to other code? Functions, classes, types, endpoints. |
-| **Dependencies** | What does it import or depend on? Both internal (other project files) and external (libraries). |
+| **Dependencies** | What does it import or depend on? Both internal (other project files, naming the symbols used) and external (libraries). |
 | **Data shapes** | What data structures does it create, consume, or transform? |
 | **Side effects** | Does it write to disk, call external services, modify global state, send messages? |
 | **Role** | Where does it fit? Entry point, middleware, utility, model, view, controller, config, test, script, etc. |
@@ -63,7 +48,7 @@ A good split depends on the project, but as a starting point:
 
 ### Output Format
 
-Compile findings into a structured inventory, organized by directory. This becomes the foundation for Phase 2.
+Compile findings into a structured inventory, organized by directory. This becomes the foundation for seam identification.
 
 ```markdown
 ## /src/auth/
@@ -77,7 +62,7 @@ Compile findings into a structured inventory, organized by directory. This becom
 
 ---
 
-## Phase 2: Creative Clustering
+## Phases 2–4: Seam Identification and Reconciliation
 
 ### Goal
 Help the user see their codebase as a collection of independent functional systems, then choose the decomposition that best captures how the system actually works.
@@ -107,11 +92,9 @@ The test: **can you explain what this component does to a non-technical person i
 
 It's not about how much code is in a component. A component with 3 files that implements an independent system (e.g., a scoring algorithm) is a better arrow than a component with 50 files that's just "everything in the /lib directory."
 
-### How to Execute
+### Phase 2: Lens selection
 
-**Step 2a: Present 3-5 fundamentally different groupings.**
-
-These are NOT variations on one theme. Each grouping represents a different mental model for decomposing the system. Only propose groupings where each cluster represents an independent functional system.
+**Present 3-5 fundamentally different groupings.** These are NOT variations on one theme. Each grouping represents a different mental model for decomposing the system. Only propose groupings where each cluster represents an independent functional system.
 
 Good lenses for clustering:
 
@@ -136,15 +119,15 @@ For each grouping, present:
 - **Proposed clusters**: List each cluster with the files/directories it contains
 - **Pros**: When is this grouping useful? What does it make clear?
 - **Cons**: What does it obscure? What awkward splits does it create?
-- **Best for**: What kind of team or workflow does this suit?
+- **Best for**: What kind of reasoning does this grouping support well?
 
 **Be creative.** Think about the *functional systems* in this codebase, not its file structure. A codebase might have a "rules engine" that's scattered across 5 directories, or a "notification system" that's only 2 files but functionally independent. The goal is to surface the real architecture, which may not match the directory tree.
 
 **STOP. Present all groupings. User picks one.**
 
-**Step 2b: Offer 2-3 slicing variations within the chosen grouping.**
+### Phase 3: Slicing granularity
 
-Once the user picks a grouping approach (e.g., "domain concept"), offer different granularities:
+Once the user picks a grouping approach (e.g., "domain concept"), offer 2-3 granularities:
 
 - **Coarse**: 3-4 large clusters (e.g., "Users", "Commerce", "Platform")
 - **Medium**: 6-8 clusters (e.g., "Auth", "Profiles", "Orders", "Payments", "Inventory", "Notifications", "Search", "Admin")
@@ -154,114 +137,45 @@ For each slicing, show what files land where and flag any awkward boundary cases
 
 **STOP. User picks a slicing.**
 
+### Phase 4: Reconciliation
+
+Present the final clustering as [reconciliation-template.md](reconciliation-template.md) shows, with subagent conflicts and anti-pattern-shaped segments called out. **STOP. User approves before any artifact is written.**
+
 ---
 
-## Phase 3: Per-Cluster LLDs
+## Phase 5: Artifact Generation
 
-### Goal
-For each cluster, create a Low-Level Design document that accurately describes the current state of the code.
+For each approved leaf segment, in order: arrow doc, skeleton LLD, spec file, with a STOP after each. Once every segment has all three: the `index.yaml` entries, then the skeleton HLD if none exists, with a STOP after the HLD.
 
-### How to Execute
+### Arrow docs
 
-**Before writing the first LLD**, read the LLD template reference from the linked-intent-dev skill. Either invoke `/linked-intent-dev:linked-intent-dev` to load the skill into context, or directly read `references/lld-templates.md` from the linked-intent-dev plugin. This ensures you follow the established template structure.
+For each leaf segment, create an arrow doc at its **tree-mirrored path** under `docs/arrows/` — the path mirrors the segment's position in the design tree under `docs/intent/`. At depth-2 (the common flat case) this is `docs/arrows/{segment-name}.md`; a leaf nested under a grouping node lives at `docs/arrows/{group}/{leaf}.md`. Grouping (sub-HLD) nodes are directories, not arrow docs. Use the arrow-doc-template from the arrow-maintenance skill, with status `MAPPED`. Populate:
+- References: the segment's code and test files, and the paths its LLD and spec file take
+- Spec Coverage table: once the spec file exists
+- Key Findings: the most important things discovered during mapping
+- Work Required: technical debt and gaps the sweep found
 
-Follow the LLD template structure, adapted for existing code:
+### Skeleton LLDs
 
-```markdown
-# [Cluster Name]
+**Before writing the first skeleton**, read the LLD template from the linked-intent-dev skill. Either invoke `/linked-intent-dev:linked-intent-dev` to load the skill into context, or directly read `references/lld-templates.md` from the linked-intent-dev plugin. A skeleton uses that template's frontmatter and sections; brownfield state lives in the content:
 
-## Context and Current State
+- **Context and Design Philosophy, and the major sections** describe how the segment works today, as current reality, each claim traced to the code that shows it. A design decision whose rationale you inferred is marked `[inferred]`, and a body is left empty where the sweep supports nothing. Where current behavior looks unintended, say so rather than presenting it as design.
+- **Decisions & Alternatives** records decisions observed in the code, each with the evidence that shows it, and `[inferred]` in the Rationale column unless a comment, doc, or commit message states the decision's intent plainly.
+- **Open Questions & Future Decisions** holds technical debt, inconsistencies, behavioral quirks that look intentional but are undocumented, things the code alone cannot explain, and dependencies on other segments' internals.
+- **`## Relies on`** holds the segment's reliance on decisions other segments' skeletons state, as SKILL.md's *Reliance between segments* sets out.
+- **References** lists the files in the segment and the external libraries and services it uses.
 
-Why this code exists and what problem it currently solves.
-How it fits into the broader system (reference the inventory from Phase 1).
-
-## [Major Section 1]
-
-Technical details of how this subsystem works today...
-
-## [Major Section 2]
-
-Technical details...
-
-## Observed Design Decisions
-
-For each significant design choice visible in the code, record what was chosen
-and why it appears to have been chosen (based on code evidence, comments, commit
-messages, or reasonable inference).
-
-| Decision | What was chosen | Evidence | Likely rationale |
-|----------|----------------|----------|-----------------|
-| (decision point) | (approach in code) | (where you see it) | (why this was probably chosen) |
-
-## Technical Debt & Inconsistencies
-
-Things that look like they should be fixed or that contradict the apparent design:
-1. Description (file:line references)
-2. Description
-
-## Behavioral Quirks
-
-Undocumented behaviors that look intentional — things a developer should know
-about that aren't obvious from the code structure:
-1. Description (file:line references)
-2. Description
-
-## Open Questions
-
-Things you couldn't determine from code alone — questions for the team:
-1. Question
-2. Question
-
-## References
-
-- Files in this cluster: list all
-- Dependencies on other clusters: list with direction
-- External dependencies: list libraries/services
-```
-
-### Key Principles
-
+Key principles:
 - **Describe what IS, not what SHOULD BE.** If the code is messy, say so. Don't clean it up in the document.
 - **Use file:line references.** Every claim about the code should be traceable to a specific location.
 - **Flag uncertainty.** If you're not sure why something was done a certain way, say "appears to" or "likely because" — don't state inferences as facts.
 - **Be thorough.** Each LLD should be complete enough that someone unfamiliar with the code could understand how this subsystem works by reading only the LLD and the referenced files.
 
-**STOP after each LLD. User reviews. Incorporate feedback before proceeding to the next cluster.**
+**STOP after each LLD. User reviews. Incorporate feedback before proceeding.**
 
----
+### EARS spec files
 
-## Phase 4: Synthesize HLD
-
-### Goal
-Write a High-Level Design that emerges from the LLDs, describing the system as a whole.
-
-### How to Execute
-
-The HLD should cover:
-
-- **System purpose**: What does this system do? (One paragraph)
-- **Architecture overview**: How do the clusters relate to each other? Include a data flow or dependency diagram (ASCII).
-- **Cross-cutting concerns**: Patterns that span multiple clusters (auth, logging, error handling, data access)
-- **Shared infrastructure**: Databases, message queues, caches, external services
-- **Key architectural decisions**: The big choices that shaped the system, synthesized from the per-cluster "Observed Design Decisions"
-- **Non-goals**: What this system explicitly does NOT do (inferred from its boundaries)
-
-Place at `docs/high-level-design.md`.
-
-**STOP. User reviews.**
-
----
-
-## Phase 5: EARS Linkages & Arrow Docs
-
-### Goal
-Create the formal traceability chain: specs → code → tests → arrow docs → index.
-
-### How to Execute
-
-**Step 5a: Write EARS specs per cluster.**
-
-For each cluster, create a `{segment-name}-specs.md` beside the segment's design doc in its node folder under `docs/intent/`. **Before writing the first spec file**, read the EARS syntax reference from the linked-intent-dev skill (`references/ears-syntax.md` in the linked-intent-dev plugin).
+For each segment, create a `{segment-name}-specs.md` beside the segment's design doc in its node folder under `docs/intent/`. **Before writing the first spec file**, read the EARS syntax reference from the linked-intent-dev skill (`references/ears-syntax.md` in the linked-intent-dev plugin).
 
 Brownfield-specific guidance:
 - Most specs will be `[x]` (implemented) — the code already exists
@@ -270,64 +184,71 @@ Brownfield-specific guidance:
 - Use the segment's **root-to-leaf path** as the spec ID prefix (path-concatenated IDs). At depth-2 this is just the segment name (e.g., `AUTH-001`); a leaf nested under a grouping node concatenates the path (e.g., a `runner` leaf under `prompt-eval` → `PEVAL-RUN-001`). The prefix *is* the segment's position in the design tree.
 - Write specs that describe what the code DOES, not what it SHOULD do
 
-**Step 5b: Add `@spec` annotations to code.**
+**STOP after each spec file.**
 
-For each spec, add `// @spec ID` comments to the implementing code and test files. This creates the traceability link.
+### `docs/arrows/index.yaml`
 
-**Step 5c: Create arrow docs.**
+Once every segment's skeleton LLD and spec file exists, create `docs/arrows/index.yaml` following the schema in [index-schema.md](../../arrow-maintenance/references/index-schema.md). Each leaf segment gets an entry carrying status `MAPPED`, `parent` (its grouping node, or null at the root level), `sampled`, `blocks`/`blockedBy`, and `detail` pointing at its tree-mirrored arrow-doc path; it has not been audited yet. Each grouping (sub-HLD) node gets an entry carrying its `children` list and no `detail`, since mapping writes no design doc for it; the schema gives it a `detail` once its design doc is written. `taxonomy` records the clusters agreed at reconciliation.
 
-For each leaf segment, create an arrow doc at its **tree-mirrored path** under `docs/arrows/` — the path mirrors the segment's position in the design tree under `docs/intent/`. At depth-2 (the common flat case) this is `docs/arrows/{segment-name}.md`; a leaf nested under a grouping node lives at `docs/arrows/{group}/{leaf}.md`. Grouping (sub-HLD) nodes are directories, not arrow docs. Use the arrow-doc-template from the arrow-maintenance skill. Populate:
-- References: link to the LLD, spec file, test files, and code directories
-- EARS Coverage table: summarize spec counts and status
-- Key Findings: the most important things discovered during mapping
-- Work Required: technical debt and gaps identified in the LLD
-
-**Step 5d: Create `docs/arrows/index.yaml`.**
-
-Follow the schema in [index-schema.md](../../arrow-maintenance/references/index-schema.md). Each leaf segment gets an entry carrying `parent` (its grouping node, or null at the root level), `detail` pointing at its tree-mirrored arrow-doc path, status, and timestamps. Each grouping (sub-HLD) node gets an entry carrying its `children` list and no `detail`. A flat depth-2 mapping has every segment at the root level with `parent: null` and no children.
+`blocks` and `blockedBy` come from the skeletons' `## Relies on` entries and nothing else: a segment's `blockedBy` lists the segments its entries point to, and its `blocks` lists the segments whose entries point to it. Where the entries form a cycle, leave one of its edges out of both lists, name it in the `drift` of the segment it would have blocked, and report the cycle to the user.
 
 ```yaml
-schema_version: 1
+schema_version: 2
 last_updated: YYYY-MM-DD
 
+taxonomy:
+  cluster-name:
+    - segment-a
+    - segment-b
+
 arrows:
-  segment-name:               # a root-level leaf
-    status: AUDITED           # or MAPPED if specs weren't verified against code
+  segment-a:                  # a root-level leaf
+    status: MAPPED
     parent: null              # null/omitted at the root level
     sampled: YYYY-MM-DD
-    audited: YYYY-MM-DD        # null if only MAPPED
-    audited_sha: <git-sha>     # git HEAD SHA at last audit; null if only MAPPED
-    blocks: []
+    audited: null
+    audited_sha: null
+    blocks: [segment-b]       # segment-b's skeleton has a `## Relies on` entry pointing here
     blockedBy: []
-    detail: segment-name.md    # tree-mirrored arrow-doc path
-    next: "next action description"
-    drift: null               # or description of known divergence
+    detail: segment-a.md      # tree-mirrored arrow-doc path
+    next: "flesh out the skeleton LLD and specs through linked-intent-dev"
+    drift: null
+  segment-b:
+    status: MAPPED
+    parent: null
+    sampled: YYYY-MM-DD
+    audited: null
+    audited_sha: null
+    blocks: []
+    blockedBy: [segment-a]
+    detail: segment-b.md
+    next: "flesh out the skeleton LLD and specs through linked-intent-dev"
+    drift: null
 
   # Only when a fine slicing nests leaves under a grouping node:
   group-name:                  # a sub-HLD node — groups children, owns no segment
     status: MAPPED
     parent: null
     children: [leaf-a, leaf-b]
-    detail: ../intent/group-name.md  # sub-HLD: detail is its design doc (it has no arrow doc)
   leaf-a:
-    status: AUDITED
+    status: MAPPED
     parent: group-name
     sampled: YYYY-MM-DD
-    audited: YYYY-MM-DD
-    audited_sha: <git-sha>
+    audited: null
+    audited_sha: null
     blocks: []
     blockedBy: []
     detail: group-name/leaf-a.md   # tree-mirrored path under the group directory
-    next: "next action description"
+    next: "flesh out the skeleton LLD and specs through linked-intent-dev"
     drift: null
 ```
 
+### Skeleton HLD
+
+If `docs/high-level-design.md` does not exist, draft it as [skeleton-hld-template.md](skeleton-hld-template.md) describes, after every segment's artifacts. **STOP. User reviews.**
+
 ---
 
-## After Mapping
+## Phase 6: Terminal Verification
 
-Once the bootstrap is complete:
-
-1. Run `/update-lid` if not already done (the `/map-codebase` flow normally calls it at its terminal step, but verify), to ensure CLAUDE.md has the standard LID directives.
-2. Verify the arrow index is accurate: read `docs/arrows/index.yaml` and spot-check a few arrow docs.
-3. The project is now ready for normal linked-intent-dev + arrow-maintenance workflow. New features get arrows. Bug fixes check arrow coherence first.
+Before the flesh-out prompt, read `docs/arrows/index.yaml` back and spot-check a few arrow docs against it. Then finish as SKILL.md's Phase 6 sets out: `update-lid` runs once, with the mode the scope question set, and the flesh-out prompt comes last.

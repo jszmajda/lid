@@ -38,14 +38,14 @@ Five outcome codes plus one signpost:
 
 | Code | What it means |
 |---|---|
-| `BD-COHERENT` | Both reconstructions match the originals. Intent and code agree. |
-| `A-ONLY-DRIFT` | The code makes an arbitrary implementation choice the EARS doesn't pin down. Usually fine. |
+| `BD-COHERENT` | Both reconstructions match the originals, the code by what it does: code that gets there another way still matches, unless a design doc says how the code should work. Intent and code agree. |
+| `A-ONLY-DRIFT` | The EARS leaves open a choice the code made: behavior that valid readings of the EARS differ on, or an approach a design doc speaks to. Left as is when the design docs say nothing about the choice and nothing a reader would expect pinned depends on it; otherwise the EARS should state it. |
 | `B-ONLY-DRIFT` | The code encodes intent (an invariant, a contract, an edge-case handling) the EARS doesn't state. Reconcile by updating the EARS. |
 | `BIDIRECTIONAL-DRIFT` | Both reconstructions disagree with ground truth in correlated ways. A real drift signal — a missing sub-decision, an operational halo, or a decomposition gap. |
 | `INCONSISTENT-BLIND` | The audit can't classify cleanly because the EARS itself is too ambiguous. Tighten the EARS first. |
 | `UNANNOTATABLE` | The EARS is a negative requirement ("shall NOT X") with no production-code sink. Out of scope for this technique; the skill suggests an alternative. |
 
-When drift is found, the skill's recommendation walks the LID arrow in order — validate the discovered intent with you, check LLD coherence, update the EARS, update tests, then adjust code only if needed. The skill never recommends a code change without first ensuring tests will assert the intended behavior.
+When drift is found (other than an advisory `A-ONLY-DRIFT` result, which is left as is), the skill's recommendation walks the LID arrow in order — validate the discovered intent with you, check LLD coherence, update the EARS, update tests, then adjust code only if needed. The skill never recommends a code change without first ensuring tests will assert the intended behavior.
 
 #### What audits typically surface
 

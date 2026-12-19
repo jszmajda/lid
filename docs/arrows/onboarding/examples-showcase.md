@@ -68,3 +68,7 @@ The site's showcase of projects built with LID: the index at `/examples/`, a pag
 ### Nice to Have
 1. Redeploy the site when `docs/intent/` changes, so LID's reference tree is never behind.
 2. Filtering or grouping the index once it holds many projects (deferred in the LLD).
+
+## Work ordering
+
+The showcase's pages sit on `marketing-site`'s navigation, look, build, and copy register (`## Relies on`), so `blockedBy` holds `marketing-site`; it also holds `project-structure`, whose repository conventions the HLD binds to every node. `index.yaml` also holds marketing-site → examples-showcase, an edge no declared reliance implies, kept until the user answers; with the declared reliance it forms a cycle in the lists. The index's invitation links to `CONTRIBUTING.md`'s "Share a project you built" (PROJ-STRUCT-087–088), reliance no `## Relies on` entry declares.

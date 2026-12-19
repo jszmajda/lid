@@ -23,7 +23,7 @@ A decision doc lives in the `decisions/` directory of the node that owns it:
 
 Name it for the decision (`namespace-structure.md`, not `001.md`). The decision doc is **owned by the design node whose decision it is** — it shares that node's position in the tree, owns no EARS specs, and carries no spec IDs. The owning design doc links to it from its Decisions & Alternatives table.
 
-A decision belongs where its **substance** lives, even when implementing it cascades an obligation into a sibling segment — record it there and note the sibling obligation as a cascade, not co-ownership. Only a decision whose substance genuinely spans siblings rises to their shared parent (`docs/decisions/`).
+A decision belongs where its **substance** lives, even when implementing it obligates a sibling segment — record it there; the sibling declares its reliance on it in its own design doc's `## Relies on` section rather than co-owning it. Only a decision whose making is itself a design choice for the siblings rises to their shared parent (`docs/decisions/`, when that parent is the HLD).
 
 ## Lifecycle
 

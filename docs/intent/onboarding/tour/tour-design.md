@@ -13,7 +13,7 @@ The person meeting LID this way is usually in the middle of something. They aske
 
 - **Friendly over exacting.** The agent talks like a colleague who is showing someone how they work and wants them to understand it (HLD tenet *Friendly over exacting when introducing LID*). It answers what the person asks, leaves room for their questions, and treats the tour's limits (a screen, a few sentences) as guides rather than measurements.
 - **Fast over tailored.** The tour uses one built-in example rather than researching the person's own project, and keeps its length to a few short messages (HLD tenet *Introduce LID fast*). A person joining a project often does not yet understand that project well enough for it to make a clear example, and researching it would cost turns and tokens before the person learns anything.
-- **Never in the way.** The offer sits at the top of the message the person would have received anyway. Carrying on with the work declines it, and nothing waits for an answer to it.
+- **Never in the way.** The offer sits above the message the person would have received anyway, in the first turn. Carrying on with the work declines it, and nothing waits for an answer to it.
 - **Easy to understand on first read.** The tour is written in full, connected sentences that explain each idea instead of compressing it, so a person reading quickly in the middle of other work understands it the first time.
 - **Show first, then give the term, where that costs nothing.** The person is ready to act, so the tour can introduce the words for the levels of the chain early. It still shows each idea in the example before giving it a term, and it explains what a pause is for at the moment the first real pause happens.
 - **Color carries meaning.** Every visual device marks something the person needs to tell apart: which level of the chain they are looking at, what changed in a requirement, where a pause is. Decoration that marks nothing is left out.
@@ -36,7 +36,7 @@ Each route that makes the offer carries a short passage in its own skill: a chec
 
 Verification:
 
-- **Scenario evals** in the eval suites of the skills that make the offer (the workflow skill, `update-lid`, `map-codebase`). They check that the card appears at the top of the first message on each route, that the route's own message still follows in the same message, that carrying on proceeds as before, that saying yes to the card starts the tour and then returns to the pending question, and that asking for the tour later gives it. Their assertions carry `ONB-TOUR-*` spec IDs under the plugin's eval-metadata convention, so the coverage audit counts them toward this segment. The evals also confirm that the three files exist.
+- **Scenario evals** in the eval suites of the skills that make the offer (the workflow skill, `update-lid`, `map-codebase`). They check that the card appears in the first turn on each route, that the route's own message still follows it in the same turn, that carrying on proceeds as before, that saying yes to the card starts the tour and then returns to the pending question, and that asking for the tour later gives it. Their assertions carry `ONB-TOUR-*` spec IDs under the eval-suite conventions (`project-structure` § Eval suites), so the coverage audit counts them toward this segment. The evals also confirm that the three files exist.
 - **Content check.** Most of this segment's requirements describe fixed text: the steps, the example, the words, the looks. A blind reader given only the three tour files and this segment's specs checks each of those requirements against the files. Reading the files is a stronger test of static text than running scenarios, and it is the content's test in the tests-first sense: the specs exist before the files, and the check fails until the files meet them.
 - **Claim review.** Every claim in the card and the tour traces to an HLD section (*What the tour claims* below), every claim in a topic traces to the HLD or to the design doc of the segment that owns the capability (*Going further* below), and the review that keeps the marketing site coherent with the HLD covers the tour the same way.
 - **Packaging checks** keep every line of the three files within the plugin's line limit, and confirm that `tour.md` and `tour-topics.md` stay out of the workflow skill's reference list, and so out of the assembled workflow doc.
@@ -47,7 +47,7 @@ Verification:
 
 ### When and where the offer appears
 
-The HLD sets the timing: before the first LID-specific choice or pause the person meets. Each route realizes that as one requirement in its own segment. On every route the offer sits at the top of the route's first message to the person, whatever that message asks:
+The HLD sets the timing: before the first LID-specific choice or pause the person meets. Each route realizes that as one requirement in its own segment. On every route the offer sits in the route's first turn with the person, above the message the route would have sent anyway, whatever that message asks:
 
 | Route | Who | Its first message usually |
 |---|---|---|
@@ -129,7 +129,7 @@ The topics are listed under plain-word titles, and each topic introduces LID's t
 |---|---|
 | Why it works | how the levels narrow the possible solutions down to the one you want |
 | How the design is organized | the design tree, and when a part gets its own sub-HLD; tenets in more depth; decision docs and Decisions rows; writing documents a newcomer can read without the conversation that produced them; where product documents such as PRDs fit |
-| How changes move | cascade, and why it pauses between segments; bug fixes, which follow the same chain |
+| How changes move | cascade: how a change is carried into everything that relies on it, and why the agent stops to ask before deciding something new for another part of the project; bug fixes, which follow the same chain |
 | How checking works | who checks each level (the person, a blind reader, a delegated inspector, a pull-request review); letting some judgment go; capability flags |
 | How much of a project uses LID | Full and Scoped modes |
 | Tools for bigger or older projects | `/map-codebase`; the arrow-maintenance overlay and its audits; `/update-lid`; `/lid-coach` |
@@ -229,8 +229,11 @@ The tour's visual devices are the card's form, the chain line, the markers, the 
 The marketing site presents the tour's five steps and its topics as a page, and the page is one of the site's top-level pages. It serves a person who would rather read the introduction outside the agent, and it is the simplest route for hosts without a plugin system. The card links to it.
 
 - The site builds the page from the steps in `tour.md` and the topics in `tour-topics.md`, at the same commit, so the page and the in-agent tour have one source. The page does not edit or paraphrase them.
-- The page leaves out the parts that only make sense inside the agent: the **next** and **done** choices, the **trace** offer, the notes, and the instructions to the agent. `tour.md` and `tour-topics.md` mark those parts so the build can leave them out.
-- The topics follow the steps as sections, with a short list of their titles at the top of that part of the page. Each topic's section has a stable anchor, so a link can point to one topic.
+- The page leaves out the parts that only make sense inside the agent: the **next** and **done** choices, the **trace** offer, the notes, and the instructions to the agent. `tour.md` and `tour-topics.md` mark what the page shows and what it leaves out with HTML comment lines, so the build reads the files without guessing at their prose:
+  - `tour.md` holds the five steps between a `<!-- tour:steps -->` line and a `<!-- /tour:steps -->` line, and `tour-topics.md` holds the topics between a `<!-- tour:topics -->` line and a `<!-- /tour:topics -->` line. The instructions to the agent and the notes sit outside those regions.
+  - Inside a region, each step or topic is one section under a level-2 (`## `) heading, and each part that makes sense only inside the agent sits between an `<!-- agent-only -->` line and an `<!-- /agent-only -->` line.
+  - A step's heading gives its place in the tour, a colon, and what the step covers (`Tour 2 of 5: writing the design down`), so the page can name each step by what it covers.
+- The topics follow the steps as sections, with a short list of their titles at the top of that part of the page. Each topic's section has a stable anchor, so a link can point to one topic: the topic gives it on the line after its heading, as `<!-- anchor: name -->`, with a name of lowercase letters, digits, and hyphens that stays the same when the topic's title changes.
 - The page says which LID version its content comes from (the version in the plugin manifest at the commit the site was built from). Users install LID from `main`, which the site is built from, so the page and an up-to-date install match. An older install may differ, and the tour leans on the parts of LID that hold across releases, so the difference rarely matters.
 - The tour's text follows this segment's *Words* rules, not the site's own copy rules, so the site's rules for its other pages do not apply to it.
 - The `marketing-site` segment owns the page's route, navigation, layout, and theme, including how fenced code is colored on the web.
@@ -253,32 +256,26 @@ On these hosts the workflow reaches the agent through the vendored workflow doc 
 
 On these hosts a person sets LID up by hand from `docs/setup.md`, with no setup skill to make the offer. So `docs/setup.md` links to the tour page for the person doing the setup, and the in-agent offer on these hosts is the one at the start of a person's change, under the same memory condition as on plugin hosts.
 
-## Cascade
+## Relies on
 
-Upstream:
+Each topic explains one capability and traces its claims to the design doc of the node that owns it (*Going further*).
 
-- **HLD.** Goal 5, the tenets *Friendly over exacting when introducing LID* and *Introduce LID fast*, and the Key Design Decisions *Introducing LID inside the agent* and *Harness capabilities* are this segment's direct sources. A change to any of them reviews this LLD.
-- **The workflow (`LID-CORE`).** The tour describes how the workflow behaves. A change to when or how the workflow pauses, what a level holds, or how a change flows down reviews `tour.md` and the notes in the same change.
-- **The segments whose capabilities the topics describe.** A change that adds, retires, or changes a capability reviews its topic in the same change. In `docs/arrows/index.yaml`, `tour` is blocked by `linked-intent-dev`, `arrow-maintenance`, and `lid-experimental`.
-
-Downstream:
-
-- **`marketing-site`** builds its tour page from `tour.md` and `tour-topics.md`, and may mention the tour on its paths for new users once the tour ships. In the index, `tour` blocks `marketing-site`.
-
-Cascade notes into segments that point at this one without depending on its specs. Each owns its own requirements for *when*, derived from the HLD, and a passage that points to `tour-offer.md`, so a change to the tour's wording or answer handling does not reach them:
-
-- **`core` (`LID-CORE`)**: the offer in Phase 1 bootstrap and at the start of a joining person's change; the notes during the first change; noticing requests for the tour or a topic at any time, through a clause in the workflow skill's description.
-- **`update-lid` (`LID-UPDATE`)**: the offer on projects without LID directives, and none when the caller already decided the mode or the workflow applies the bootstrap inline.
-- **`map-codebase` (`SCALE-MAP`)**: the offer at its first message, once its check confirms a mapping will run. It reaches `tour-offer.md` by loading the `linked-intent-dev` skill, whose references hold it.
-- **`packaging-checks`**: `tour.md` and `tour-topics.md` stay out of the workflow skill's reference list.
-- **`project-structure`**: `docs/setup.md` links to the tour page for a person setting LID up by hand on a host without a plugin system.
+- The opening and the notes describe how the workflow stops for review at each level, what each level holds, and how a change flows down, and the topics on cascade, bug fixes, who checks each level, letting some judgment go, and decision docs explain the workflow's handling of each (`core` § Workflow checkpoints, § Specification and inspection instruments, § Recording a settled choice, § Cascade discipline, § Bug fixes; LID-CORE-005). Unpinned.
+- The topics on Full and Scoped modes and on capability flags explain them (`linked-intent-dev` § Mode Detection Mechanics, LID-CORE-147, LID-UPDATE-009, LID-UPDATE-023; § Capability Flags, LID-CORE-058–060, LID-CORE-076, LID-CORE-077, LID-CORE-079–081, LID-CORE-084, LID-CORE-149). Unpinned.
+- The topic on `/update-lid`, and the topic on the vendored workflow doc for tools without a plugin system, explain them (`update-lid` § Intent, § Workflow-doc vendoring and sync). Unpinned.
+- The topic on `/lid-coach` explains it (`lid-coach` § Intent). Unpinned.
+- The topic on the arrow-maintenance overlay explains the overlay (`arrow-maintenance` § The `docs/arrows/` Overlay; SCALE-MAINT-002, SCALE-MAINT-027, SCALE-MAP-013, SCALE-MAP-016). Unpinned.
+- The same topic explains the overlay's audits (`maintenance` § Audit). Unpinned.
+- The topic on `/map-codebase` explains it (`map-codebase` § Intent). Unpinned.
+- The topic on review depth explains the experiment (`review-depth` § Declaring a review depth). Unpinned.
+- The topic on the blind differential explains the experiment (`bidirectional-differential` § Mechanism). Unpinned.
 
 ## Decisions & Alternatives
 
 | Decision | Chosen | Alternatives Considered | Rationale |
 |---|---|---|---|
-| How the offer is made | A card at the top of the route's first message, with the route's own message below it as the way to keep moving; carrying on declines | A separate turn that waits for yes or no; a one-line offer above the route's question | A separate turn stalls any session nobody is answering (headless runs, evals, dispatched subagents), turns an ignored offer into a recorded decline nobody gave, and adds a turn (*Introduce LID fast*). A single line is easy to miss. The card is prominent, gives a newcomer the context the route's first question needs, and never holds up the work. |
-| Which message carries the card | The route's first message to the person, whatever it asks | The message that asks one particular question (the mode question, the scope question) | A route can ask something LID-specific before the question this segment might expect, such as `/map-codebase`'s warning about cost or its question about existing docs. The first message is the one the HLD's timing rule (before the first LID-specific choice) reliably satisfies. |
+| How the offer is made | A card in the route's first turn, with the route's own message below it as the way to keep moving; carrying on declines | A separate turn that waits for yes or no; a one-line offer above the route's question | A separate turn stalls any session nobody is answering (headless runs, evals, dispatched subagents), turns an ignored offer into a recorded decline nobody gave, and adds a turn (*Introduce LID fast*). A single line is easy to miss. The card is prominent, gives a newcomer the context the route's first question needs, and never holds up the work. |
+| Which turn carries the card | The route's first turn with the person, above the route's first message, whatever it asks | The message that asks one particular question (the mode question, the scope question); the very first text the agent writes, before any line about the work it is doing | A route can ask something LID-specific before the question this segment might expect, such as `/map-codebase`'s warning about cost or its question about existing docs. The first turn is the one the HLD's timing rule (before the first LID-specific choice) reliably satisfies; a line about the work in progress ahead of the card takes nothing from the offer. |
 | How answers are read | Like a colleague reads them: yes in any form starts the tour, a question gets an answer and leaves the offer open, a no or carrying on declines | Only the literal word "tour" starts it, and every other reply declines | *Friendly over exacting when introducing LID.* A newcomer who replies "yes" to "New to LID?" means yes. A literal rule would record a decline from someone who asked how long the tour takes. |
 | Where the parts live | `tour-offer.md` (who sees it, the card, answers, the record, the links) assembled into the workflow doc; `tour.md` (steps, notes, example, markers) and `tour-topics.md` kept out of it; a check and a pointer in each route's skill | Everything in one file; the card's wording copied into each route's skill | Hosts without a plugin system need the card without a fetch, and should not load the tour's content on every change, which takes separate files. Copying the card into three skills would give it three homes that drift. |
 | Who owns *when* | Each route's own segment, as one requirement derived from the HLD | This segment | The routes would otherwise depend on this segment while it depends on the workflow it describes, a loop the arrow index cannot order. A route that only points at a file is untouched by changes to what the file says. |
