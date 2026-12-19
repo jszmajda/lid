@@ -4,7 +4,7 @@ The conversion and orientation surface — the Eleventy site at `site/` that car
 
 ## Status
 
-**AUDITED** — last audited 2026-06-07 (git SHA `65a143750760`). 104 of 115 specs implemented; 11 active gaps: the README/Quickstart cascade (`ONB-SITE-009`), Start-page length (`-012`), README duplication (`-023`), build-time checks (a11y contrast `-026`, mermaid and link strictness `-027`–`-029`), and process specs (`-033`–`-036`). Re-parented under the `onboarding` sub-HLD on 2026-11-15: its IDs moved from `MKT-SITE-*` to `ONB-SITE-*`, with every citation rewritten in the same change. On 2026-11-16 the Examples pages moved to the `examples-showcase` segment (`ONB-SITE-013`–`016` and `065` removed).
+**AUDITED** — last audited 2026-06-07 (git SHA `65a143750760`). 105 of 116 specs implemented; 11 active gaps: the README/Quickstart cascade (`ONB-SITE-009`), Start-page length (`-012`), README duplication (`-023`), build-time checks (a11y contrast `-026`, mermaid and link strictness `-027`–`-029`), and process specs (`-033`–`-036`). Re-parented under the `onboarding` sub-HLD on 2026-11-15: its IDs moved from `MKT-SITE-*` to `ONB-SITE-*`, with every citation rewritten in the same change. On 2026-11-16 the Examples pages moved to the `examples-showcase` segment (`ONB-SITE-013`–`016` and `065` removed).
 
 ## References
 
@@ -18,7 +18,7 @@ The conversion and orientation surface — the Eleventy site at `site/` that car
 - `docs/intent/onboarding/marketing-site/marketing-site-design.md`
 
 ### EARS
-- `docs/intent/onboarding/marketing-site/marketing-site-specs.md` (115 specs, prefix `ONB-SITE-*`)
+- `docs/intent/onboarding/marketing-site/marketing-site-specs.md` (116 specs, prefix `ONB-SITE-*`)
 
 ### Tests / Build checks
 - Build-time structural checks (link-check, mermaid render, markdown lint) — declared in the LLD § *Content Maintenance and Review*; CI workflow scope per `ONB-SITE-*` build specs. `.github/workflows/site-build.yml` builds and deploys the site.
@@ -56,16 +56,16 @@ The conversion and orientation surface — the Eleventy site at `site/` that car
 | Home: Check It Yourself, Where Your Time Goes, Copy Rules, Teams | 17 | 0 | 0 |
 | Start and Anti-patterns pages (`010`–`012`, `017`, `018`, `052`, `066`) | 6 | 1 (`012`) | 0 |
 | Structure and Navigation (`019`–`023`, `058`) | 5 | 1 (`023`) | 0 |
-| Visual Identity and Navigation (`125`–`132`) | 8 | 0 | 0 |
+| Visual Identity and Navigation (`125`–`132`, `142`) | 9 | 0 | 0 |
 | Theme (`024`–`026`) | 2 | 1 (`026`, a11y contrast check) | 0 |
 | Build and Deploy (`027`–`032`, `140`) | 4 | 3 (`027`–`029`, mermaid/link strictness) | 0 |
 | Cascade and Coherence (`033`–`037`) | 1 | 4 (`033`–`036`) | 0 |
 | Link Previews (`135`–`139`) | 5 | 0 | 0 |
 | Repository README and Ecosystem (`053`, `054`, `059`) | 3 | 0 | 0 |
 | Tour page (`072`–`082`) | 11 | 0 | 0 |
-| **Total** | **104** | **11** | **0** |
+| **Total** | **105** | **11** | **0** |
 
-**Summary:** 104 of 115 specs implemented; 11 active gaps. The site is live and serves the core flow, and the Tour page renders the newcomer tour from the `tour` segment's files. Remaining gaps are build-time checks, the README/Quickstart cascade, and process specs, not content debt.
+**Summary:** 105 of 116 specs implemented; 11 active gaps. The site is live and serves the core flow, and the Tour page renders the newcomer tour from the `tour` segment's files. Remaining gaps are build-time checks, the README/Quickstart cascade, and process specs, not content debt.
 
 ## Key Findings
 
