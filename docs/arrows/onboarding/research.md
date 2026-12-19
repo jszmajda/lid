@@ -4,7 +4,7 @@ The site's research section: the index at `/research/`, a page for each publishe
 
 ## Status
 
-**MAPPED**, a new leaf segment sampled 2026-11-25 and not yet audited. 48 of the 49 `ONB-RESEARCH` specs are implemented and covered by `site/tests/research.test.js`; ONB-RESEARCH-080, the maintainer's review before an entry merges, is a process step. The index and a report's page were checked by eye in both themes and at phone width. Reports, all Leads: `first-results`, `intent-recovery`, and `mapping-an-existing-codebase` (the cost study); `judgment-across-models` (capability flags); and `differential-catch-rate` (B10). Raw records too large for a study's notebook live in the separate `lid-research-records` repository (LLD, Decisions & Alternatives).
+**MAPPED**, a new leaf segment sampled 2026-11-25 and not yet audited. 48 of the 49 `ONB-RESEARCH` specs are implemented and covered by `site/tests/research.test.js`; ONB-RESEARCH-080, the maintainer's review before an entry merges, is a process step. The index and a report's page were checked by eye in both themes and at phone width. Reports, all Leads: `first-results`, `intent-recovery`, and `mapping-an-existing-codebase` (the cost study); `judgment-across-models` (capability flags); `differential-catch-rate` (B10); and `decisions-other-parts-rely-on` (cross-segment reliance). Raw records too large for a study's notebook live in the separate `lid-research-records` repository (LLD, Decisions & Alternatives).
 
 ## References
 

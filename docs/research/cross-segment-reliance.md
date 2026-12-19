@@ -1,6 +1,6 @@
 # Decisions other components rely on
 
-*Research behind LID 1.5.0 (pull request #144, issues #80, #81 and #135), December 2026. The data, scripts and pre-registrations are in [`cross-segment-reliance/`](cross-segment-reliance/README.md).*
+*Research behind LID 1.5.0 (pull request #144, issues #80, #81 and #135), December 2026. The data, scripts and pre-registrations are in [`cross-segment-reliance/`](cross-segment-reliance/README.md). The published report is [Does a change reach the parts that rely on it?](https://linked-intent.dev/research/decisions-other-parts-rely-on/)*
 
 ## Summary
 
