@@ -8,26 +8,44 @@ permalink: /research/
 description: Studies of what Linked-Intent Development costs and what it buys, each with what it tested and a link to its records.
 ---
 
-<!-- @spec ONB-RESEARCH-001, ONB-RESEARCH-002, ONB-RESEARCH-003, ONB-RESEARCH-004, ONB-RESEARCH-005, ONB-RESEARCH-006, ONB-RESEARCH-013, ONB-RESEARCH-017, ONB-RESEARCH-018, ONB-RESEARCH-030 -->
+<!-- @spec ONB-RESEARCH-001, ONB-RESEARCH-002, ONB-RESEARCH-003, ONB-RESEARCH-004, ONB-RESEARCH-007, ONB-RESEARCH-008, ONB-RESEARCH-018, ONB-RESEARCH-030 -->
 <div class="page wrap research">
 
   <header class="page-head">
     <h1>Research on what LID costs and what it buys.</h1>
     <p class="lede">
-      Each report says which version of LID it tested, with which coding agent and model, and how much weight its numbers can bear. Each one links to its study's records, so you can check the numbers for yourself.
+      Each report says which version of LID it tested, with which coding agent and model, and how deep its evidence goes. Each one links to its study's records, so you can check the numbers for yourself.
     </p>
   </header>
 
+  <section class="bar-key node" aria-labelledby="bar-key-h">
+    <h2 id="bar-key-h">Two kinds of report</h2>
+    <p><strong>Evidence</strong> meets all five parts of the bar below. A <strong>Lead</strong> falls short on at least one: a finding worth knowing that can't be substantiated yet. Each card shows what its study rests on, filled where a part meets the bar.</p>
+    <ul class="depth-key">
+      <li><span class="depth-dot" aria-hidden="true"></span><span><strong>A baseline:</strong> the study measured LID against something else, such as a bare agent, a released version of LID, another approach, or other models.</span></li>
+      <li><span class="depth-dot" aria-hidden="true"></span><span><strong>Pre-registered:</strong> its analysis, and the result that would count, were written down before any runs.</span></li>
+      <li><span class="depth-dot" aria-hidden="true"></span><span><strong>Enough runs:</strong> at least 5 runs of each approach in every comparison, so one lucky run can't carry a result.</span></li>
+      <li><span class="depth-dot" aria-hidden="true"></span><span><strong>Several projects:</strong> at least 3 projects that differ in language, domain, or size, with the result holding on each one.</span></li>
+      <li><span class="depth-dot" aria-hidden="true"></span><span><strong>Held-out problems:</strong> the cases tested weren't the ones the guidance was written from.</span></li>
+    </ul>
+  </section>
+
+  <h2 id="evidence" class="group-h">Evidence</h2>
+  {% if research.evidence.length %}
   <div class="report-list">
-    {% for r in research.reports %}
-    <article class="report-card node">
-      <p class="kicker"><span>{{ r.date | showcaseDate }}</span> · <span class="status status-{{ r.status }}">{{ r.statusLabel }}</span></p>
-      <h2><a href="/research/{{ r.slug }}/">{{ r.title }}</a></h2>
-      <p class="teaser">{{ r.summary }}</p>
-      <p class="tested muted tiny">Tested: LID {{ r.tested.lid }} · {{ r.tested.agent }} · {{ r.tested.model }}</p>
-      <p class="where"><a href="/research/{{ r.slug }}/">Read the report <span class="ptr" aria-hidden="true"></span></a></p>
-    </article>
-    {% endfor %}
+    {% for r in research.evidence %}{% include "research-card.njk" %}{% endfor %}
   </div>
+  {% else %}
+  <p class="empty-group muted">No study has met the whole bar yet.</p>
+  {% endif %}
+
+  <h2 id="leads" class="group-h">Leads</h2>
+  {% if research.leads.length %}
+  <div class="report-list">
+    {% for r in research.leads %}{% include "research-card.njk" %}{% endfor %}
+  </div>
+  {% else %}
+  <p class="empty-group muted">No leads yet.</p>
+  {% endif %}
 
 </div>

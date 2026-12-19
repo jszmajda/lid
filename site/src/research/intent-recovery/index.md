@@ -1,13 +1,18 @@
 ---
 title: "What each approach leaves for the next reader"
 date: 2026-11-21
-status: pilot
 summary: "A fresh reader rebuilt each project's rules from one approach's tests or documents. LID's files beat a bare agent's tests; a single spec file did as well or slightly better, on a project small enough for one file to hold every rule. The projects were too small to show stale files misleading anyone."
 tested:
   lid: "1.4.6"
   agent: "Claude Code 2.1.323"
   model: "Claude Sonnet 5.5, medium effort"
 records: "https://github.com/jszmajda/lid-research-records/tree/main/cost-eval/intent-recovery"
+depth:
+  baseline: { meets: yes, says: "Against a bare agent and a spec file" }
+  preregistered: { meets: no, says: "Not pre-registered" }
+  runs: { meets: no, says: "As few as 1 run a comparison" }
+  projects: { meets: no, says: "2 test projects" }
+  held_out: { meets: "not recorded", says: "Held out not recorded" }
 ---
 
 Every number here comes from pilot runs of LID 1.4.6, in Claude Code 2.1.323 on Claude Sonnet 5.5 at medium effort, in the same study as [our first report](https://linked-intent.dev/research/first-results/). Most come from ReleaseDesk, where each approach ran once and an agent can read the whole system at every change. So they show which way things point on small projects, and say little about large ones, where LID's documents are meant to matter most.

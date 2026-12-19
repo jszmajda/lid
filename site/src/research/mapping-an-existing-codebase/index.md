@@ -1,13 +1,18 @@
 ---
 title: "Mapping a codebase LID didn't build: a first look"
 date: 2026-11-23
-status: pilot
 summary: "Pilot runs of LID's /map-codebase on openGym, one model, no owner. Three usable maps cost $27 to $54 and wrote 815 to 1,195 requirements each, but none read its own survey in full, and each linked both sides of only 1 of 13 known ties between components. A lead to study, not a measurement."
 tested:
   lid: "1.4.6, linked-intent-dev and arrow-maintenance plugins"
   agent: "Claude Code 2.1.323"
   model: "Claude Sonnet 5.5, medium effort, 1M-token context window"
 records: "https://github.com/jszmajda/lid-research-records/tree/main/cost-eval/map-codebase-opengym"
+depth:
+  baseline: { meets: no, says: "No baseline" }
+  preregistered: { meets: no, says: "Not pre-registered" }
+  runs: { meets: no, says: "3 usable runs" }
+  projects: { meets: no, says: "1 real project" }
+  held_out: { meets: "not recorded", says: "Held out not recorded" }
 ---
 
 Every number here comes from four pilot runs of LID's `/map-codebase` skill on one project, openGym, in Claude Code 2.1.323 on Claude Sonnet 5.5 at medium effort, with nobody in the owner's seat. We call each run a draw: one session mapping the whole project from the same prompt. We set the first aside, so most results rest on three maps: enough to see a pattern worth studying, not to say how often it happens. We're publishing it as a thread to pick up later.

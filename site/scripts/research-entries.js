@@ -6,9 +6,12 @@ import { extname, join } from "node:path";
 import matter from "gray-matter";
 import markdownIt from "markdown-it";
 
-export const STATUS_LABELS = { pilot: "Pilot results", counted: "Counted results", superseded: "Superseded" };
-const FIELDS = ["title", "date", "revised", "status", "superseded_by", "summary", "tested", "records"];
-const REQUIRED = ["title", "date", "status", "summary", "tested", "records"];
+// The bar's five parts, in the order the site always shows them. @spec ONB-RESEARCH-024
+export const DEPTH_PARTS = ["baseline", "preregistered", "runs", "projects", "held_out"];
+const MEETS = ["yes", "no", "not recorded"];
+const SAYS_MAX = 40;
+const FIELDS = ["title", "date", "revised", "superseded_by", "summary", "tested", "depth", "records"];
+const REQUIRED = ["title", "date", "summary", "tested", "depth", "records"];
 const TESTED = ["lid", "agent", "model"];
 const IMAGE_TYPES = [".png", ".jpg", ".jpeg", ".svg"];
 const MAX_IMAGE = 2_000_000;
@@ -22,6 +25,7 @@ const isHttps = (v) => typeof v === "string" && /^https:\/\/[^\s/?#]+/.test(v);
 const hasText = (v) => typeof v === "string" && v.trim() !== "";
 const bareName = (v) => /^[A-Za-z0-9._-]+$/.test(v) && v !== "." && v !== "..";
 const escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const isMapping = (v) => v !== null && typeof v === "object" && !Array.isArray(v) && !(v instanceof Date);
 
 // Parses with HTML recognised, so raw HTML shows up as tokens the rules can reject.
 const parser = markdownIt({ html: true, linkify: true });
@@ -108,10 +112,8 @@ function readEntry(dir, slug, today) {
     if (revised <= date) fail(slug, "`revised` must be later than `date`");
   }
 
-  // @spec ONB-RESEARCH-056, ONB-RESEARCH-058
-  if (!(data.status in STATUS_LABELS)) fail(slug, "`status` must be pilot, counted, or superseded");
-  if (data.status !== "superseded" && data.superseded_by !== undefined) fail(slug, "only a superseded entry may have `superseded_by`");
-  if (data.status === "superseded" && !hasText(data.superseded_by)) fail(slug, "a superseded entry needs `superseded_by`");
+  // @spec ONB-RESEARCH-057
+  if (data.superseded_by !== undefined && !hasText(data.superseded_by)) fail(slug, "`superseded_by` must give the slug of the report that replaces it");
 
   // @spec ONB-RESEARCH-059
   const tested = data.tested;
@@ -129,6 +131,23 @@ function readEntry(dir, slug, today) {
   // @spec ONB-RESEARCH-061
   if (!isHttps(data.records)) fail(slug, "`records` must be an https URL");
 
+  // @spec ONB-RESEARCH-056, ONB-RESEARCH-070, ONB-RESEARCH-071, ONB-RESEARCH-020, ONB-RESEARCH-024
+  if (!isMapping(data.depth)) fail(slug, `\`depth\` must give each part of the bar: ${DEPTH_PARTS.join(", ")}`);
+  for (const key of Object.keys(data.depth)) if (!DEPTH_PARTS.includes(key)) fail(slug, `\`depth\` has an unknown part \`${key}\``);
+  const depth = DEPTH_PARTS.map((part) => {
+    const entry = data.depth[part];
+    if (entry === undefined) fail(slug, `\`depth\` is missing the part \`${part}\``);
+    if (!isMapping(entry)) fail(slug, `\`depth.${part}\` must give \`meets\` and \`says\``);
+    for (const key of Object.keys(entry)) if (key !== "meets" && key !== "says") fail(slug, `\`depth.${part}\` has an unknown key \`${key}\``);
+    if (!MEETS.includes(entry.meets)) fail(slug, `\`depth.${part}.meets\` must be yes, no, or not recorded`);
+    const says = entry.says;
+    if (!hasText(says)) fail(slug, `\`depth.${part}.says\` must be a string with text in it`);
+    if ([...says].length > SAYS_MAX) fail(slug, `\`depth.${part}.says\` is longer than ${SAYS_MAX} characters`);
+    if (parser.renderInline(says) !== escapeHtml(says)) fail(slug, `\`depth.${part}.says\` must be plain text, with no Markdown`);
+    return { part, meets: entry.meets, says };
+  });
+  const met = depth.filter((d) => d.meets === "yes").length;
+
   // @spec ONB-RESEARCH-066, ONB-RESEARCH-067
   const folderFiles = readdirSync(folder).filter((f) => f !== "index.md");
   const referenced = checkBody(slug, content, folderFiles);
@@ -144,8 +163,9 @@ function readEntry(dir, slug, today) {
     title: data.title,
     date,
     revised,
-    status: data.status,
-    statusLabel: STATUS_LABELS[data.status],
+    kind: met === DEPTH_PARTS.length ? "Evidence" : "Lead",
+    met,
+    depth,
     superseded_by: data.superseded_by || null,
     summary,
     tested: { lid: tested.lid, agent: tested.agent, model: tested.model },
@@ -168,9 +188,9 @@ export function loadReports(dir, { today = todayUtc() } = {}) {
   const bySlug = new Map(list.map((e) => [e.slug, e]));
   for (const e of list) {
     e.replaces = [];
-    if (e.status !== "superseded") continue;
+    if (!e.superseded_by) continue;
     const target = bySlug.get(e.superseded_by);
-    if (!target || target === e || target.status === "superseded") {
+    if (!target || target === e || target.superseded_by) {
       fail(e.slug, "`superseded_by` must give the slug of another existing entry that is not itself superseded");
     }
     e.supersededBy = { slug: target.slug, title: target.title };

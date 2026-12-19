@@ -1,16 +1,21 @@
 ---
 title: "Does the bidirectional differential catch planted gaps?"
 date: 2026-08-03
-status: counted
 summary: "On one 24-requirement segment of one project, fresh Claude Sonnet auditors caught 23 of 24 planted gaps, past a pre-registered bar of 0.70. The exam was too easy to tell auditors apart, the one miss sat in code no annotation reached, and the skill LID ships differs from what we tested."
 tested:
   lid: "1.3.0 (lid-experimental 0.2.0), run as a standalone harness, not the shipped skill"
   agent: "Claude Code's Workflow tool, version not recorded; OpenAI Responses API for the GPT-5.6 arms"
   model: "Claude Sonnet (headline arm), also Claude Opus and Claude Haiku, versions and effort not recorded; gpt-5.6-terra and gpt-5.6-luna, effort not set"
 records: "https://github.com/jszmajda/lid-research-records/tree/main/b10-differential-catch-rate"
+depth:
+  baseline: { meets: no, says: "No baseline, only a bar" }
+  preregistered: { meets: yes, says: "Pre-registered" }
+  runs: { meets: no, says: "1 audit a gap per auditor" }
+  projects: { meets: no, says: "1 real project" }
+  held_out: { meets: "not recorded", says: "Held out not recorded" }
 ---
 
-Every number here comes from one experiment, B10, run on 2 and 3 August 2026 on one segment of one project: the 24 requirements behind the Google Sheets view of portfolio-tracker, a personal-finance tool LID's maintainer built with LID. The headline auditor was Claude Sonnet; no Claude model's version was recorded. The audit ran as a harness written for the experiment, not as the skill LID ships, and the two differ in ways that matter. "Counted" means the analysis was fixed before any audit ran, not that the numbers are precise; we label what came after. Only the documents' own dates show when that was, since the design was first committed together with the results.
+Every number here comes from one experiment, B10, run on 2 and 3 August 2026 on one segment of one project: the 24 requirements behind the Google Sheets view of portfolio-tracker, a personal-finance tool LID's maintainer built with LID. The headline auditor was Claude Sonnet; no Claude model's version was recorded. The audit ran as a harness written for the experiment, not as the skill LID ships, and the two differ in ways that matter. "Pre-registered" means the analysis was fixed before any audit ran, not that the numbers are precise; we label what came after. Only the documents' own dates show when that was, since the design was first committed together with the results.
 
 ## The question
 

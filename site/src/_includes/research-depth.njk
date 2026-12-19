@@ -1,0 +1,11 @@
+{#- A report's depth: how many of the bar's five parts its study meets, then each part as a pill
+    in the bar's order, in the entry's own words. Fill and edge show the state; hidden text says it.
+    @spec ONB-RESEARCH-017, ONB-RESEARCH-024, ONB-RESEARCH-025 -#}
+<div class="depth">
+  <p class="depth-h tiny">Meets <strong>{{ r.met }}</strong> of 5 parts of the bar</p>
+  <ul class="depth-row">
+    {%- for d in r.depth %}
+    <li class="depth-pill depth-{{ d.meets | replace(' ', '-') }}"><span class="depth-dot" aria-hidden="true"></span>{{ d.says }}<span class="visually-hidden"> ({% if d.meets == "yes" %}meets the bar{% elif d.meets == "no" %}falls short of the bar{% else %}not recorded{% endif %})</span></li>
+    {%- endfor %}
+  </ul>
+</div>

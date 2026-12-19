@@ -1,13 +1,18 @@
 ---
 title: "Which judgments a model can be left to make: the first 29 configurations"
 date: 2026-11-20
-status: pilot
 summary: "How LID measures which judgments a model misses, so it can bring them to the user. In pilot runs, 9 of 29 configurations missed one or both of the two judgments tested. Neither size nor release date sorted which, and every Claude model ran in a different harness from the rest."
 tested:
   lid: "pre-release trees of 1.4.0 and 1.4.1 (1e7ef1a; 919c4b4, stripped)"
   agent: "Claude Code 2.1.296 or 2.1.310 (Claude models); opencode 1.18.32 via OpenRouter (others)"
   model: "29 configurations at medium effort (see the table)"
 records: "https://github.com/jszmajda/lid-research-records/tree/main/capability-flags"
+depth:
+  baseline: { meets: yes, says: "29 configurations compared" }
+  preregistered: { meets: no, says: "Rules partly set during runs" }
+  runs: { meets: yes, says: "Mostly 10 runs a cell" }
+  projects: { meets: no, says: "8 small eval projects" }
+  held_out: { meets: no, says: "Projects from LID's own evals" }
 ---
 
 This is a snapshot, which won't be updated, of the first 29 model configurations LID tested for capability flags, run from 10 October to 20 November 2026 (UTC). The list's current rows are in [capability-flags.md](https://github.com/jszmajda/lid/blob/main/plugins/linked-intent-dev/skills/linked-intent-dev/references/capability-flags.md). Five things limit it:

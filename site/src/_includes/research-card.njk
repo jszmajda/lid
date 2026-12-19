@@ -1,0 +1,9 @@
+{#- One report on the index. @spec ONB-RESEARCH-005, ONB-RESEARCH-006, ONB-RESEARCH-013, ONB-RESEARCH-017, ONB-RESEARCH-020, ONB-RESEARCH-023 -#}
+<article class="report-card node">
+  <p class="kicker"><span>{{ r.date | showcaseDate }}</span> · <span class="kind kind-{{ r.kind | lower }}">{{ r.kind }}</span>{% if r.supersededBy %} · <span class="kind kind-superseded">Superseded</span>{% endif %}</p>
+  <h3><a href="/research/{{ r.slug }}/">{{ r.title }}</a></h3>
+  <p class="teaser">{{ r.summary }}</p>
+  {% include "research-depth.njk" %}
+  <p class="tested muted tiny">Tested: LID {{ r.tested.lid }} · {{ r.tested.agent }} · {{ r.tested.model }}</p>
+  <p class="where"><a href="/research/{{ r.slug }}/">Read the report <span class="ptr" aria-hidden="true"></span></a></p>
+</article>

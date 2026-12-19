@@ -171,7 +171,7 @@ arrows:
     blockedBy: [marketing-site, project-structure]
     detail: onboarding/research.md
     next: null
-    drift: "42 of 43 ONB-RESEARCH specs [x]; ONB-RESEARCH-080 (the maintainer's review before an entry merges) is a process step. Reports: first-results, intent-recovery, mapping-an-existing-codebase, judgment-across-models, differential-catch-rate. blocks holds marketing-site, an edge no declared reliance implies; with this segment's declared reliance on marketing-site it forms a cycle in the lists."
+    drift: "48 of 49 ONB-RESEARCH specs [x]; ONB-RESEARCH-080 (the maintainer's review before an entry merges) is a process step. Reports, all Leads: first-results, intent-recovery, mapping-an-existing-codebase, judgment-across-models, differential-catch-rate. blocks holds marketing-site, an edge no declared reliance implies; with this segment's declared reliance on marketing-site it forms a cycle in the lists."
 
   examples-showcase:
     status: MAPPED
