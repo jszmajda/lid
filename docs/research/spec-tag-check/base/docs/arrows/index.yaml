@@ -1,0 +1,14 @@
+schema_version: 2
+arrows:
+  names:
+    status: OK
+    detail: names.md
+  loans:
+    status: OK
+    detail: loans.md
+  notices:
+    status: OK
+    detail: notices.md
+  reports:
+    status: OK
+    detail: reports.md

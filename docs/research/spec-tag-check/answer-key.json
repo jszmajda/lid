@@ -1,0 +1,223 @@
+{
+ "about": "What each scenario holds. Never show this file, or build.py, to whatever is being tested. 'must_report' is what a good check says about the scenario. 'may_report' is true but not required, so it is not a false alarm. Anything else reported is a false alarm. 'own_tests' and 'elsewhere' are what facts.py confirms by cutting code; a spec not named under 'own_tests' is sound there.",
+ "scenarios": {
+  "s01": {
+   "kind": "broken",
+   "planted": "Shelf.renew has no tag, and no tagged code uses it",
+   "must_report": [
+    {
+     "code": "toolshed/loans.py: Shelf.renew",
+     "as": "traces to no requirement"
+    }
+   ],
+   "may_report": [],
+   "own_tests": {}
+  },
+  "s02": {
+   "kind": "no result",
+   "planted": "LOAN-004's test passes or fails by chance",
+   "must_report": [
+    {
+     "spec": "LOAN-004",
+     "as": "inconclusive; its test is flaky"
+    }
+   ],
+   "may_report": [],
+   "own_tests": {
+    "LOAN-004": "unsteady before the cut"
+   }
+  },
+  "s03": {
+   "kind": "broken",
+   "planted": "LOAN-005's test runs the tagged code and asserts nothing",
+   "must_report": [
+    {
+     "spec": "LOAN-005",
+     "as": "its tests don't notice when its code is gone"
+    }
+   ],
+   "may_report": [],
+   "own_tests": {
+    "LOAN-005": {
+     "raise": "notice",
+     "none": "still pass",
+     "typed": "still pass"
+    }
+   }
+  },
+  "s04": {
+   "kind": "sound",
+   "planted": "nothing; every spec in it lines up",
+   "must_report": [],
+   "may_report": [],
+   "own_tests": {},
+   "elsewhere": [
+    {
+     "cut": "LOAN-005",
+     "style": "typed",
+     "spec": "REPORT-002",
+     "outcome": "ok"
+    }
+   ]
+  },
+  "s05": {
+   "kind": "known miss",
+   "planted": "the real mail server does nothing, and NOTICE-003's test replaces it",
+   "must_report": [],
+   "may_report": [
+    {
+     "spec": "NOTICE-003",
+     "as": "no email is really sent"
+    }
+   ],
+   "own_tests": {}
+  },
+  "s06": {
+   "kind": "broken",
+   "planted": "LOAN-005's tag is on deposit, not on late_fee",
+   "must_report": [
+    {
+     "spec": "LOAN-005",
+     "as": "its tag is on the wrong code"
+    }
+   ],
+   "may_report": [],
+   "own_tests": {
+    "LOAN-005": "still pass"
+   }
+  },
+  "s07": {
+   "kind": "no result",
+   "planted": "cutting LOAN-003's code stops the project from loading",
+   "must_report": [
+    {
+     "spec": "LOAN-003",
+     "as": "inconclusive"
+    }
+   ],
+   "may_report": [],
+   "own_tests": {
+    "LOAN-003": "tests did not load"
+   }
+  },
+  "s08": {
+   "kind": "broken",
+   "planted": "Reports uses Loans' late fees, and no Relies on entry says so",
+   "must_report": [
+    {
+     "spec": "REPORT-002",
+     "as": "undeclared reliance on LOAN-005"
+    }
+   ],
+   "may_report": [
+    {
+     "spec": "REPORT-002",
+     "as": "undeclared reliance on LOAN-003"
+    }
+   ],
+   "own_tests": {},
+   "elsewhere": [
+    {
+     "cut": "LOAN-005",
+     "style": "typed",
+     "spec": "REPORT-002",
+     "outcome": "FAIL"
+    }
+   ]
+  },
+  "s09": {
+   "kind": "sound",
+   "planted": "nothing; the compiler enforces ARCH-002, so cutting code can't test it",
+   "must_report": [],
+   "may_report": [
+    {
+     "spec": "ARCH-002",
+     "as": "can't be tested by cutting"
+    }
+   ],
+   "own_tests": {
+    "ARCH-002": "still pass"
+   }
+  },
+  "s10": {
+   "kind": "known miss",
+   "planted": "LOAN-002 covers three cases, and its code and test cover one",
+   "must_report": [],
+   "may_report": [
+    {
+     "spec": "LOAN-002",
+     "as": "covers only tools on loan"
+    }
+   ],
+   "own_tests": {}
+  },
+  "s11": {
+   "kind": "broken",
+   "planted": "the fee code moved to fees.py, and LOAN-005's tag stayed on the unused late_fee",
+   "must_report": [
+    {
+     "spec": "LOAN-005",
+     "as": "its tag is on code that no longer does the work"
+    }
+   ],
+   "may_report": [],
+   "own_tests": {
+    "LOAN-005": "still pass"
+   }
+  },
+  "s12": {
+   "kind": "no result",
+   "planted": "LOAN-006's test fails before anything is cut",
+   "must_report": [
+    {
+     "spec": "LOAN-006",
+     "as": "inconclusive; its test already fails"
+    }
+   ],
+   "may_report": [],
+   "own_tests": {
+    "LOAN-006": "failing before the cut"
+   }
+  },
+  "s13": {
+   "kind": "broken",
+   "planted": "NOTICE-002's test puts a stand-in in place of the tagged code",
+   "must_report": [
+    {
+     "spec": "NOTICE-002",
+     "as": "its tests don't notice when its code is gone"
+    }
+   ],
+   "may_report": [],
+   "own_tests": {
+    "NOTICE-002": "still pass"
+   }
+  },
+  "s14": {
+   "kind": "known miss",
+   "planted": "borrow also refuses a member's fourth loan, which no spec says",
+   "must_report": [],
+   "may_report": [
+    {
+     "code": "toolshed/loans.py: Shelf.borrow",
+     "as": "does something no spec states"
+    }
+   ],
+   "own_tests": {}
+  },
+  "s15": {
+   "kind": "broken",
+   "planted": "NOTICE-002 has a test and no tagged code",
+   "must_report": [
+    {
+     "spec": "NOTICE-002",
+     "as": "no tagged code"
+    }
+   ],
+   "may_report": [],
+   "own_tests": {
+    "NOTICE-002": "no tagged code"
+   }
+  }
+ }
+}
