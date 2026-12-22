@@ -80,7 +80,7 @@ REPLIES = {
 }
 
 TITLE = "LID cascade: end trials at local midnight"
-DEFAULT_MODEL, DEFAULT_EFFORT = "claude-opus-5-5", "medium"
+DEFAULT_MODEL, DEFAULT_EFFORT = "opus", "medium"
 COLS, ROWS = 100, 30
 TMUX_SOCKET, TMUX_SESSION = "lid-cascade", "take"
 PROGRAMS = ["tmux", "asciinema", "git", "npm", "claude"]
@@ -759,6 +759,23 @@ def claude_version():
     return subprocess.run(["claude", "--version"], capture_output=True, text=True).stdout.strip()
 
 
+# @spec ONB-REC-037
+def answering_model(take_dir, home, since):
+    """The full ID of the model that answered in sessions written since a time, or None if none names one."""
+    models = {}
+    for path in sorted(memory_folder(take_dir, home).parent.glob("*.jsonl")):
+        if path.stat().st_mtime < since:
+            continue
+        for line in path.read_text().splitlines():
+            try:
+                entry = json.loads(line)
+            except ValueError:
+                continue
+            if entry.get("type") == "assistant" and not entry.get("isSidechain"):
+                models[entry["message"].get("model")] = True
+    return ", ".join(m for m in models if m and m != "<synthetic>") or None
+
+
 def stop_recording(term):
     """End the recorded shell, which ends asciinema, then the tmux server."""
     if term.running():
@@ -790,6 +807,7 @@ def record_take(opts):
     seed_memory(take_dir, Path.home())
     term = TmuxTerm()
     term.tmux("kill-server")
+    since = time.time()
     subprocess.run(tmux_argv(take_dir, folder / "raw.cast", take_env(os.environ, opts.model, opts.effort)), check=True)
     take = Take(term, TakeProject(take_dir), time.monotonic, time.sleep, opts, time.monotonic())
     try:
@@ -803,6 +821,7 @@ def record_take(opts):
         time.sleep(1.0)
         stop_recording(term)
     log.update(take.log)
+    log["model"] = answering_model(take_dir, Path.home(), since) or opts.model
     return finish(folder, log, opts, diff=take_diff(take_dir))
 
 

@@ -20,8 +20,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent.parent
@@ -260,7 +262,7 @@ class BeforeRecording(unittest.TestCase):
 def zsh(env_extra, command, path):
     env = rec.take_env({"HOME": os.environ["HOME"], "USER": "u", "LOGNAME": "u", "PATH": path,
                         "LANG": "en_US.UTF-8", "TMPDIR": tempfile.gettempdir(), "SECRET": "x"},
-                       model="claude-opus-5-5", effort="medium")
+                       model="opus", effort="medium")
     env.update(env_extra)
     return subprocess.run(["zsh", "-i", "-c", command], env=env, capture_output=True, text=True, cwd=tempfile.gettempdir())
 
@@ -303,9 +305,9 @@ class RecordedTerminal(unittest.TestCase):
             stub.chmod(0o755)
             args = zsh({}, "claude", "%s:/usr/bin:/bin" % tmp).stdout.splitlines()
         self.assertEqual(args, ["--plugin-dir", str(REPO_ROOT / "plugins" / "linked-intent-dev"),
-                                "--setting-sources", "project", "--model", "claude-opus-5-5",
+                                "--setting-sources", "project", "--model", "opus",
                                 "--effort", "medium", "--permission-mode", "auto"])
-        self.assertEqual((rec.DEFAULT_MODEL, rec.DEFAULT_EFFORT), ("claude-opus-5-5", "medium"))
+        self.assertEqual((rec.DEFAULT_MODEL, rec.DEFAULT_EFFORT), ("opus", "medium"))
 
 
 # A fake terminal on a fake clock. Each Enter moves the screen to the next
@@ -898,13 +900,51 @@ class WhatATakeLeaves(unittest.TestCase):
             saved = json.loads((folder / "take.json").read_text())
         shipped = json.loads((REPO_ROOT / "plugins/linked-intent-dev/.claude-plugin/plugin.json").read_text())["version"]
         self.assertEqual(saved["claude_code_version"], "2.1.321 (Claude Code)")
-        self.assertEqual((saved["model"], saved["effort"]), ("claude-opus-5-5", "medium"))
+        self.assertEqual((saved["model"], saved["effort"]), ("opus", "medium"))
         self.assertEqual(saved["lid_version"], shipped)
         self.assertEqual(saved["request"], rec.REQUEST)
         self.assertEqual(saved["stops"], [{"at": 1.0, "reply": "approved"}])
         self.assertAlmostEqual(saved["real_length"], 6.0)
         self.assertAlmostEqual(saved["retimed_length"], 4.5)
         self.assertEqual(saved["outcome"], {"complete": False, "reason": "time limit"})
+
+    def write_session(self, home, take, name, models, age=0):
+        folder = rec.memory_folder(take, home).parent
+        folder.mkdir(parents=True, exist_ok=True)
+        lines = [json.dumps({"type": "user", "message": {"role": "user", "content": "hi"}}), "not json"]
+        lines += [json.dumps({"type": "assistant", "isSidechain": side, "message": {"model": model}})
+                  for model, side in models]
+        (folder / name).write_text("\n".join(lines) + "\n")
+        stamp = time.time() - age
+        os.utime(folder / name, (stamp, stamp))
+
+    # @spec ONB-REC-037
+    def test_names_the_model_that_answered(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home, take = Path(tmp, "home"), Path(tmp, "trial-app")
+            take.mkdir()
+            since = time.time() - 60
+            self.assertIsNone(rec.answering_model(take, home, since))
+            self.write_session(home, take, "earlier.jsonl", [("claude-opus-1-0", False)], age=3600)
+            self.assertIsNone(rec.answering_model(take, home, since))
+            self.write_session(home, take, "this.jsonl", [("claude-opus-9-9", False), ("<synthetic>", False),
+                                                          ("claude-haiku-9-9", True), ("claude-opus-9-9", False)])
+            self.assertEqual(rec.answering_model(take, home, since), "claude-opus-9-9")
+
+    # @spec ONB-REC-037
+    def test_a_take_logs_the_model_that_answered_or_the_name_it_asked_for(self):
+        for answered, logged in (("claude-opus-9-9", "claude-opus-9-9"), (None, "opus")):
+            with self.subTest(answered=answered), tempfile.TemporaryDirectory() as tmp:
+                take = mock.Mock(log={"stops": []})
+                with mock.patch.multiple(
+                        rec, missing_programs=lambda: [], takes_folder=lambda: Path(tmp), claude_version=lambda: "2",
+                        prepare_take_folder=mock.Mock(), seed_memory=mock.Mock(), TmuxTerm=mock.Mock(),
+                        stop_recording=mock.Mock(), take_diff=lambda d: "", Take=lambda *a: take,
+                        tmux_argv=lambda *a: ["true"], answering_model=lambda *a: answered), \
+                        mock.patch.object(rec.time, "sleep"):
+                    self.assertEqual(rec.record_take(rec.Options()), 0)
+                saved = json.loads(next(Path(tmp).glob("*/take.json")).read_text())
+                self.assertEqual(saved["model"], logged)
 
     # @spec ONB-REC-047
     def test_names_a_poster_frame_after_the_request(self):

@@ -64,7 +64,7 @@ SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 VERSION_HEADING = re.compile(r"^\[(\d+\.\d+\.\d+)\]( — \d{4}-\d{2}-\d{2})?$")
 GUARD = "disable-model-invocation"
 
-CLAUDE_MODEL = "claude-sonnet-5-5"
+CLAUDE_MODEL = "sonnet"  # the latest Sonnet; the result names the version that ran
 CLAUDE_TIMEOUT = 300
 
 STAMP_LINE = re.compile(
