@@ -16,6 +16,8 @@ found = json.loads(Path(sys.argv[1]).read_text())
 
 
 def about(f, want):
+    if "undeclared" in want["as"] and "undeclared" not in f["as"]:
+        return False
     name = lambda x: x.get("code", "").split(".")[-1].split(": ")[-1]
     specs = {f.get("spec"), *f.get("specs", [])}
     return (want.get("spec") in specs) if "spec" in want and not want.get("code") else (
@@ -30,6 +32,6 @@ for sid, r in found.items():
     result = "nothing planted to catch" if not must else "CAUGHT" if set(must) <= hit else "missed"
     also = "; also: " + ", ".join(wants[i][0]["as"] for i in sorted(hit) if wants[i][1] == "may") if any(wants[i][1] == "may" for i in hit) else ""
     print(f"{sid}  {r['runs']:3} runs {r['seconds']:5}s  {key[sid]['kind']:11} {result}{also}")
-    for f in extra:
-        print("       unexplained:", json.dumps(f))
+    for where in sorted({f"{f.get('code', '-')} ({', '.join(f.get('specs', [f.get('spec', '-')]))}): {f['as']}" for f in extra}):
+        print("       also reported:", where)
 print(f"total: {sum(r['runs'] for r in found.values())} test runs, {sum(r['seconds'] for r in found.values()):.0f}s, no model")

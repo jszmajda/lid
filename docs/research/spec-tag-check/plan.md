@@ -78,6 +78,30 @@ The test run decides, not the agent. The breaks come from the parts of the spec,
 
 **What it leaves out:** undeclared reliance, which the audit already searches for, and behavior no spec states, which the experimental differential audit looks for.
 
+## How it works on any harness
+
+Breaking code sounds like it needs a mutation testing tool. It doesn't. It needs two things that tests-first already needs: a copy of the project, and a way to run its tests. In a first try, agents given only written steps wrote their own throwaway script, in Python and for Rust ([results.md](results.md)).
+
+| What's there | What happens |
+|---|---|
+| Tests that run | The agent follows the written steps and a fixed list of ways to break code. This is the floor |
+| A blinded agent, when the person allows one | It also chooses breaks of its own, which is where the subtler gaps turned up |
+| A mutation tool the project already has | The project can name it under `## LID Tooling`, as it can a coherence script. It's used, never required |
+| No way to run tests | The check says "not checked" and asks the person |
+
+This follows two rules LID already has: *LID runs on the agent, not a runtime*, and *Harness capabilities: used when present, never required*.
+
+**The floor doesn't rest on the author's word.** The list of breaks is fixed, the test run decides, and the report shows each change and what noticed it. Without a blinded agent, the report says that only the standard breaks were tried.
+
+**Keeping it safe.** Broken code can do the very thing a guard was there to stop. So the check:
+
+- works in a copy, never in the person's own files;
+- runs only tests that stay on the machine, with no real service, account or data. If the agent can't tell, it asks;
+- gives every run a time limit, because a break can cause an endless loop;
+- proves itself first: it has to catch a break that a test is known to cover, and every change has to really change the code.
+
+**How it differs from mutation testing.** It breaks only code that serves the specs a change touched. Its result is a list of specs with gaps, never a score. It needs no toolchain, and it doesn't block a merge.
+
 ## How hard it looks
 
 The person chooses, in their own words, for the whole project, one area or one change. It works the way review depth does: "break every part for anything that touches tax" is enough, and there's no setting to learn.

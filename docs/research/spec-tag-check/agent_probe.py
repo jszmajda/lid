@@ -5,10 +5,11 @@
 
 Each run sees one scenario's files at /work and nothing else from this machine: no repository, notes, memory or
 settings. The container's only network leads to api_only_proxy.py, which reaches the model's API and nothing more.
-Two arms, told the same list of faults:
+Three arms, told the same list of faults:
 
     read    reads the project; it can't run or change anything
     break   can also change code and run the tests
+    recipe  writes and runs its own script, from written steps
 
 It needs Docker, an image with Claude Code and Python, and the token in CLAUDE_CODE_OAUTH_TOKEN.
 """
@@ -46,6 +47,19 @@ ARMS = {
               "Run the tests first (AGENTS.md says how). Then, for each spec, list its parts from its text alone, before reading its "
               "tests. For each part, make the smallest change to the code that breaks it, run the tests, note whether one of that "
               "spec's tests fails, and undo the change. Use what you see, together with reading, to find the faults."),
+    "recipe": (("Read", "Grep", "Glob", "Bash", "Edit", "Write"),
+               "Work in a copy of the project outside this folder, never here. Write a throwaway script there, in whatever language is at "
+               "hand, that does this, and run it:\n"
+               "1. Run the tests several times unchanged. Set aside any that fail or vary.\n"
+               "2. For each function outside the tests, make one small change at a time, run all the tests with a time limit, and undo it. "
+               "Changes to make: return an empty value of the right type; remove a statement; raise a number by one; move a comparison's "
+               "boundary; swap plus and minus; drop a limit, a filter, or a call that tidies a value; make a filter decide once for the "
+               "whole list instead of each item; and break something the function calls, but only for this caller.\n"
+               "3. After each change, note which specs' tests fail. A change that stops the build tells you nothing.\n"
+               "4. Check the script itself first: it must catch a break you know a test covers, and every change must really change the code.\n"
+               "Then compare what you saw with the tags. A change no test notices is a gap. A function whose changes are noticed only by other "
+               "specs' tests has the wrong tag. A function with no tag that some spec's tests notice needs one. Report what the runs showed, "
+               "and in the evidence say which change you made."),
 }
 SCHEMA = {"type": "object", "required": ["findings"], "properties": {"findings": {"type": "array", "items": {
     "type": "object", "required": ["problem", "evidence"], "properties": {
@@ -65,6 +79,9 @@ def seal():
     CACHE.mkdir(parents=True, exist_ok=True)
     shutil.copy(HERE / "api_only_proxy.py", CACHE / "proxy.py")
     r = sh("docker", "run", "-d", "--name", PROXY, "-v", f"{CACHE / 'proxy.py'}:/proxy.py:ro", "python:3.12-slim", "python", "/proxy.py")
+    if "already in use" in r.stderr:
+        time.sleep(3)
+        return
     if r.returncode or sh("docker", "network", "connect", NET, PROXY).returncode:
         raise SystemExit("could not start the proxy: " + r.stderr)
     time.sleep(1)

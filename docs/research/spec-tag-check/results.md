@@ -36,6 +36,29 @@ One run also found that no test notices returned tools still being listed. And m
 3. **Breaking finds more than reading.** The two agents did equally well on the planted faults. On the unplanted gaps, the agent that broke code found more, for about 30% more money and twice the time.
 4. **The agents' extra reports were real.** Each distinct test gap we checked held up. Not every report was checked.
 
+## Second round: better patterns, and no tool at all
+
+**The script was limited by its patterns.** Two new ones came from looking at what it missed:
+
+- **Break something a function calls, but only for that caller.** The script had broken `reminders` everywhere, so the tests for `reminders` always caught it. Broken only where the report uses it, nothing noticed.
+- **Make a filter decide once for the whole list,** instead of for each item.
+
+With them, the script finds three of the five gaps in the table above, all of them real, and reports nothing false there. It takes about 15 to 30 seconds for each project instead of 10. The two it still misses need a specific idea (dropping only the spacing step) or a new input (a name with an apostrophe). It still can't see code that was never written.
+
+**An agent can write the script itself.** Seven more runs gave a blinded agent only written steps, with no script. All seven wrote and ran one: six on the Python scenarios, one on the Rust project. They took about 90 seconds and $0.12 each, much the same as the agent that broke code by hand.
+
+| Gap | Shipped script, improved | Agent's own script, 6 Python runs |
+|---|---|---|
+| REPORT-001, reminders or loans | yes | 5 |
+| NOTICE-001, mixed due dates | yes | 6 |
+| NOTICE-002, spacing | no | 4 |
+| REPORT-002, fees | yes | 5 |
+| NAME-001, apostrophes | no | 1 |
+
+The Rust run also found a real fault in a project that was meant to be sound: ARCH-002 says an unlisted field stops the build, but it only stops the tests. The agent added a field and built it to show that.
+
+**A caution:** the written steps name the patterns that came from these very gaps. So this shows that agents can follow the recipe, not that the recipe finds unfamiliar gaps.
+
 ## What it doesn't show
 
 - **Real projects.** This one is about 100 lines and its tests take a fifth of a second. In the finance tool, one change and test run takes about five seconds, and there's far more to read.
@@ -45,7 +68,7 @@ One run also found that no test notices returned tools still being listed. And m
 
 ## Next
 
-- Fix the gaps above, then rerun.
+- Fix the gaps above, then rerun with faults that nobody involved in the patterns has seen.
 - Try bisecting on the finance tool's 25 sampled specs, where an agent has already found 15 faults, to see what it catches and how long it takes.
 - [#155](https://github.com/jszmajda/lid/issues/155) rules out full mutation testing. Bisecting is close to it, so that line needs another look.
 
