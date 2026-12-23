@@ -1173,6 +1173,7 @@ class ClaudeCodePartTest(unittest.TestCase):
         argv = fake.calls[0]
         self.assertIn("--plugin-dir", argv)
         self.assertEqual(argv[argv.index("--setting-sources") + 1], "project")
+        self.assertEqual(argv[argv.index("--model") + 1], "sonnet")
 
     def test_stub_description_fails(self):
         # @spec PKG-CHECK-024

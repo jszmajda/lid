@@ -29,7 +29,7 @@ Status markers: `[x]` implemented · `[ ]` active gap · `[D]` deferred
 
 - `[x]` **ONB-REC-011**: The tool SHALL record, with asciinema, a tmux session 100 columns wide and 30 rows tall with tmux's status bar turned off.
 - `[x]` **ONB-REC-012**: The recorded shell SHALL read its startup files from `tools/cascade-recording/shell/`, SHALL show the prompt `$ `, SHALL print nothing before its first prompt, and SHALL accept `#` comments typed at the prompt. Its environment SHALL hold only `HOME`, `USER`, `LOGNAME`, `PATH`, `TERM`, `LANG`, `TMPDIR`, and the variables the tool sets for the take.
-- `[x]` **ONB-REC-013**: In the recorded shell, the command `claude` SHALL run Claude Code with the `linked-intent-dev` plugin loaded from this repository's `plugins/linked-intent-dev/`, with `--setting-sources project`, with the take's model and effort (by default `claude-opus-5-5` at `medium`), and with permission mode `auto`. The recorded shell's environment SHALL set `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false`, so Claude Code shows no suggested reply in its input box.
+- `[x]` **ONB-REC-013**: In the recorded shell, the command `claude` SHALL run Claude Code with the `linked-intent-dev` plugin loaded from this repository's `plugins/linked-intent-dev/`, with `--setting-sources project`, with the take's model and effort (by default `opus`, Claude Code's name for the latest Opus, at `medium`), and with permission mode `auto`. The recorded shell's environment SHALL set `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false`, so Claude Code shows no suggested reply in its input box.
 
 ## The Script
 
@@ -75,7 +75,7 @@ Status markers: `[x]` implemented · `[ ]` active gap · `[D]` deferred
 ## What a Take Leaves
 
 - `[x]` **ONB-REC-036**: Each take SHALL write a folder under `tools/cascade-recording/takes/`, named for the take's start time, holding the raw recording (`raw.cast`), the retimed recording (`cascade.cast`), the log (`take.json`), and the take folder's final diff (`diff.patch`).
-- `[x]` **ONB-REC-037**: The log SHALL record the Claude Code version (`claude_code_version`), the model and effort (`model`, `effort`), the `linked-intent-dev` version (`lid_version`), the change request the take typed (`request`), each stop with the reply given (`stops`), the take's real and retimed lengths (`real_length`, `retimed_length`), and whether the take completed or why it stopped (`outcome`, with `complete` and, for a take that did not complete, `reason`).
+- `[x]` **ONB-REC-037**: The log SHALL record the Claude Code version (`claude_code_version`), the full ID of the model that answered in the take's session, or the requested name when the session names none (`model`), the effort (`effort`), the `linked-intent-dev` version (`lid_version`), the change request the take typed (`request`), each stop with the reply given (`stops`), the take's real and retimed lengths (`real_length`, `retimed_length`), and whether the take completed or why it stopped (`outcome`, with `complete` and, for a take that did not complete, `reason`).
 - `[x]` **ONB-REC-047**: The log SHALL name a poster frame (`poster`), written as `npt:M:SS`, at the first whole second at or after the moment the request is sent to Claude Code, measured in the retimed recording.
 - `[x]` **ONB-REC-038**: Git SHALL ignore `tools/cascade-recording/takes/` and the trial project's `node_modules/`.
 - `[x]` **ONB-REC-039**: The tool SHALL NOT upload or publish a recording.
