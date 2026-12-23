@@ -82,11 +82,7 @@ The test run decides, not the agent. The breaks come from the parts of the spec,
 
 The person chooses, in their own words, for the whole project, one area or one change. It works the way review depth does: "break every part for anything that touches tax" is enough, and there's no setting to learn.
 
-| Level | What runs |
-|---|---|
-| Quick | A |
-| Reasonable, the default | A, and B on the specs the change touched. Whether C is included depends on the test results |
-| Thorough | A, B and C on every spec the change touched |
+**The levels aren't set yet.** What each includes, and which is the default, waits for costs from a real project. [results.md](results.md) has the first numbers, from the small one. Whatever the levels turn out to be:
 
 - **A always runs,** because it's only a search.
 - **The agent can suggest looking harder.** It never looks less hard without being told to.
@@ -115,6 +111,8 @@ This covers part of [#64](https://github.com/jszmajda/lid/issues/64), which asks
 - **Hold some back.** Someone who hasn't seen the instructions writes a set that isn't used until the end.
 
 ## How we'll test it
+
+**A fourth way has joined the comparison:** bisecting, where a script breaks the code piece by piece and no model is involved. On the small project it was the fastest and caught nearly every planted fault, but it missed gaps that a blinded agent found by choosing what to break ([results.md](results.md)). The design below will change once we've tried it on a real project.
 
 **Three versions, all told the same list of fault types,** so none of them loses for not knowing what to look for:
 

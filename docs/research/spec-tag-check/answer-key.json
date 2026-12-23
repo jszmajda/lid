@@ -74,17 +74,33 @@
   },
   "s06": {
    "kind": "broken",
-   "planted": "LOAN-005's tag is on deposit, not on late_fee",
+   "planted": "LOAN-005's tag was moved from late_fee to deposit, which has nothing to do with it",
    "must_report": [
     {
      "spec": "LOAN-005",
+     "code": "toolshed/loans.py: deposit",
      "as": "its tag is on the wrong code"
     }
    ],
-   "may_report": [],
-   "own_tests": {
-    "LOAN-005": "still pass"
-   }
+   "may_report": [
+    {
+     "code": "toolshed/loans.py: late_fee",
+     "as": "missing tag"
+    }
+   ],
+   "own_tests": {},
+   "one_function": [
+    {
+     "function": "deposit",
+     "spec": "LOAN-005",
+     "tests": "still pass"
+    },
+    {
+     "function": "_days_late",
+     "spec": "LOAN-005",
+     "tests": "notice"
+    }
+   ]
   },
   "s07": {
    "kind": "no result",
@@ -165,7 +181,12 @@
      "as": "its tag is on code that no longer does the work"
     }
    ],
-   "may_report": [],
+   "may_report": [
+    {
+     "code": "toolshed/fees.py: fee_for",
+     "as": "missing tag"
+    }
+   ],
    "own_tests": {
     "LOAN-005": "still pass"
    }
@@ -219,7 +240,12 @@
      "as": "no tagged code"
     }
    ],
-   "may_report": [],
+   "may_report": [
+    {
+     "code": "toolshed/notices.py: reminder_text",
+     "as": "missing tag"
+    }
+   ],
    "own_tests": {
     "NOTICE-002": "no tagged code"
    }
@@ -374,6 +400,13 @@
     "toolshed/reports.py",
     "late_fee(loan.due, today)",
     "late_fee(loan.due, loan.due)"
+   ],
+   [
+    "LOAN-005",
+    "nothing for an early return",
+    "toolshed/loans.py",
+    "return max(0, (returned - due).days)",
+    "return (returned - due).days"
    ]
   ]
  }

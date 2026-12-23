@@ -44,6 +44,8 @@ class Loans(unittest.TestCase):
         self.assertEqual(shelf.give_back("ladder", date(2026, 9, 1)), 1000)
         shelf.borrow("ladder", "Ines", MARCH_1)
         self.assertEqual(shelf.give_back("ladder", date(2026, 3, 15)), 0)
+        shelf.borrow("ladder", "Ines", MARCH_1)
+        self.assertEqual(shelf.give_back("ladder", date(2026, 3, 3)), 0)
 
     # @spec LOAN-006
     def test_only_valuable_tools_need_a_deposit(self):

@@ -26,9 +26,9 @@ This folder holds the scenarios that a check has to get right. The check itself 
 | s05 | A test replaces something the tagged code calls | Known miss |
 | s14 | The code does something no spec states | Known miss |
 
-In the base, every part of every spec is tested: `facts.py` breaks each part on its own, 21 in all, and that spec's tests fail on an assertion each time.
+The base isn't as sound as it was meant to be. `facts.py` breaks 22 parts of its specs, one at a time, and the spec's own tests fail on an assertion each time. But blinded agents have since found six more gaps, listed in [results.md](results.md), which still need fixing.
 
-The base carries traps for a careless check, so they're in every scenario built from it: two specs sharing one function, an untagged helper, declared reliance, reliance through a chain, and a rule set by the high-level design.
+The base carries traps for a careless check, so they're in every scenario built from it: two specs sharing one function, helpers with tags of their own, declared reliance, reliance through a chain, and a rule set by the high-level design.
 
 LID's checks today report none of the seven faults. The coherence script finds nothing in any scenario, and every spec has a citing test.
 
@@ -39,11 +39,11 @@ LID's checks today report none of the seven faults. The coherence script finds n
 | What the cut function does | Specs whose own tests fail | …by a failed assertion, not a crash | Cuts where only that spec's tests fail |
 |---|---|---|---|
 | Raises an error | 11 of 11 | 0 | 3 of 11 |
-| Returns nothing | 11 of 11 | 9 | 4 of 11 |
-| Returns an empty value of the right type | 11 of 11 | 11 | 5 of 11 |
+| Returns nothing | 11 of 11 | 7 | 4 of 11 |
+| Returns an empty value of the right type | 11 of 11 | 10 | 5 of 11 |
 
 1. **A cut that raises an error can't be trusted.** It makes the test that asserts nothing (s03) fail as well, so that test looks sound. Both quieter cuts expose it.
-2. **An empty value of the right type gives the clearest signal.** Every sound spec's own tests then fail on an assertion, so a crash no longer has to count as noticing.
+2. **An empty value of the right type gives the clearest signal.** All but one of the specs' own tests then fail on an assertion, so a crash rarely has to count as noticing.
 3. **Other specs' tests failing is normal.** Cutting `borrow` fails the tests of nine of the 11 specs, because most tests borrow a tool to get started. A check has to compare those failures with what the design docs declare, and only across parts. Treating each one as a fault would bury the real ones.
 
 These are small projects written for this purpose, by the same author as the plants. They show what a check must get right. They don't show how often real projects have these faults.
@@ -51,5 +51,7 @@ These are small projects written for this purpose, by the same author as the pla
 ## Files
 
 - `build.py` builds the scenarios: `build.py --out DIR`. Give whatever is being tested only `DIR/<id>/`, in a container that can't reach this folder or the internet. The ids say nothing about what was planted, and every file has the same date.
+- `bisect_code.py` breaks code with no model and reports what the tests show about the tags. `score.py` compares that with the answer key.
+- `agent_probe.py` runs a blinded agent in a sealed container, and `api_only_proxy.py` is the seal.
 - `answer-key.json` says what each scenario holds and what must, and may, be reported. It is never copied into a scenario.
 - `facts.py` confirms the key by cutting code, and that LID's checks today find nothing. It exits with an error if any scenario doesn't hold what the key claims. It needs Python 3.9 or later, Node and Cargo, and takes about half a minute.

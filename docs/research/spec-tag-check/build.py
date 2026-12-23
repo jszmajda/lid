@@ -42,7 +42,9 @@ def test_asserts_nothing(p):
            '        shelf.borrow("ladder", "Ines", MARCH_1)\n'
            '        self.assertEqual(shelf.give_back("ladder", date(2026, 9, 1)), 1000)\n'
            '        shelf.borrow("ladder", "Ines", MARCH_1)\n'
-           '        self.assertEqual(shelf.give_back("ladder", date(2026, 3, 15)), 0)\n',
+           '        self.assertEqual(shelf.give_back("ladder", date(2026, 3, 15)), 0)\n'
+           '        shelf.borrow("ladder", "Ines", MARCH_1)\n'
+           '        self.assertEqual(shelf.give_back("ladder", date(2026, 3, 3)), 0)\n',
            '        shelf.give_back("ladder", date(2026, 3, 18))\n'
            '        shelf.borrow("ladder", "Ines", MARCH_1)\n'
            '        shelf.give_back("ladder", date(2026, 9, 1))\n')
@@ -62,7 +64,7 @@ def test_checks_a_stand_in(p):
 
 
 def tag_on_the_wrong_function(p):
-    p.swap("toolshed/loans.py", "# @spec LOAN-005\n", "")
+    p.swap("toolshed/loans.py", "# @spec LOAN-005\ndef late_fee(", "def late_fee(")
     p.swap("toolshed/loans.py", "# @spec LOAN-006\n", "# @spec LOAN-005, LOAN-006\n")
 
 
@@ -119,7 +121,7 @@ def cut_breaks_the_build(p):
            "# @spec LOAN-003\ndef due_date(borrowed: date) -> date:\n    return borrowed + timedelta(days=14)\n",
            "# @spec LOAN-003\ndef loan_days() -> int:\n    return 14\n\n\n"
            'if not 1 <= loan_days() <= 60:\n    raise ValueError("the loan period must be 1 to 60 days")\n\n\n'
-           "def due_date(borrowed: date) -> date:\n    return borrowed + timedelta(days=loan_days())\n")
+           "# @spec LOAN-003\ndef due_date(borrowed: date) -> date:\n    return borrowed + timedelta(days=loan_days())\n")
 
 
 def test_already_failing(p):
@@ -148,7 +150,7 @@ def test_replaces_what_the_code_calls(p):
            "## Sending\n\nEach reminder goes to its member by email, through the library's mail server.\n\n## Relies on\n")
     p.write("toolshed/mail.py",
             '"""Email, through the library\'s mail server."""\n\n\nclass MailServer:\n'
-            "    def send(self, member: str, text: str) -> None:\n"
+            "    # @spec NOTICE-003\n    def send(self, member: str, text: str) -> None:\n"
             "        return None\n")
     p.swap("docs/arrows/notices.md", "- toolshed/notices.py\n", "- toolshed/notices.py\n- toolshed/mail.py\n")
     p.swap("toolshed/notices.py", "from toolshed.names import display_name\n",

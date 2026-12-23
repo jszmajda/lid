@@ -1,6 +1,6 @@
 """Borrowing and returning tools."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Dict, List
 
@@ -21,6 +21,7 @@ def due_date(borrowed: date) -> date:
     return borrowed + timedelta(days=14)
 
 
+# @spec LOAN-005
 def _days_late(due: date, returned: date) -> int:
     return max(0, (returned - due).days)
 
@@ -35,13 +36,15 @@ def deposit(value_cents: int) -> int:
     return 5000 if value_cents > 20000 else 0
 
 
+@dataclass
 class Shelf:
-    def __init__(self) -> None:
-        self._loans: Dict[str, Loan] = {}
+    _loans: Dict[str, Loan] = field(default_factory=dict)
 
+    # @spec LOAN-001
     def loans(self) -> List[Loan]:
         return list(self._loans.values())
 
+    # @spec LOAN-002, LOAN-004
     def on_shelf(self, tool: str) -> bool:
         return tool not in self._loans
 

@@ -50,9 +50,9 @@ def functions(path):
             yield node, tag_above(lines, node.lineno - 1)
 
 
-def python_cut(root, spec, style):
+def python_cut(root, spec, style, only=None):
     for path in sorted((root / "toolshed").glob("*.py")):
-        hits = [n for n, ids in functions(path) if spec in ids]
+        hits = [n for n, ids in functions(path) if spec in ids and only in (None, n.name)]
         lines = path.read_text().split("\n")
         for n in sorted(hits, key=lambda n: -n.lineno):
             returns = ast.get_source_segment("\n".join(lines), n.returns) if n.returns else None
@@ -95,7 +95,7 @@ def rust_tests(root):
     return {s: "ok" if out[t] == "ok" else "FAIL" for s, t in names.items()}
 
 
-def observe(project, scratch):
+def observe(project, scratch, one_function=()):
     rust = (project / "Cargo.toml").exists()
     tests, cut = (rust_tests, rust_cut) if rust else (python_tests, python_cut)
     before = [tests(project) for _ in range(1 if rust else 12)]
@@ -121,7 +121,14 @@ def observe(project, scratch):
             shutil.rmtree(copy)
             cuts[spec][style] = "tests did not load" if after is None else {
                 s: o for s, o in sorted(after.items()) if o != "ok" and s not in unsteady + failing}
-    return {"unsteady before any cut": unsteady, "failing before any cut": failing, "cuts": cuts}
+    single = {}
+    for c in one_function:
+        copy = scratch / "cut"
+        shutil.copytree(project, copy)
+        python_cut(copy, c["spec"], "typed", c["function"])
+        single[f"{c['function']} {c['spec']}"] = "still pass" if python_tests(copy)[c["spec"]] == "ok" else "notice"
+        shutil.rmtree(copy)
+    return {"one function": single, "unsteady before any cut": unsteady, "failing before any cut": failing, "cuts": cuts}
 
 
 def today(project):
@@ -177,6 +184,10 @@ def disagreements(seen, now, entry):
             got = own_tests(seen, spec, style)
             if got != want:
                 out.append(f"cut {spec} ({style}): its tests {got!r}, the key says {want!r}")
+    for c in entry.get("one_function", []):
+        got = seen["one function"][f"{c['function']} {c['spec']}"]
+        if got != c["tests"]:
+            out.append(f"cut only {c['function']}: {c['spec']}'s tests {got!r}, the key says {c['tests']!r}")
     for c in entry.get("elsewhere", []):
         cut = seen["cuts"][c["cut"]][c["style"]]
         if cut.get(c["spec"], "ok") != c["outcome"]:
@@ -195,7 +206,7 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as t:
         t = Path(t)
         for project in build.build(t / "built", a.only):
-            seen, now = observe(project, t), today(project)
+            seen, now = observe(project, t, key[project.name].get("one_function", ())), today(project)
             if a.show:
                 print(project.name, json.dumps({**seen, "today": now}, indent=1))
                 continue
