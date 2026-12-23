@@ -1,4 +1,6 @@
-# First results: what each way of checking finds, and what it costs
+# Results: what each way of checking finds, and what it costs
+
+**In short:** on a small project, breaking code looked best. On a real one, agents that only read caught 14 of 15 known faults, and a script that broke code caught 3. The real project comes last on this page.
 
 Three ways of checking spec tags, on the same small projects (December 2026). This is a first look at cost. It isn't a test of any bar.
 
@@ -59,9 +61,41 @@ The Rust run also found a real fault in a project that was meant to be sound: AR
 
 **A caution:** the written steps name the patterns that came from these very gaps. So this shows that agents can follow the recipe, not that the recipe finds unfamiliar gaps.
 
+## Third round: a real project
+
+The finance tool from the [plan](plan.md), at a public commit: about 880 functions, 805 tests, and 25 specs picked at random. An agent had already found 15 of the 25 faulty. The breaking patterns were fixed before this round, and nothing was added for this project.
+
+| The same 25 specs | Script, no model | Agents that only read |
+|---|---|---|
+| Known faults caught, of 15 | 3 | 14 |
+| Reports made | 30, after sorting | 30 |
+| Judged real | 15 | 27 |
+| Judged true but minor | 15 | 2 |
+| Judged wrong | 0 | 1 |
+| Time | 2 hours, unfinished | under 6 minutes |
+| Cost at list price | $2.27, to sort what it found | $3.82 |
+
+The reading agents were five runs of Claude Sonnet 5.6, five specs each, sealed and told only what kinds of fault to look for. The scoring was done by a separate agent that saw all 60 reports shuffled, with nothing to say that they came from two methods.
+
+**Why the script fell behind:**
+
+- **Too many possible changes.** The code behind 25 specs allowed about 1,800. It tried 332 in two hours, because each one has to rebuild the project's test programs.
+- **Too much to sort.** No test noticed 138 changes. A blinded agent judged that 30 of them broke something a spec requires, and the scorer called half of those minor.
+- **Some faults have nothing to break.** Four of the 15 are features that are built, tested and never used. You find those by following what the program runs.
+
+The scorer found 12 more of its reports real, though they aren't among the known faults. Two are about crashes in the terminal screens that no test would catch.
+
+**The written steps didn't get a fair try.** Three runs were stopped when the computer ran short of disk, because each change leaves build files behind. One had used about 10 GB in 20 minutes. That's a real cost of breaking code on an ordinary laptop.
+
+**Reasons to be careful with these numbers:**
+
+- **The known faults favor reading.** They were first found by an agent that mostly read, so what reading tends to miss isn't on the list.
+- **It's one project, one model and one run of each.**
+- **One reading report counted as both a catch and a mistake:** it pointed at the right weak test, but other tests cover the same code. Without it, reading caught 13.
+
 ## What it doesn't show
 
-- **Real projects.** This one is about 100 lines and its tests take a fifth of a second. In the finance tool, one change and test run takes about five seconds, and there's far more to read.
+- **Other real projects.** The third round is the only one on real code.
 - **How often each way is right.** Each agent ran once per scenario, and the scenarios differ by one change, so the "of 10" counts aren't ten independent tests.
 - **Unfamiliar faults.** The agents were told what kinds to look for, and the bisect script was written by someone who knew what was planted.
 - **Bisecting's false alarms.** It reported nothing false on the base project, but only after that project was fixed using what it found.
@@ -69,7 +103,7 @@ The Rust run also found a real fault in a project that was meant to be sound: AR
 ## Next
 
 - Fix the gaps above, then rerun with faults that nobody involved in the patterns has seen.
-- Try bisecting on the finance tool's 25 sampled specs, where an agent has already found 15 faults, to see what it catches and how long it takes.
+- **Read to find, then break to prove.** A blinded agent reads and says what it thinks no test would notice. Then each claim gets one break, and the test run settles it. That needs about one break per claim, not thousands, and it should also catch reports that are wrong, like the one here.
 - [#155](https://github.com/jszmajda/lid/issues/155) rules out full mutation testing. Bisecting is close to it, so that line needs another look.
 
 To repeat this: `bisect_code.py --json found.json`, then `score.py found.json`. For the agents, `agent_probe.py`. The agents' raw output is kept on the maintainer's computer.

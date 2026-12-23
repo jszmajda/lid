@@ -136,7 +136,12 @@ This covers part of [#64](https://github.com/jszmajda/lid/issues/64), which asks
 
 ## How we'll test it
 
-**A fourth way has joined the comparison:** bisecting, where a script breaks the code piece by piece and no model is involved. On the small project it was the fastest and caught nearly every planted fault, but it missed gaps that a blinded agent found by choosing what to break ([results.md](results.md)). The design below will change once we've tried it on a real project.
+**What the tests have shown so far** ([results.md](results.md)). On the small project, breaking code found the most. On a real one, blinded agents that only read caught 14 of 15 known faults in under six minutes, and a script that broke code caught 3 in two hours. So the likely shape is now:
+
+1. **A blinded agent reads,** and says which parts of a spec it thinks no test would notice.
+2. **Each claim gets one small break,** and the test run settles it. The reader finds; the test run proves.
+
+That keeps the rule that only a command or a blinded agent may say a check passed. It also needs a handful of breaks instead of thousands. The steps below haven't been rewritten to match, because this pairing hasn't been tried yet.
 
 **Three versions, all told the same list of fault types,** so none of them loses for not knowing what to look for:
 
