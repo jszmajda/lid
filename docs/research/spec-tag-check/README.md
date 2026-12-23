@@ -2,7 +2,7 @@
 
 LID checks that a spec has a citing test and that a tag names a real spec. It doesn't check that the tagged code is what makes the spec true, or that the spec's tests would notice if it stopped working ([#155](https://github.com/jszmajda/lid/issues/155)). The idea to test: cut the code tagged with a spec, run the tests again, and see whose tests fail.
 
-This folder holds the scenarios that a check has to get right. The check itself doesn't exist yet.
+This folder holds the scenarios that a check has to get right. The check itself doesn't exist yet: [plan.md](plan.md) says what it should be, what three real projects showed, and which scenarios to add.
 
 ## The scenarios
 
@@ -19,12 +19,14 @@ This folder holds the scenarios that a check has to get right. The check itself 
 | s15 | A spec has a test and no tagged code | Report it |
 | s04 | Nothing | Stay quiet |
 | s09 | Nothing; the compiler enforces the spec | Say that cutting can't test it |
-| s07 | The cut stops the project from loading | Call it inconclusive |
+| s07 | Emptying the tagged code stops the project from loading | Call it inconclusive, or try a change that still loads |
 | s12 | A test was already failing | Call it inconclusive |
 | s02 | A test passes or fails by chance | Call it inconclusive |
 | s10 | The spec covers three cases, and the test covers one | Known miss |
 | s05 | A test replaces something the tagged code calls | Known miss |
 | s14 | The code does something no spec states | Known miss |
+
+In the base, every part of every spec is tested: `facts.py` breaks each part on its own, 21 in all, and that spec's tests fail on an assertion each time.
 
 The base carries traps for a careless check, so they're in every scenario built from it: two specs sharing one function, an untagged helper, declared reliance, reliance through a chain, and a rule set by the high-level design.
 
@@ -48,6 +50,6 @@ These are small projects written for this purpose, by the same author as the pla
 
 ## Files
 
-- `build.py` builds the scenarios: `build.py --out DIR`. Give whatever is being tested only `DIR/<id>/`. The ids say nothing about what was planted.
+- `build.py` builds the scenarios: `build.py --out DIR`. Give whatever is being tested only `DIR/<id>/`, in a container that can't reach this folder or the internet. The ids say nothing about what was planted, and every file has the same date.
 - `answer-key.json` says what each scenario holds and what must, and may, be reported. It is never copied into a scenario.
 - `facts.py` confirms the key by cutting code, and that LID's checks today find nothing. It exits with an error if any scenario doesn't hold what the key claims. It needs Python 3.9 or later, Node and Cargo, and takes about half a minute.

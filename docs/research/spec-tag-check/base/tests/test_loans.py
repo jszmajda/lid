@@ -17,9 +17,10 @@ class Loans(unittest.TestCase):
     def test_a_tool_on_loan_is_refused(self):
         shelf = Shelf()
         shelf.borrow("ladder", "Ines", MARCH_1)
+        before = shelf.loans()
         with self.assertRaises(AlreadyOnLoan):
-            shelf.borrow("ladder", "Tomas", MARCH_1)
-        self.assertEqual([l.member for l in shelf.loans()], ["Ines"])
+            shelf.borrow("ladder", "Tomas", date(2026, 3, 5))
+        self.assertEqual(shelf.loans(), before)
 
     # @spec LOAN-003
     def test_due_fourteen_days_after_borrowing(self):
@@ -41,6 +42,8 @@ class Loans(unittest.TestCase):
         self.assertEqual(shelf.give_back("ladder", date(2026, 3, 18)), 150)
         shelf.borrow("ladder", "Ines", MARCH_1)
         self.assertEqual(shelf.give_back("ladder", date(2026, 9, 1)), 1000)
+        shelf.borrow("ladder", "Ines", MARCH_1)
+        self.assertEqual(shelf.give_back("ladder", date(2026, 3, 15)), 0)
 
     # @spec LOAN-006
     def test_only_valuable_tools_need_a_deposit(self):

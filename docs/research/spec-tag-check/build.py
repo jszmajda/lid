@@ -9,6 +9,7 @@ should produce is in answer-key.json, which is never copied.
 """
 
 import argparse
+import os
 import shutil
 from pathlib import Path
 
@@ -39,7 +40,9 @@ def test_asserts_nothing(p):
     p.swap("tests/test_loans.py",
            '        self.assertEqual(shelf.give_back("ladder", date(2026, 3, 18)), 150)\n'
            '        shelf.borrow("ladder", "Ines", MARCH_1)\n'
-           '        self.assertEqual(shelf.give_back("ladder", date(2026, 9, 1)), 1000)\n',
+           '        self.assertEqual(shelf.give_back("ladder", date(2026, 9, 1)), 1000)\n'
+           '        shelf.borrow("ladder", "Ines", MARCH_1)\n'
+           '        self.assertEqual(shelf.give_back("ladder", date(2026, 3, 15)), 0)\n',
            '        shelf.give_back("ladder", date(2026, 3, 18))\n'
            '        shelf.borrow("ladder", "Ines", MARCH_1)\n'
            '        shelf.give_back("ladder", date(2026, 9, 1))\n')
@@ -205,6 +208,9 @@ def build(out, only=None):
             raise SystemExit(f"{dest} already exists; choose an empty folder")
         shutil.copytree(HERE / base, dest, ignore=shutil.ignore_patterns("__pycache__", "target", "Cargo.lock"))
         plant(Project(dest))
+        # One date for everything, or the planted file would be the only new one.
+        for path in [dest, *dest.rglob("*")]:
+            os.utime(path, (1767225600, 1767225600))
         built.append(dest)
     return built
 

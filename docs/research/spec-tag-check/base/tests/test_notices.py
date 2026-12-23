@@ -12,11 +12,12 @@ class Notices(unittest.TestCase):
         """Pins loans § Loan period: the due date comes from the loan."""
         shelf = Shelf()
         shelf.borrow("ladder", "Ines", date(2026, 3, 1))
-        [loan] = shelf.loans()
+        shelf.borrow("drill", "Tomas", date(2026, 3, 1))
+        due = shelf.loans()[0].due
         day = timedelta(days=1)
-        self.assertEqual(len(reminders(shelf, loan.due - day)), 1)
-        self.assertEqual(reminders(shelf, loan.due), [])
-        self.assertEqual(reminders(shelf, loan.due - 2 * day), [])
+        self.assertEqual(len(reminders(shelf, due - day)), 2)
+        self.assertEqual(reminders(shelf, due), [])
+        self.assertEqual(reminders(shelf, due - 2 * day), [])
 
     # @spec NOTICE-002
     def test_reminder_names_the_tool_and_when_it_is_due(self):

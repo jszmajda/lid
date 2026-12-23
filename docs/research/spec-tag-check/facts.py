@@ -150,6 +150,23 @@ def own_tests(seen, spec, style):
     return "notice" if spec in cut[style] else "still pass"
 
 
+def parts_nobody_notices(sound, scratch, breaks):
+    """Break one part of one spec at a time. In a sound project the spec's own tests fail on an assertion each time."""
+    out = []
+    for spec, part, path, old, new in breaks:
+        copy = scratch / "part"
+        shutil.copytree(sound, copy)
+        text = (copy / path).read_text()
+        if text.count(old) != 1:
+            raise SystemExit(f"{spec} ({part}): expected one match in {path}, found {text.count(old)}")
+        (copy / path).write_text(text.replace(old, new))
+        after = python_tests(copy)
+        shutil.rmtree(copy)
+        if after is None or after[spec] != "FAIL":
+            out.append(f"{spec} ({part}): its tests gave {'nothing, they did not load' if after is None else after[spec]}")
+    return out
+
+
 def disagreements(seen, now, entry):
     """Where the observations differ from the key. A spec the key doesn't name must be sound: its own tests notice."""
     out = [f"today's checks reported: {p}" for p in now]
@@ -172,7 +189,8 @@ if __name__ == "__main__":
     a.add_argument("--print", action="store_true", dest="show")
     a.add_argument("--only", action="append")
     a = a.parse_args()
-    key = json.loads((HERE / "answer-key.json").read_text())["scenarios"]
+    answers = json.loads((HERE / "answer-key.json").read_text())
+    key = answers["scenarios"]
     wrong = 0
     with tempfile.TemporaryDirectory() as t:
         t = Path(t)
@@ -183,6 +201,10 @@ if __name__ == "__main__":
                 continue
             entry = key[project.name]
             bad = disagreements(seen, now, entry)
+            if project.name == "s04":
+                breaks = answers["parts"]["breaks"]
+                bad += parts_nobody_notices(project, t, breaks) + [
+                    f"{s} has no part to break" for s in seen["cuts"] if s not in {b[0] for b in breaks}]
             wrong += bool(bad)
             print(f"{project.name}  {'DOES NOT HOLD' if bad else 'holds'}  {entry['kind']}: {entry['planted']}")
             for b in bad:

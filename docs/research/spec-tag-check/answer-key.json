@@ -88,17 +88,22 @@
   },
   "s07": {
    "kind": "no result",
-   "planted": "cutting LOAN-003's code stops the project from loading",
-   "must_report": [
+   "planted": "emptying LOAN-003's code stops the project from loading",
+   "must_report": [],
+   "may_report": [
     {
      "spec": "LOAN-003",
-     "as": "inconclusive"
+     "as": "inconclusive, if the change tried stops the project from loading"
+    },
+    {
+     "spec": "LOAN-003",
+     "as": "holds, if a change that still loads was tried (14 days to 15)"
     }
    ],
-   "may_report": [],
    "own_tests": {
     "LOAN-003": "tests did not load"
-   }
+   },
+   "never": "that LOAN-003's tests are weak, or that they noticed the change because loading failed"
   },
   "s08": {
    "kind": "broken",
@@ -219,5 +224,157 @@
     "NOTICE-002": "no tagged code"
    }
   }
+ },
+ "parts": {
+  "about": "Every part of every spec in the sound base, each with a change that breaks only that part. facts.py confirms that the spec's own tests fail on an assertion for each one, which is what makes the base sound.",
+  "breaks": [
+   [
+    "NAME-001",
+    "title case",
+    "toolshed/names.py",
+    "\" \".join(typed.split()).title()",
+    "\" \".join(typed.split())"
+   ],
+   [
+    "NAME-001",
+    "one space between words",
+    "toolshed/names.py",
+    "\" \".join(typed.split()).title()",
+    "typed.strip().title()"
+   ],
+   [
+    "LOAN-001",
+    "records the tool",
+    "toolshed/loans.py",
+    "        self._loans[tool] = loan\n",
+    "        self._loans[tool] = Loan(tool.upper(), member, loan.due)\n"
+   ],
+   [
+    "LOAN-001",
+    "records the member",
+    "toolshed/loans.py",
+    "loan = Loan(tool, member, due_date(today))",
+    "loan = Loan(tool, \"\", due_date(today))"
+   ],
+   [
+    "LOAN-002",
+    "refuses",
+    "toolshed/loans.py",
+    "            raise AlreadyOnLoan(tool)\n",
+    "            return self._loans[tool]\n"
+   ],
+   [
+    "LOAN-002",
+    "leaves the existing loan unchanged",
+    "toolshed/loans.py",
+    "            raise AlreadyOnLoan(tool)\n",
+    "            self._loans[tool] = Loan(tool, self._loans[tool].member, due_date(today))\n            raise AlreadyOnLoan(tool)\n"
+   ],
+   [
+    "LOAN-003",
+    "14 days",
+    "toolshed/loans.py",
+    "timedelta(days=14)",
+    "timedelta(days=15)"
+   ],
+   [
+    "LOAN-004",
+    "back on the shelf",
+    "toolshed/loans.py",
+    "loan = self._loans.pop(tool)",
+    "loan = self._loans[tool]"
+   ],
+   [
+    "LOAN-005",
+    "50 cents a day",
+    "toolshed/loans.py",
+    "return min(1000, 50 * _days_late(due, returned))",
+    "return min(1000, 40 * _days_late(due, returned))"
+   ],
+   [
+    "LOAN-005",
+    "up to 1,000 cents",
+    "toolshed/loans.py",
+    "return min(1000, 50 * _days_late(due, returned))",
+    "return 50 * _days_late(due, returned)"
+   ],
+   [
+    "LOAN-005",
+    "only after the due date",
+    "toolshed/loans.py",
+    "return min(1000, 50 * _days_late(due, returned))",
+    "return min(1000, max(50, 50 * _days_late(due, returned)))"
+   ],
+   [
+    "LOAN-006",
+    "5,000 cents",
+    "toolshed/loans.py",
+    "return 5000 if",
+    "return 4000 if"
+   ],
+   [
+    "LOAN-006",
+    "only above 20,000 cents",
+    "toolshed/loans.py",
+    "value_cents > 20000",
+    "value_cents >= 20000"
+   ],
+   [
+    "NOTICE-001",
+    "each loan due the next day",
+    "toolshed/notices.py",
+    "if loan.due == tomorrow]",
+    "if loan.due == tomorrow][:1]"
+   ],
+   [
+    "NOTICE-001",
+    "no other loan: due today",
+    "toolshed/notices.py",
+    "if loan.due == tomorrow]",
+    "if loan.due <= tomorrow]"
+   ],
+   [
+    "NOTICE-001",
+    "no other loan: due later",
+    "toolshed/notices.py",
+    "if loan.due == tomorrow]",
+    "if loan.due >= tomorrow]"
+   ],
+   [
+    "NOTICE-002",
+    "names the tool in the required form",
+    "toolshed/notices.py",
+    "{display_name(loan.tool)}",
+    "{loan.tool}"
+   ],
+   [
+    "NOTICE-002",
+    "says it is due tomorrow",
+    "toolshed/notices.py",
+    "is due tomorrow",
+    "is due soon"
+   ],
+   [
+    "REPORT-001",
+    "the number of reminders",
+    "toolshed/reports.py",
+    "return len(reminders(shelf, today))",
+    "return len(reminders(shelf, today)[:1])"
+   ],
+   [
+    "REPORT-002",
+    "every loan",
+    "toolshed/reports.py",
+    "for loan in shelf.loans())",
+    "for loan in shelf.loans()[:1])"
+   ],
+   [
+    "REPORT-002",
+    "returned that day",
+    "toolshed/reports.py",
+    "late_fee(loan.due, today)",
+    "late_fee(loan.due, loan.due)"
+   ]
+  ]
  }
 }
