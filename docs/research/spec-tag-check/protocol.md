@@ -1,6 +1,6 @@
 # Protocol: a fair test of the whole check
 
-**Status:** revised after three independent reviews. Not frozen. One dry run and one number from Jess come first.
+**Status:** revised after three independent reviews. Jess has set the price limit. Not frozen: the rest of the dry run comes first.
 
 ## The question
 
@@ -56,7 +56,7 @@ Both projects count together. The check goes on to be designed if all three hold
 
 1. **It adds more than a second reader.** On average, steps 1 to 4 add at least five more real gaps to a reader than a second reader adds.
 2. **What it adds can be trusted.** At least nine in ten of the findings from steps 1 to 4 are real. The reader's own findings don't count here, because both sides share them.
-3. **It's worth the price.** Each extra real gap costs no more than **[Jess sets this before the draw]**, counting model costs at list price and time on the computer.
+3. **It's worth the price.** Each real gap that steps 1 to 4 add to the reader costs no more than **$2 at list price and 10 minutes of test time**. That counts running the check, not the judging, which only this experiment needs.
 
 **How well these rules work,** estimated from the 25 specs of the earlier rounds. There, a second reader added about 5 real gaps and steps 1 to 4 about 14.
 
@@ -67,7 +67,35 @@ Both projects count together. The check goes on to be designed if all three hold
 
 If the two projects point in opposite directions, that's reported as a reason for caution, whatever the total says. If the check falls short, this page says so, and the plan changes before anything else is tried.
 
+### What we expect
+
+Written down before the draw, so the result can prove it wrong.
+
+| | Prediction | How sure |
+|---|---|---|
+| Rule 1 | Steps 1 to 4 add about 10 more real gaps than a second reader. That's about half of what the earlier specs suggest, because the word list was written by someone who had seen their faults, and the game looked sounder | about 80% that it's at least five |
+| Rule 2 | About nine in ten of what they add is real. This is the likeliest to fail, because a smaller model now writes the breaks | about 60% that it passes |
+| Rule 3 | Well under $1 and about five minutes for each gap | about 95% that it passes |
+
+**Two more questions, settled the same way:**
+
+- **Is "each" the risky word?** We expect tests to miss a larger share of breaks for *each, every, all* and *any* than for a plain "shall". Earlier it was 11 of 14 against 8 of 28. If it holds, LID can teach it as a rule: test "each" with at least two different examples.
+- **Is unused code common?** We expect the compiler check to find code the program never uses behind at least two of the finance tool's 25 specs.
+
+### What each result would lead to
+
+| Result | What happens next |
+|---|---|
+| All three rules hold | The check gets designed into the core skill, and stage 2 measures its catch rate |
+| It doesn't beat a second reader | LID recommends a second, different reader instead. The compiler check stays if it found anything, because it costs almost nothing |
+| It finds more, but too much isn't real | The way breaks are written gets fixed, then tested on a new draw |
+| It costs too much | It goes in audits, not in every change |
+| The two projects disagree | A third project decides, before any design work |
+
 ### Also reported
+
+These are for ideas, not conclusions, because nobody predicted them.
+
 
 What each step found that no other did, the share of minor findings, and the cost and time for each spec. The advantage over a second reader gets a range, worked out by resampling groups of specs.
 
