@@ -150,15 +150,7 @@ This covers part of [#64](https://github.com/jszmajda/lid/issues/64), which asks
 
 ## How we'll test it
 
-Trying things out has already shaped the design ([results.md](results.md)). What's needed now is one fair test of the whole check.
-
-1. **Freeze it.** The word list and the written instructions don't change once the test starts.
-2. **Use fresh specs.** Pick them at random from the finance tool's other 340 and from the game, with nobody having looked at them first. The game matters for false alarms, because most of its specs were sound.
-3. **Compare against today.** The same specs get today's Phase 6 checks, and one reader alone.
-4. **Prove every finding by running code,** where code can settle it. Someone independent judges the rest, without knowing which method it came from.
-5. **Repeat it.** The steps that use an agent run at least three times, because two runs of one model found different things.
-
-**Sealed off.** The answers are in this repository, on a public pull request, and in notes on the maintainer's computer, which agents there load on their own. So each agent works in a container that holds one project and the instructions, and nothing else. Its network reaches only the model's API.
+Trying things out has already shaped the design ([results.md](results.md)). What's needed now is one fair test of the whole check, on specs nobody involved has seen, with the word list and instructions frozen first. [protocol.md](protocol.md) sets it out. Passing it means the check gets designed into the core skill. The bar for shipping is below.
 
 How well different models do this belongs in the capability flags. [notes.md](notes.md) has the design for that eval.
 
