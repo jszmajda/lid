@@ -1,6 +1,6 @@
 # Results: what each way of checking finds, and what it costs
 
-**In short:** on a small project, breaking code looked best. On a real one, agents that only read caught 14 of 15 known faults, and a script that broke code caught 3. The real project comes last on this page.
+**In short:** no single way finds everything, but three together covered all 15 known faults in a real project: breaking each part of a spec that its wording names, asking the compiler what the app really uses, and one blinded reader. That combination still has to prove itself on specs nobody here has seen.
 
 Three ways of checking spec tags, on the same small projects (December 2026). This is a first look at cost. It isn't a test of any bar.
 
@@ -93,6 +93,42 @@ The scorer found 12 more of its reports real, though they aren't among the known
 - **It's one project, one model and one run of each.**
 - **One reading report counted as both a catch and a mistake:** it pointed at the right weak test, but other tests cover the same code. Without it, reading caught 13.
 
+## Fourth round: let the spec say what to break
+
+**The idea.** Random changes waste time, and readers miss things. But a requirement's own words say what a test should cover: *each*, *up to*, *never*, *sorted*, a number, a list. `ears_parts.py` splits a spec into parts from its wording alone, with no model. An agent writes one small break for each part, and the test run decides.
+
+**On the same 25 specs:**
+
+| | |
+|---|---|
+| Parts found by the script | 91 |
+| Repeats, or nothing to test | 13 |
+| The code doesn't do it at all | 3 |
+| Breaks run | 75, in 24 minutes |
+| Breaks no test noticed | 33 |
+| Findings an independent scorer judged real | 35 of 36 |
+| Real findings that none of the seven readers had made | 9 |
+
+**"Each" is the risky word.** Tests missed 11 of the 14 breaks for *each*, *every*, *all* or *any*, because they usually check one. They missed 8 of the 28 for a plain "shall". The other counts are too small to compare.
+
+**Asking the compiler** is the other new check. Marking every function, building without the tests, and following the calls from `main` shows what the app never uses. It took one build of about two minutes.
+
+| Known faults covered, of 15 | |
+|---|---|
+| Script making random changes, two hours | 3 |
+| Emptying each spec's whole function | 3 |
+| Compiler: what the app never uses | 4 |
+| Breaking each part the wording names | 10 |
+| **The last two together** | **12** |
+| One reader alone | 11 to 15 |
+| **The last two, plus any one reader** | **14 or 15** |
+
+The two checks and Haiku covered 14. With any of the other readers, they covered all 15. The three faults that needed a reader were a fake that behaves better than the real thing, fields the spec doesn't name, and a result that's worked out and then thrown away.
+
+**The readers' own claims were proven the same way.** Of 38 claims that a test run could settle, 33 were true. [notes.md](notes.md) has that and the comparison of models.
+
+**The weak point:** the list of words was written by someone who had already seen these faults, and at least one word, "stacked", comes from one of them. The agent that wrote the breaks hadn't seen them. The next test has to use fresh specs and leave the list as it is.
+
 ## What it doesn't show
 
 - **Other real projects.** The third round is the only one on real code.
@@ -103,7 +139,7 @@ The scorer found 12 more of its reports real, though they aren't among the known
 ## Next
 
 - Fix the gaps above, then rerun with faults that nobody involved in the patterns has seen.
-- **Read to find, then break to prove.** A blinded agent reads and says what it thinks no test would notice. Then each claim gets one break, and the test run settles it. That needs about one break per claim, not thousands, and it should also catch reports that are wrong, like the one here.
+- **Test the combination on fresh specs,** with the word list and instructions frozen first.
 - [#155](https://github.com/jszmajda/lid/issues/155) rules out full mutation testing. Bisecting is close to it, so that line needs another look.
 
 To repeat this: `bisect_code.py --json found.json`, then `score.py found.json`. For the agents, `agent_probe.py`. The agents' raw output is kept on the maintainer's computer.

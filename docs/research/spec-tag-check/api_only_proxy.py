@@ -1,8 +1,11 @@
-"""A proxy that connects to the model's API and to nothing else. It prints every request, allowed or refused."""
+"""A proxy that connects to one model API and to nothing else. It prints every request, allowed or refused.
+
+ALLOWED names the API's host and port. It defaults to Anthropic's."""
+import os
 import socket
 import threading
 
-ALLOWED = {"api.anthropic.com:443"}
+ALLOWED = {os.environ.get("ALLOWED", "api.anthropic.com:443")}
 
 
 def pipe(a, b):

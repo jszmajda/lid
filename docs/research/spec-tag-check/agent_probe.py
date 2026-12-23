@@ -73,7 +73,7 @@ def sh(*cmd, **kw):
 
 
 def seal():
-    if sh("docker", "inspect", PROXY).returncode == 0:
+    if sh("docker", "start", PROXY).returncode == 0:
         return
     sh("docker", "network", "create", "--internal", NET)
     CACHE.mkdir(parents=True, exist_ok=True)
