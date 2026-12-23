@@ -78,6 +78,22 @@ The test run decides, not the agent. The breaks come from the parts of the spec,
 
 **What it leaves out:** undeclared reliance, which the audit already searches for, and behavior no spec states, which the experimental differential audit looks for.
 
+## How hard it looks
+
+The person chooses, in their own words, for the whole project, one area or one change. It works the way review depth does: "break every part for anything that touches tax" is enough, and there's no setting to learn.
+
+| Level | What runs |
+|---|---|
+| Quick | A |
+| Reasonable, the default | A, and B on the specs the change touched. Whether C is included depends on the test results |
+| Thorough | A, B and C on every spec the change touched |
+
+- **A always runs,** because it's only a search.
+- **The agent can suggest looking harder.** It never looks less hard without being told to.
+- **Every result names the level that ran and what wasn't checked,** so a quick pass can't be mistaken for a thorough one.
+
+This covers part of [#64](https://github.com/jszmajda/lid/issues/64), which asks for a way to mark parts of a system as high-risk.
+
 ## The scenarios
 
 [README.md](README.md) describes the fifteen that exist. Before testing:
@@ -118,10 +134,10 @@ The second against the first shows what blinding and the tag rule add. The third
 
 ## Deciding
 
-The bar for going into the core workflow:
+The bar is for proving the check once, before it ships, and again when its instructions change or a new kind of model runs it. It isn't something each change has to prove. To go into the core workflow:
 
 - **A, settled by search: 100%.** There's no judgment in it.
-- **B and C: at least 95% of the faults caught in a single run.**
+- **The thorough level: at least 95% of the faults caught in a single run.** The default level is measured on the same faults, and its rate is published, so people know what they're choosing.
 - **At least nine in ten reported faults are real,** on real projects. Without this, a check could reach 95% by reporting everything.
 - **Clearly better than today's Phase 6 checks.** C also has to beat A and B alone, or it stays for audits.
 
@@ -133,7 +149,17 @@ The core skill has about 300 bytes left under its size limit, so all but a line 
 
 - **`@spec` is a firm part of the contract.** A spec ID in a comment without it isn't a tag. A comment can name a spec to contrast with it, and a search can't tell the difference ([Discussion #33](https://github.com/jszmajda/lid/discussions/33)).
 - **Helpers carry tags too.** When a spec changes or goes away, one search then finds all the code that served it. This changes `LID-CORE-022`, which says to tag the entry point and "not every helper", and `lid-coach`, which treats tags spread through helpers as a warning sign.
+- **A long list is a warning sign.** A helper names each spec it directly serves. When the list passes about ten, either the function does too much, or it's a piece of behavior that needs a spec of its own. The audit counts, because a search can. `lid-coach` helps decide which it is.
 
-## Open decision
+**What tagging helpers costs.** A script estimated the lists for untagged helpers in two of the projects, from who calls them:
 
-**What does a shared helper carry?** In the finance tool, cutting one shared function breaks the tests of more than 130 specs. Suggested: a helper names each spec it directly serves. When that list gets silly, the helper is a piece of behavior in its own right, so it gets its own spec and carries that.
+| Helpers that would list | Finance tool | Game |
+|---|---|---|
+| 1 to 3 specs | 71 | 78 |
+| 4 to 9 | 42 | 56 |
+| 10 or more | 28 | 36 |
+| Longest list | 45 | 139 |
+
+So about half would be short, and one in five would raise the warning. On functions that already have tags, a list that long is rare: three across both projects. The estimate matches functions by name and leaves out names used more than once.
+
+The risk is drift, because more tags means more that can go stale. Steps A and B are there to catch that.
