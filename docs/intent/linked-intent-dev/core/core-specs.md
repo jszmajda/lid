@@ -8,6 +8,7 @@
 - plugins/linked-intent-dev/skills/linked-intent-dev/references/hld-template.md
 - plugins/linked-intent-dev/skills/linked-intent-dev/references/decision-doc-template.md
 - plugins/linked-intent-dev/skills/linked-intent-dev/references/relies-on.md
+- plugins/linked-intent-dev/skills/linked-intent-dev/references/one-file-form.md
 - plugins/linked-intent-dev/skills/linked-intent-dev/references/capability-flags.md
 - plugins/linked-intent-dev/skills/linked-intent-dev/evals/evals.json (scenario evals)
 
@@ -27,7 +28,7 @@ The `linked-intent-dev` workflow skill is pure prose — its `SKILL.md` is the a
 
 ## Phase Governance
 
-- `[x]` **LID-CORE-005**: When a workflow phase completes, the system SHALL present its output to the user and SHALL proceed to the next phase only on explicit approval. Each stop is mandatory, not optional, unless the user has expressly authorized a consolidated cadence (a warned override, or an opt-in experiment they have declared).
+- `[x]` **LID-CORE-005**: When a workflow phase completes, the system SHALL present its output to the user and SHALL proceed to the next phase only on explicit approval. Each stop is mandatory, not optional, unless the user has expressly authorized a consolidated cadence (a warned override, an opt-in experiment they have declared, or the one-file form, LID-CORE-151).
 - `[x]` **LID-CORE-006**: Before starting or resuming implementation, the system SHALL run a coherence pre-flight verifying that the HLD, LLD, EARS specs, and tests are mutually coherent for the segment about to be touched, and that the segment's `## Relies on` entries still resolve, and when drift is detected it SHALL fix the docs before implementing.
 - `[x]` **LID-CORE-007**: When drafting or revising any HLD, LLD, or EARS spec, the system SHALL write it to read as if authored fresh from current intent alone — excluding narration of how the intent changed, meaning that resolves only with conversation context, and rebuttals to questions only a past discussion raised.
 - `[x]` **LID-CORE-047**: During specification work (Phases 1–3), the system SHALL match its specification instrument to the user's current grain of interaction — elicitation when the user engages one concept at a time, drafting-then-review when the user reviews documents whole — including when the grain shifts mid-artifact.
@@ -109,7 +110,17 @@ The `linked-intent-dev` workflow skill is pure prose — its `SKILL.md` is the a
 - `[x]` **LID-CORE-018**: On revision the system SHALL mutate spec text rather than spec IDs unless scope genuinely changes, SHALL NOT reuse a deleted spec ID, and SHALL delete unwanted specs rather than marking them obsolete.
 - `[x]` **LID-CORE-146**: When drafting a new EARS spec, the system SHALL give it an ID in the format `linked-intent-dev` § Spec ID Format states.
 - `[x]` **LID-CORE-019**: After drafting or revising specs, the system SHALL run post-draft consistency verification (coverage, contradiction, implicit scoping, context-free reading) and present a brief consistency report.
-- `[x]` **LID-CORE-056**: When drafting or updating EARS specs, the system SHALL express EARS-labeled requirement content only in the owning node's `{node}-specs.md`; a design doc cites spec IDs without defining or extending their content.
+- `[x]` **LID-CORE-056**: When drafting or updating EARS specs, the system SHALL express EARS-labeled requirement content only in the owning node's `{node}-specs.md`, or, for an area kept in the one-file form, in its section of `docs/high-level-design.md` (LID-CORE-150); any other design doc cites spec IDs without defining or extending their content.
+
+## One-File Projects
+
+- `[x]` **LID-CORE-150**: In a project that uses the one-file form, the system SHALL keep each area as a section of `docs/high-level-design.md` that carries, under its heading, a `<!-- node: {node}, prefix: {PREFIX} -->` marker, and that holds the area's design, its EARS specs, and its decisions, each decision saying whose call it was; and SHALL treat that section as the area's leaf LLD and its spec file until the area moves into its own folder.
+- `[x]` **LID-CORE-151**: While no area of a one-file project has moved into its own folder, the system SHALL run every phase in order without stopping for review, unless the user asks for the stops; SHALL put in the change's closing report what the stops would have shown; and SHALL still bring the user at once what only they can settle (LID-CORE-061).
+- `[x]` **LID-CORE-152**: When a change ends with the `docs/high-level-design.md` of a one-file project holding more than about 50 EARS specs, the system SHALL say so in that change's closing report and offer to move an area into its own folder, and SHALL say in the offer that review stops return with the first move.
+- `[x]` **LID-CORE-153**: When an area relies on a decision of another area in the same file, the system SHALL cite the decision's spec ID in place of a `## Relies on` entry (LID-CORE-097); the other rules on reliance, the pinning test (LID-CORE-107) included, SHALL still apply.
+- `[x]` **LID-CORE-154**: While areas share the one file, the system SHALL carry a change through them without the pause LID-CORE-028 requires between segments, and SHALL leave pairs of them out of the co-change check (LID-CORE-131).
+- `[x]` **LID-CORE-155**: When drafting the design of a one-file project, the system SHALL leave out the option sketches (LID-CORE-010) and the walk through expected changes (LID-CORE-139) unless the user asks for them.
+- `[x]` **LID-CORE-156**: When a project has moved its first area out of the one file, the system SHALL give each new area a folder of its own, and SHALL leave the areas still in the file as they are until they move too.
 
 ## Phase 4 — Intent-Narrowing Edge Audit
 

@@ -35,7 +35,7 @@ The plugin lives at `plugins/linked-intent-dev/` with this shape:
 - `.claude-plugin/plugin.json` — Claude Code plugin manifest (name, version, skills listing). Its `version` is the LID version the three plugins share, which is also the conventions version (see the HLD's Versioning note).
 - `skills/linked-intent-dev/` — the pure-prose workflow skill. Specified in `docs/intent/linked-intent-dev/core/core-design.md`.
   - `SKILL.md`
-  - `references/` — supporting reference docs (EARS syntax, LLD template, HLD template, decision-doc template, capability flags).
+  - `references/` — supporting reference docs (EARS syntax, LLD template, HLD template, Lite mode, decision-doc template, capability flags).
   - `evals/` — the scenario evals for the moments with a checkable output.
 - `skills/update-lid/` — the behavioral bootstrap/update skill. Specified in `docs/intent/linked-intent-dev/update-lid/update-lid-design.md`.
   - `SKILL.md`
@@ -52,9 +52,9 @@ The plugin intentionally does not bundle scripts. Everything the skills do is ex
 
 The project's mode and version live in its **agent-instructions file** — `AGENTS.md` (the canonical cross-tool convention; under Claude Code a `CLAUDE.md` symlink alias resolves to it) or `CLAUDE.md` where a project predates the convention. This plugin's skills read whichever file the project presents — `AGENTS.md` if present, otherwise `CLAUDE.md` — and never branch on which host they run under. Throughout this plugin's LLDs and skills, *the instruction file* names this file. (The bootstrap-writing rule — create `AGENTS.md` canonical plus a `CLAUDE.md` alias, no host detection — lives in the `update-lid` LLD, the skill that writes it.)
 
-Mode is detected by a single parse of the instruction file. The skill reads the `## LID` block and takes the value of its `- Mode:` bullet, which is one of `Full` or `Scoped`. Matching is case-insensitive on the mode name; whitespace around the bullet is tolerated.
+Mode is detected by a single parse of the instruction file. The skill reads the `## LID` block and takes the value of its `- Mode:` bullet, which is one of `Full`, `Lite`, or `Scoped`. Matching is case-insensitive on the mode name; whitespace around the bullet is tolerated.
 
-If the `## LID` block or its `- Mode:` bullet is missing, malformed, or names an unrecognized mode value, the skill defaults to Full LID and surfaces a one-line warning during the next `linked-intent-dev` consult asking the user to add a valid `- Mode:` bullet explicitly. Full and Scoped are close enough in behavior that defaulting to the more rigorous one carries negligible cost. The skill does not silently write a marker — doing so would let a misconfigured project drift for sessions before anyone notices.
+If the `## LID` block or its `- Mode:` bullet is missing, malformed, or names an unrecognized mode value, the skill defaults to Full LID and surfaces a one-line warning during the next `linked-intent-dev` consult asking the user to add a valid `- Mode:` bullet explicitly. The bullet is the only thing that says what mode a project is in; no skill infers it from which design files are present. Full and Scoped are close enough in behavior that defaulting to the more rigorous one carries negligible cost. A Lite project that has lost its bullet keeps its design at an address Full doesn't use, so when the default applies and `docs/design.md` exists with no `docs/high-level-design.md`, the warning says so and asks whether the project is meant to be Lite. Until the person answers, no skill creates design folders or moves the file. The skill does not silently write a marker — doing so would let a misconfigured project drift for sessions before anyone notices.
 
 **Multiple instruction files.** In monorepos or nested projects, the agent's harness typically resolves which instruction file is in scope. The skill trusts that resolution. Absent harness guidance, the skill uses the instruction file nearest to the files under review — walking up from the file's directory until one is found.
 
