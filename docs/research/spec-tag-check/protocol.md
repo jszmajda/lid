@@ -1,6 +1,6 @@
 # Protocol: a fair test of the whole check
 
-**Status:** frozen, and not drawn yet. It was revised after three independent reviews and a dry run, and Jess set the price limit.
+**Status:** run on December 23 and 24, 2026. **The check missed rule 2**, so it isn't ready to design in. The [result](results.md#the-fair-test) says what happened. The rest of this page is as it was before the draw.
 
 ## The question
 

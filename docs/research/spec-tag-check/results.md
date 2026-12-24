@@ -1,6 +1,6 @@
 # Results: what each way of checking finds, and what it costs
 
-**In short:** no single way finds everything, but three together covered all 15 known faults in a real project: breaking each part of a spec that its wording names, asking the compiler what the app really uses, and one blinded reader. That combination still has to prove itself on specs nobody here has seen.
+**In short:** no single way finds everything, but three together covered all 15 known faults in a real project: breaking each part of a spec that its wording names, asking the compiler what the app really uses, and one blinded reader. On 50 fresh specs, that combination found far more than a second reader would, for very little money, but [too much of what it found didn't matter](#the-fair-test). It isn't ready to build in.
 
 Three ways of checking spec tags, on the same small projects (December 2026). This is a first look at cost. It isn't a test of any bar.
 
@@ -129,9 +129,50 @@ The two checks and Haiku covered 14. With any of the other readers, they covered
 
 **The weak point:** the list of words was written by someone who had already seen these faults, and at least one word, "stacked", comes from one of them. The agent that wrote the breaks hadn't seen them. The next test has to use fresh specs and leave the list as it is.
 
+## The fair test
+
+Fifty specs that no earlier round had used, drawn from a public random number after [everything was frozen](protocol.md). The check had to pass all three rules. **It passed two and missed one.**
+
+| Rule | Needed | Result | |
+|---|---|---|---|
+| 1. Adds more real gaps than a second reader | 5 more a run | **16.7 more** (95% range 8.7 to 26.3) | passed |
+| 2. What it adds is real | 9 in 10 | **between 71% and 84%** | missed |
+| 3. Price of each gap it adds | $2 and 10 minutes | **$0.23 and 1.9 minutes** | passed |
+
+The judges split on 15 of the finance tool's gaps, which are waiting for the maintainer. No way of settling them changes which rules passed: at worst rule 1 stands at 15.7, and at best rule 2 reaches 84%.
+
+| Real gaps in a run, on average | Finance tool | Game | Both |
+|---|---|---|---|
+| One reader finds | 27.3 | 9.7 | 37.0 |
+| A second reader adds | 3.3 | 1.0 | 4.3 |
+| Steps 1 to 4 add | 13.0 | 8.0 | 21.0 |
+
+These count undecided gaps as not real. Both projects point the same way on every rule.
+
+**What fell short was true but didn't matter.** Of the 13 gaps from steps 1 to 4 that were settled as not real, all were minor and none was wrong. In the finance tool, where the details can be given, they were of three kinds:
+
+- a break in a situation the program can't get into today
+- a leftover helper that only tests use, while other code does the job
+- code that doesn't follow the spec's words but still gives the reader of the screen what the spec wants
+
+**The two extra questions:**
+
+- **"Each" isn't the risky word.** We predicted that tests would miss more breaks for *each, every, all* and *any* than for a plain "shall". They missed 18 of 72, against 53 of 188. That's no more, so LID shouldn't teach it as a rule.
+- **Unused code is common, at least in one project.** The compiler check found code the program never uses behind seven of the finance tool's 25 specs. We predicted at least two. In the game it was one of 25.
+
+**Noticed afterwards, so these are ideas and not conclusions:**
+
+- The reader's own findings were no more accurate: between 67% and 83% were real. Six of its gaps were wrong outright.
+- Counted by spec instead of by gap, steps 1 to 4 found something real in 7.3 specs a run where the reader found nothing. A second reader managed 1.0.
+- The reader repeats itself. It found 30 of its 43 real gaps in all three runs, which is why running it again adds so little. Steps 1 to 4 did that with 25 of 54.
+
+**How it went.** Every agent finished on its first try. Of 612 breaks, four couldn't be used. All 200 of step 4's finance breaks were run again in a shuffled order, and every answer was the same. The whole experiment cost about $48 at list price, $5 of it through OpenRouter.
+
+**What happens next** was decided before the draw: the way breaks are written gets fixed, then tested on a new draw.
+
 ## What it doesn't show
 
-- **Other real projects.** The third round is the only one on real code.
+- **Other real projects.** The third and fourth rounds and the fair test ran on real code, but on two projects by one maintainer, both in Rust.
 - **How often each way is right.** Each agent ran once per scenario, and the scenarios differ by one change, so the "of 10" counts aren't ten independent tests.
 - **Unfamiliar faults.** The agents were told what kinds to look for, and the bisect script was written by someone who knew what was planted.
 - **Bisecting's false alarms.** It reported nothing false on the base project, but only after that project was fixed using what it found.
@@ -139,7 +180,7 @@ The two checks and Haiku covered 14. With any of the other readers, they covered
 ## Next
 
 - Fix the gaps above, then rerun with faults that nobody involved in the patterns has seen.
-- **Test the combination on fresh specs,** with the word list and instructions frozen first.
+- **Change how breaks are written, then test on a new draw.** The likely fix is to make the agent name something a user could do that would reach the break, and to report unused code only when nothing else does its job. Neither has been tried.
 - [#155](https://github.com/jszmajda/lid/issues/155) rules out full mutation testing. Bisecting is close to it, so that line needs another look.
 
 To repeat this: `bisect_code.py --json found.json`, then `score.py found.json`. For the agents, `agent_probe.py`. The agents' raw output is kept on the maintainer's computer.
