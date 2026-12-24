@@ -7,9 +7,9 @@ prefix: EXP-DEPTH
 
 ## Context
 
-The core workflow stops at every phase boundary, and the human rules at every stop (LID-CORE-005; HLD tenet *Every phase is inspected*). For a small change inside a mature, well-specified segment, the interrupt count is the methodology's most-cited friction. The core's instrument framing already lets the human change *who* inspects at a stop; it deliberately does not change *how many stops there are* — cadence collapse is exactly what this experiment tests before core may absorb it.
+The core workflow stops at every phase boundary, and the human rules at every stop (LID-CORE-005; HLD tenet *Every phase is inspected*). For a small change inside a mature, well-specified segment, the interrupt count is the methodology's most-cited friction. The core lets the human change *who* inspects at a stop, or leave out some or all of the stops (`core` § Working without review stops). A phase left out that way is never put in front of them. What this experiment adds is a second look at those phases: they are read once, together, along with a log of the forks the agent met, and a change that outgrows its eligibility brings the stops back. It applies only where the user has declared a review depth by that name. A sentence such as "stop after the design only" is the core's.
 
-This experiment adds a **declared review depth**: the human names the design phases they personally review, and whether they review the tests before code is written; deeper phases still run in full, but their outputs consolidate into one review. Nothing in `linked-intent-dev` changes — this skill overlays guidance beside it, ships opt-in in the `lid-experimental` plugin, and per-phase stops remain the default and only advertised behavior everywhere.
+This experiment adds a **declared review depth**: the human names the design phases they personally review, and whether they review the tests before code is written; deeper phases still run in full, but their outputs consolidate into one review. Nothing in `linked-intent-dev` changes — this skill overlays guidance beside it, ships opt-in in the `lid-experimental` plugin, and per-phase stops remain the core workflow's default outside Lite.
 
 Skill variant: pure-prose (guides agent behavior alongside the core workflow; no deterministic procedure). Verification is dogfooding; `[x]` marks behavior the SKILL.md embodies.
 
@@ -35,6 +35,7 @@ This keeps the core decision (`docs/decisions/inspection-instrument-selection.md
 - **Eligibility is declared at entry, per change.** The agent states why the change qualifies — segment-local, no HLD or structural LLD work anticipated — and proceeds consolidated only on the user's go. Eligibility is never the agent's silent call.
 - **Fail-open.** If the work touches the HLD, restructures an LLD, or cascades across a segment boundary mid-change, the remainder of the change reverts to per-phase stops.
 - **Overrides stand.** *The user is always right — with warning* applies unchanged in both directions: a user may collapse further or restore per-phase at any moment.
+- **Where the phases already run without stops.** In a Lite project, a declared depth is the person asking for the stops it names (`core` § Working without review stops), and it works there as it does anywhere, with two differences. A stop after the design shows the component's section with its specs, because the two are one text. And Lite carries a change from one section to another without a pause, so that alone doesn't bring the per-phase stops back. Changing the file's opening does, as touching the HLD would. Where the instruction file holds both a declared depth and a sentence saying the person doesn't want review stops, the two can't both hold, so the skill shows them and asks which one does.
 
 ## Fork protocol
 
@@ -65,7 +66,7 @@ Eligibility is agent self-assessment. The fail-open triggers key on structural a
 ## Relies on
 
 - The fail-open rule reverts to per-phase stops when work cascades across a segment boundary, taking where one segment ends and another begins, and when a cascade crosses that boundary, from the core workflow (`core` § Cascade discipline, § Decisions other nodes rely on; LID-CORE-028, LID-CORE-029, LID-CORE-125). Unpinned: the rule is skill prose that core's decisions shape, which no test can reach.
-- Consolidating stops overlays the core workflow's stop at every phase, which core lets a declared opt-in experiment consolidate (`core` § Workflow checkpoints, § Specification and inspection instruments; LID-CORE-005). Unpinned, for the same reason.
+- Consolidating stops overlays the core workflow's stop at every phase, which core lets a declared opt-in experiment consolidate (`core` § Workflow checkpoints, § Specification and inspection instruments; LID-CORE-005). Where the phases run without stops, a declared depth asks for the ones it names (`core` § Working without review stops; LID-CORE-215, LID-CORE-245). Unpinned, for the same reason.
 
 ## Decisions & Alternatives
 

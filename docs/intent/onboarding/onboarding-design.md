@@ -29,6 +29,10 @@ The children are written so a reader at any depth gets something from them. The 
 
 Everything in this subtree makes claims about LID, and each claim traces to the HLD section or LLD that makes it true. A child that says LID does something LID does not do fails Goal 5 as cleanly as a broken test fails its spec. A research report makes a different kind of claim: what a study measured when LID was used, not what LID's mechanism does. Its claims trace to the study's own records, and each report states what was tested (the LID version, the coding agent and model, and the date) so a reader can scope every number. Each child records, in its own design doc, where the claims it makes trace: HLD sections in its References, and decisions another node owns, such as a plugin's design, under `## Relies on`. When the HLD or a plugin LLD changes, the children whose claims depend on it are reviewed in the same change.
 
+**What no child claims.** LID limits what it says for itself (HLD § What LID Is For, § Approach: Linkage-based Intent Tracking), and every child keeps to the same limits. A link from code to a requirement shows where to check, so no child says that a link, or a check that finds nothing, shows the code is right. Nothing can show that everything a person meant has been written down, so no child says that LID captures all of it.
+
+**What a child that describes LID's purpose includes.** LID is for getting what the person means into the design, including what they hadn't thought to say, building from it, and keeping both true as the project changes. A description shows all three. One that shows only the levels agreeing with each other leaves out where the design comes from, and one that shows only the agent's questions leaves out what they are for.
+
 ## Voice
 
 **Share, not oversell.** Onboarding speaks like a colleague who has found an approach that works for them and is showing it to someone, not like a vendor. It names LID's price as plainly as its payoff, and it never claims that agent-written code is trustworthy because LID was used: it claims only what the mechanism does.
@@ -75,5 +79,5 @@ The site is onboarding's web surface, and it presents content that other segment
 
 ## References
 
-- `docs/high-level-design.md`: Goal 5; Tenets (*Friendly over exacting when introducing LID*, *Introduce LID fast*, *Name for any English reader*, *Intent attaches at the lowest node that dominates it*); Key Design Decisions (*Introducing LID inside the agent*, *Content artifacts*).
+- `docs/high-level-design.md`: Goal 5; § What LID Is For; § Approach: Drawing Out Intent; § Approach: Linkage-based Intent Tracking; Tenets (*Friendly over exacting when introducing LID*, *Introduce LID fast*, *Name for any English reader*, *Intent attaches at the lowest node that dominates it*); Key Design Decisions (*Introducing LID inside the agent*, *Content artifacts*).
 - The three child design docs listed in *Component Map*.

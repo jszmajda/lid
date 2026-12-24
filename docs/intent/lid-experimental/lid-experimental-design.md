@@ -36,8 +36,8 @@ This LLD traces upstream to:
 
 The plugin itself is structural — it is a container for experiments rather than a single skill. Each *experiment* inside the plugin chooses its own variant from the three defined in HLD § The arrow for LID itself:
 
-- **Pure-prose experiment** — guides agent behavior without a definite procedure. Arrow: `HLD → this LLD → experiment subsection / sub-LLD → SKILL.md + references/`. Verification by dogfooding.
-- **Behavioral experiment** — produces verifiable project-state changes when invoked. Arrow: `HLD → this LLD → experiment subsection / sub-LLD → EARS → evals + SKILL.md + references/`.
+- **Pure-prose experiment** — guides agent behavior without a definite procedure. Arrow: `HLD → this LLD → experiment subsection / sub-LLD → EARS → SKILL.md + references/`. Verification by dogfooding.
+- **Behavioral experiment** — ends in a result that can be checked when invoked. Arrow: `HLD → this LLD → experiment subsection / sub-LLD → EARS → evals + SKILL.md + references/`.
 - **Dual-mode experiment** — ambient + command. Same arrow as behavioral for command-mode assertions; ambient mode verified by dogfooding.
 
 The variant is declared per experiment, not per plugin. Most early experiments are expected to be behavioral or dual-mode (intent-coherence mechanisms typically produce auditable state changes), but the plugin does not constrain this.

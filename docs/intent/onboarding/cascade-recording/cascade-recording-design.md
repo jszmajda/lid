@@ -29,7 +29,7 @@ Four principles shape it:
 - **`docs/intent/trial/trial-specs.md`**: the three requirements `TRIAL-001`, `TRIAL-002`, and `TRIAL-003`, as the page shows them.
 - **`tests/trial.test.ts`**: a test for each requirement, including the page's `TRIAL-003` test of a Tokyo signup at 11 p.m. on March 1st.
 - **`src/trial.ts`**: the code, with `@spec` comments citing the requirements it implements.
-- **`AGENTS.md`**, with `CLAUDE.md` as an alias: the LID directives the `update-lid` skill writes, with `Mode: Full` and the version of `linked-intent-dev` this repository ships.
+- **`AGENTS.md`**, with `CLAUDE.md` as an alias: the LID directives the `update-lid` skill writes, with `Mode: Full` and the version of `linked-intent-dev` this repository ships. Its upkeep suggestions are off (`- Upkeep: off`), so that a take ends with the change it shows and not with an offer of a pass.
 - **`.claude/settings.json`**: permission to run the commands a take uses (the tests, `grep`, and `git diff`), so no permission prompt interrupts a take.
 
 The tests run with Vitest, because its `it` and `expect` form is what the page's test excerpt shows. The project's tests pass at its starting state.
@@ -121,8 +121,9 @@ The tool uses Python's standard library and calls tmux, asciinema, git, npm, and
 ## Relies on
 
 - The trial project holds every line the home page's narrowing explainer quotes from its files, and a take types the request the change explainer shows (`marketing-site` § Page: Home, § Markup read from the page source; ONB-SITE-101, ONB-SITE-102, ONB-SITE-104, ONB-SITE-107, ONB-SITE-141). Pinned by `test_every_quoted_line_appears_in_the_project` and `test_types_the_change_the_page_shows` in `tools/cascade-recording/test_record.py`.
-- The trial project's `AGENTS.md` carries the LID directives `update-lid` writes into an instruction file, filled with the mode and version its `## LID` block records (`update-lid` § Instruction-file anchor, § Mode interaction, § Workflow-doc vendoring and sync, § Arrow-maintenance coordination, § Memory→intent directive; LID-UPDATE-003, LID-UPDATE-009, LID-UPDATE-025, LID-UPDATE-032, LID-UPDATE-036, LID-UPDATE-047, LID-UPDATE-048, LID-UPDATE-050). Pinned by `test_carries_the_directives_update_lid_writes` in `tools/cascade-recording/test_record.py`.
+- The trial project's `AGENTS.md` carries the LID directives `update-lid` writes into an instruction file, filled with the mode, the version, and the upkeep setting its `## LID` block records (`update-lid` § Instruction-file anchor, § Mode interaction, § Workflow-doc vendoring and sync, § Arrow-maintenance coordination, § Memory→intent directive; LID-UPDATE-003, LID-UPDATE-009, LID-UPDATE-025, LID-UPDATE-032, LID-UPDATE-036, LID-UPDATE-047, LID-UPDATE-048, LID-UPDATE-050). Pinned by `test_carries_the_directives_update_lid_writes` in `tools/cascade-recording/test_record.py`.
 - A take chooses its reply and its aside at each of the workflow's review stops, from what the screen shows and which of the trial project's files have changed (`core` § Workflow checkpoints, LID-CORE-005). Unpinned.
+- The agent may also ask a question between two of those stops, and each one counts towards the take's limit. The tool's correction gives its reason and reaches no further than the example it asks for, so it draws no follow-up question. "Approved. Go with your recommendations." lets the work go on but confirms no choice, so rows and specs marked `[inferred]` can appear in a recorded design (`core` § Drawing out intent; LID-CORE-153, LID-CORE-168, LID-CORE-180). Unpinned.
 - The tool knows the agent has stopped when the "esc to interrupt" hint is gone and the screen is still (Claude Code, by Anthropic: the hint as its terminal interface draws it, which is not published; its documentation at code.claude.com/docs does not describe it). Unpinned; a take that never sees the hint fails at its time limit rather than recording a broken session.
 
 ## Decisions & Alternatives
@@ -155,7 +156,8 @@ The tool uses Python's standard library and calls tmux, asciinema, git, npm, and
 
 ### Deferred
 
-1. **Uploading from the tool.** Whether the tool uploads a chosen take to asciinema.org itself is decided once the upload step has been done by hand a few times.
+1. **Whether eight stops are still enough.** Questions that come as they arise use up some of a take's stops. The limit is checked with the first takes recorded under this workflow.
+2. **Uploading from the tool.** Whether the tool uploads a chosen take to asciinema.org itself is decided once the upload step has been done by hand a few times.
 
 ## References
 

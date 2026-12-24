@@ -75,7 +75,7 @@ When a host is found to misread frontmatter in a way these checks do not cover, 
 - each `docs/…` path that is not part of a web address, resolved from the repository root;
 - each relative markdown link, resolved from the file's folder.
 
-It fails a path that resolves to a file outside `plugins/`, other than the layout paths every LID project has (`docs/high-level-design.md`, `docs/arrows/index.yaml`, `docs/arrows/README.md`). It passes over a paragraph containing the words "LID's own repository", the mark of a passage that applies only there. A made-up example path resolves to nothing and passes, so the check catches pointers into this repository's real tree, not every mention of `docs/`.
+It fails a path that resolves to a file outside `plugins/`, other than the layout paths LID gives a project (`docs/high-level-design.md`, `docs/arrows/index.yaml`, `docs/arrows/README.md`). It passes over a paragraph containing the words "LID's own repository", the mark of a passage that applies only there. A made-up example path resolves to nothing and passes, so the check catches pointers into this repository's real tree, not every mention of `docs/`.
 
 **Readiness query.** `arrow-maintenance` ships a `yq` query that lists the segments ready for active work, in its index schema reference and again in the README template a project copies into `docs/arrows/`. Agents run it as written. Some ways of writing it read correctly and still answer wrongly under `yq` v4: looking up each blocker's status inline drops every segment with no blockers and misses an unfinished blocker listed after a finished one. Reading the query cannot catch that, so the check runs it.
 

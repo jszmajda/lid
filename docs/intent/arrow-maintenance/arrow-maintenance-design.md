@@ -37,7 +37,7 @@ The plugin lives at `plugins/arrow-maintenance/`:
 - `.claude-plugin/plugin.json` — manifest.
 - `skills/arrow-maintenance/` — the navigation and audit skill (leaf `maintenance`). Invocable ambiently (auto-triggered on arrow-adjacent prompts when `docs/arrows/` is present) and as a slash command (`/arrow-maintenance`).
   - `SKILL.md`
-  - `references/` — `index.yaml` schema, arrow-doc template, audit-checklist reference, a README template for projects to copy into their `docs/arrows/`.
+  - `references/` — `index.yaml` schema, arrow-doc template, audit-checklist reference, how to carry out the lifecycle events, a README template for projects to copy into their `docs/arrows/`.
 - `skills/map-codebase/` — the behavioral brownfield-mapping skill (leaf `map-codebase`).
   - `SKILL.md`
   - `references/` — prompts for subagent-driven mapping runs, reconciliation templates, skeleton HLD/LLD/EARS starters.
@@ -65,7 +65,7 @@ An arrow-maintained project's `docs/arrows/` contains:
 - `index.yaml` — the manifest of the design tree.
 - Per-segment arrow docs, nested in a folder structure that **mirrors the design tree under `docs/intent/`** — a leaf segment's arrow doc lives at the path mirroring its design doc (e.g., `docs/arrows/prompt-eval/runner.md` mirrors `docs/intent/prompt-eval/runner/runner-design.md`), and sub-HLD (grouping) nodes are directories rather than arrow docs. At depth-2 this is a flat set of `{segment-name}.md` files.
 - `_experiments/` — *reserved namespace* for experiment-produced artifacts (see *Experiment-produced artifacts* below). Not owned or audited by either skill.
-- `_map-codebase/` — *reserved working area* for the brownfield bootstrap's sweep-handoff files (see the map-codebase LLD). Transient: removed at the end of a mapping run; never audited.
+- `_map-codebase/` — *reserved working area* for the brownfield bootstrap's sweep-handoff files (see the map-codebase LLD). Transient: removed at the end of a mapping run, or when the user gives one up before it has written any artifacts, since a leftover folder would pass for an overlay; never audited.
 
 ### `index.yaml` Schema
 
@@ -169,7 +169,7 @@ Linked-intent-dev is authoritative for *changes*; arrow-maintenance is authorita
 | Drift detection between sessions | arrow-maintenance |
 | Brownfield mapping | arrow-maintenance (`map-codebase`) |
 | Overlay bootstrap on existing LID projects | arrow-maintenance (`maintenance`, command mode) |
-| Lifecycle events (split, merge, rename, re-parent, status transitions) | Either skill, depending on context; arrow-maintenance has richer guidance for multi-segment events and owns the atomic rename/re-parent operation that rewrites path-concatenated EARS IDs and their `@spec` annotations across docs and code |
+| Split, merge, rename, re-parent | arrow-maintenance; linked-intent-dev hands off when a change needs one |
 
 ### Authoritative Sources
 
