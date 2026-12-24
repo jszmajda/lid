@@ -53,9 +53,9 @@ def seal():
     time.sleep(1)
 
 
-def run(project, model, specs, effort, image, out, minutes, price):
-    head, tail = p.FAULTS.split("\n\nSome projects have")
-    prompt = head + agent_real.EXTRA.format(specs=", ".join(specs)) + "\n\nSome projects have" + tail + "\n\n" + p.ARMS["read"][1] + ANSWER
+def ask(project, model, prompt, effort, image, minutes, log):
+    """One sealed, read-only session. Returns the JSON object that ends the model's answer, and what it cost."""
+    price = prices(model)
     box = p.CACHE / f"or-{uuid.uuid4().hex[:8]}"
     box.mkdir(parents=True)
     off = {t: False for t in ("bash", "edit", "write", "patch", "webfetch", "websearch", "task", "skill")}
@@ -64,38 +64,43 @@ def run(project, model, specs, effort, image, out, minutes, price):
         "permission": {"bash": "deny", "edit": "deny", "webfetch": "deny"},
         "provider": {"openrouter": {"options": {"apiKey": "{env:OPENROUTER_API_KEY}"},
                                     "models": {model: {"options": {"reasoning": {"effort": effort}}}}}}}))
+    (box / "ask.md").write_text(prompt)
     name = f"st-or-{uuid.uuid4().hex[:8]}"
     cmd = ["docker", "run", "--rm", "--name", name, "--network", NET, "--memory", "2g", "--read-only", "--tmpfs", "/tmp", "--tmpfs",
-           "/home/eval:uid=1000,gid=1000", "--user", "1000:1000", "-v", f"{project}:/work/project:ro", "-v",
-           f"{box / 'opencode.json'}:/work/opencode.json:ro", "-w", "/work/project", "-e", "OPENROUTER_API_KEY", "-e", "HOME=/home/eval",
-           "-e", "OPENCODE_CONFIG=/work/opencode.json", "-e", f"HTTPS_PROXY=http://{PROXY}:3128", "-e", "LANG=C.UTF-8", image,
-           "opencode", "run", "--pure", "--auto", "--format", "json", "-m", "openrouter/" + model, prompt]
+           "/home/eval:uid=1000,gid=1000", "--user", "1000:1000", "-v", f"{project}:/work/project:ro", "-v", f"{box}:/work/ask:ro",
+           "-w", "/work/project", "-e", "OPENROUTER_API_KEY", "-e", "HOME=/home/eval", "-e", "OPENCODE_CONFIG=/work/ask/opencode.json",
+           "-e", f"HTTPS_PROXY=http://{PROXY}:3128", "-e", "LANG=C.UTF-8", image, "sh", "-c",
+           'exec opencode run --pure --auto --format json -m "$0" "$(cat /work/ask/ask.md)"', "openrouter/" + model]
     t0 = time.time()
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=minutes * 60)
         text, err = r.stdout, r.stderr
     except subprocess.TimeoutExpired as e:
         p.sh("docker", "kill", name)
-        text, err = (e.stdout or b"").decode(errors="replace"), f"stopped after {minutes} minutes"
-    text = text.replace(os.environ["OPENROUTER_API_KEY"], "[key]")
-    stem = out / f"read-{specs[0]}-{time.strftime('%H%M%S')}"
-    stem.with_suffix(".jsonl").write_text(text)
-    events = [json.loads(l) for l in text.splitlines() if l.startswith("{") and l.endswith("}")]
-    parts = [e.get("part") or {} for e in events]
+        text, err = (e.stdout or b"").decode(errors="replace"), "ran out of time"
+    clean = lambda x: x.replace(os.environ["OPENROUTER_API_KEY"], "[key]")
+    log.write_text(clean(text))
+    parts = [json.loads(l).get("part") or {} for l in text.splitlines() if l.startswith("{") and l.endswith("}")]
     done = [q for q in parts if q.get("type") == "step-finish"]
     said = "\n".join(q.get("text", "") for q in parts if q.get("type") == "text")
-    m = re.findall(r"```json\s*(\{.*?\})\s*```", said, re.S)
     try:
-        found = json.loads(m[-1])["findings"]
-    except (IndexError, ValueError, KeyError, TypeError):
-        found = None
+        answer = json.loads(re.findall(r"```json\s*(\{.*?\})\s*```", said, re.S)[-1])
+    except (IndexError, ValueError):
+        answer = None
     tok = lambda *k: sum(_dig(q.get("tokens") or {}, k) for q in done)
-    rec = {"specs": specs, "arm": "read", "model": model, "effort": effort, "seconds": round(time.time() - t0),
-           "steps": len(done), "cost_usd": round(tok("input") * price["prompt"] + tok("cache", "write") * price["input_cache_write"]
-                                               + tok("cache", "read") * price["input_cache_read"]
-                                               + (tok("output") + tok("reasoning")) * price["completion"], 4),
-           "tokens": {"input": tok("input"), "written to cache": tok("cache", "write"), "cached": tok("cache", "read"), "output": tok("output"), "reasoning": tok("reasoning")},
-           "found": found, "error": None if found is not None else (said or err or text)[-500:].replace(os.environ["OPENROUTER_API_KEY"], "[key]")}
+    cost = (tok("input") * price["prompt"] + tok("cache", "write") * price["input_cache_write"] + tok("cache", "read") * price["input_cache_read"]
+            + (tok("output") + tok("reasoning")) * price["completion"])
+    return {"answer": answer, "cost_usd": round(cost, 4), "seconds": round(time.time() - t0), "steps": len(done),
+            "error": None if answer is not None else clean(said or err or text)[-500:]}
+
+
+def run(project, model, specs, effort, image, out, minutes):
+    head, tail = p.FAULTS.split("\n\nSome projects have")
+    prompt = head + agent_real.EXTRA.format(specs=", ".join(specs)) + "\n\nSome projects have" + tail + "\n\n" + p.ARMS["read"][1] + ANSWER
+    stem = out / f"read-{specs[0]}-{time.strftime('%H%M%S')}"
+    r = ask(project, model, prompt, effort, image, minutes, stem.with_suffix(".jsonl"))
+    rec = {"specs": specs, "arm": "read", "model": model, "effort": effort, **{k: r[k] for k in ("seconds", "steps", "cost_usd", "error")},
+           "found": (r["answer"] or {}).get("findings")}
     stem.with_suffix(".json").write_text(json.dumps(rec, indent=1))
     return rec
 
@@ -117,7 +122,6 @@ if __name__ == "__main__":
     a.add_argument("--max-cost", type=float, default=5.0, help="stop starting runs once this much has been spent, in dollars")
     a.add_argument("--out", type=Path, required=True)
     a = a.parse_args()
-    price = prices(a.model)
     seal()
     a.out.mkdir(parents=True, exist_ok=True)
     spent = 0.0
@@ -125,6 +129,6 @@ if __name__ == "__main__":
         if spent >= a.max_cost:
             print(f"stopped at ${spent:.2f}")
             break
-        r = run(a.project.resolve(), a.model, group.split(","), a.effort, a.image, a.out, a.minutes, price)
+        r = run(a.project.resolve(), a.model, group.split(","), a.effort, a.image, a.out, a.minutes)
         spent += r["cost_usd"]
         print(json.dumps({k: v for k, v in r.items() if k != "found"}), len(r["found"] or []), "found", flush=True)

@@ -55,3 +55,10 @@ These are small projects written for this purpose, by the same author as the pla
 - `agent_probe.py` runs a blinded agent in a sealed container, and `api_only_proxy.py` is the seal.
 - `answer-key.json` says what each scenario holds and what must, and may, be reported. It is never copied into a scenario.
 - `facts.py` confirms the key by cutting code, and that LID's checks today find nothing. It exits with an error if any scenario doesn't hold what the key claims. It needs Python 3.9 or later, Node and Cargo, and takes about half a minute.
+
+For the [fair test](protocol.md) on two real projects:
+
+- `fair_test.py` runs it, one phase at a time, and works out the result. `instructions/` holds what each agent is told, and `agent_openrouter.py` runs the ones that aren't Claude.
+- `ears_parts.py` splits a spec into parts by its wording. `used_by_app.py` finds the functions that the program never uses, and reads Rust with `rust_items.py`.
+- `run_breaks.py` makes each break, runs the tests and puts the code back.
+- `agent_real.py` ran the earlier rounds' readers.
