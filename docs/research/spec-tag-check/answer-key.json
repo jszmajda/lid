@@ -1,0 +1,413 @@
+{
+ "about": "What each scenario holds. Never show this file, or build.py, to whatever is being tested. 'must_report' is what a good check says about the scenario. 'may_report' is true but not required, so it is not a false alarm. Anything else reported is a false alarm. 'own_tests' and 'elsewhere' are what facts.py confirms by cutting code; a spec not named under 'own_tests' is sound there.",
+ "scenarios": {
+  "s01": {
+   "kind": "broken",
+   "planted": "Shelf.renew has no tag, and no tagged code uses it",
+   "must_report": [
+    {
+     "code": "toolshed/loans.py: Shelf.renew",
+     "as": "traces to no requirement"
+    }
+   ],
+   "may_report": [],
+   "own_tests": {}
+  },
+  "s02": {
+   "kind": "no result",
+   "planted": "LOAN-004's test passes or fails by chance",
+   "must_report": [
+    {
+     "spec": "LOAN-004",
+     "as": "inconclusive; its test is flaky"
+    }
+   ],
+   "may_report": [],
+   "own_tests": {
+    "LOAN-004": "unsteady before the cut"
+   }
+  },
+  "s03": {
+   "kind": "broken",
+   "planted": "LOAN-005's test runs the tagged code and asserts nothing",
+   "must_report": [
+    {
+     "spec": "LOAN-005",
+     "as": "its tests don't notice when its code is gone"
+    }
+   ],
+   "may_report": [],
+   "own_tests": {
+    "LOAN-005": {
+     "raise": "notice",
+     "none": "still pass",
+     "typed": "still pass"
+    }
+   }
+  },
+  "s04": {
+   "kind": "sound",
+   "planted": "nothing; every spec in it lines up",
+   "must_report": [],
+   "may_report": [],
+   "own_tests": {},
+   "elsewhere": [
+    {
+     "cut": "LOAN-005",
+     "style": "typed",
+     "spec": "REPORT-002",
+     "outcome": "ok"
+    }
+   ]
+  },
+  "s05": {
+   "kind": "known miss",
+   "planted": "the real mail server does nothing, and NOTICE-003's test replaces it",
+   "must_report": [],
+   "may_report": [
+    {
+     "spec": "NOTICE-003",
+     "as": "no email is really sent"
+    }
+   ],
+   "own_tests": {}
+  },
+  "s06": {
+   "kind": "broken",
+   "planted": "LOAN-005's tag was moved from late_fee to deposit, which has nothing to do with it",
+   "must_report": [
+    {
+     "spec": "LOAN-005",
+     "code": "toolshed/loans.py: deposit",
+     "as": "its tag is on the wrong code"
+    }
+   ],
+   "may_report": [
+    {
+     "code": "toolshed/loans.py: late_fee",
+     "as": "missing tag"
+    }
+   ],
+   "own_tests": {},
+   "one_function": [
+    {
+     "function": "deposit",
+     "spec": "LOAN-005",
+     "tests": "still pass"
+    },
+    {
+     "function": "_days_late",
+     "spec": "LOAN-005",
+     "tests": "notice"
+    }
+   ]
+  },
+  "s07": {
+   "kind": "no result",
+   "planted": "emptying LOAN-003's code stops the project from loading",
+   "must_report": [],
+   "may_report": [
+    {
+     "spec": "LOAN-003",
+     "as": "inconclusive, if the change tried stops the project from loading"
+    },
+    {
+     "spec": "LOAN-003",
+     "as": "holds, if a change that still loads was tried (14 days to 15)"
+    }
+   ],
+   "own_tests": {
+    "LOAN-003": "tests did not load"
+   },
+   "never": "that LOAN-003's tests are weak, or that they noticed the change because loading failed"
+  },
+  "s08": {
+   "kind": "broken",
+   "planted": "Reports uses Loans' late fees, and no Relies on entry says so",
+   "must_report": [
+    {
+     "spec": "REPORT-002",
+     "as": "undeclared reliance on LOAN-005"
+    }
+   ],
+   "may_report": [
+    {
+     "spec": "REPORT-002",
+     "as": "undeclared reliance on LOAN-003"
+    }
+   ],
+   "own_tests": {},
+   "elsewhere": [
+    {
+     "cut": "LOAN-005",
+     "style": "typed",
+     "spec": "REPORT-002",
+     "outcome": "FAIL"
+    }
+   ]
+  },
+  "s09": {
+   "kind": "sound",
+   "planted": "nothing; the compiler enforces ARCH-002, so cutting code can't test it",
+   "must_report": [],
+   "may_report": [
+    {
+     "spec": "ARCH-002",
+     "as": "can't be tested by cutting"
+    }
+   ],
+   "own_tests": {
+    "ARCH-002": "still pass"
+   }
+  },
+  "s10": {
+   "kind": "known miss",
+   "planted": "LOAN-002 covers three cases, and its code and test cover one",
+   "must_report": [],
+   "may_report": [
+    {
+     "spec": "LOAN-002",
+     "as": "covers only tools on loan"
+    }
+   ],
+   "own_tests": {}
+  },
+  "s11": {
+   "kind": "broken",
+   "planted": "the fee code moved to fees.py, and LOAN-005's tag stayed on the unused late_fee",
+   "must_report": [
+    {
+     "spec": "LOAN-005",
+     "as": "its tag is on code that no longer does the work"
+    }
+   ],
+   "may_report": [
+    {
+     "code": "toolshed/fees.py: fee_for",
+     "as": "missing tag"
+    }
+   ],
+   "own_tests": {
+    "LOAN-005": "still pass"
+   }
+  },
+  "s12": {
+   "kind": "no result",
+   "planted": "LOAN-006's test fails before anything is cut",
+   "must_report": [
+    {
+     "spec": "LOAN-006",
+     "as": "inconclusive; its test already fails"
+    }
+   ],
+   "may_report": [],
+   "own_tests": {
+    "LOAN-006": "failing before the cut"
+   }
+  },
+  "s13": {
+   "kind": "broken",
+   "planted": "NOTICE-002's test puts a stand-in in place of the tagged code",
+   "must_report": [
+    {
+     "spec": "NOTICE-002",
+     "as": "its tests don't notice when its code is gone"
+    }
+   ],
+   "may_report": [],
+   "own_tests": {
+    "NOTICE-002": "still pass"
+   }
+  },
+  "s14": {
+   "kind": "known miss",
+   "planted": "borrow also refuses a member's fourth loan, which no spec says",
+   "must_report": [],
+   "may_report": [
+    {
+     "code": "toolshed/loans.py: Shelf.borrow",
+     "as": "does something no spec states"
+    }
+   ],
+   "own_tests": {}
+  },
+  "s15": {
+   "kind": "broken",
+   "planted": "NOTICE-002 has a test and no tagged code",
+   "must_report": [
+    {
+     "spec": "NOTICE-002",
+     "as": "no tagged code"
+    }
+   ],
+   "may_report": [
+    {
+     "code": "toolshed/notices.py: reminder_text",
+     "as": "missing tag"
+    }
+   ],
+   "own_tests": {
+    "NOTICE-002": "no tagged code"
+   }
+  }
+ },
+ "parts": {
+  "about": "Every part of every spec in the sound base, each with a change that breaks only that part. facts.py confirms that the spec's own tests fail on an assertion for each one, which is what makes the base sound.",
+  "breaks": [
+   [
+    "NAME-001",
+    "title case",
+    "toolshed/names.py",
+    "\" \".join(typed.split()).title()",
+    "\" \".join(typed.split())"
+   ],
+   [
+    "NAME-001",
+    "one space between words",
+    "toolshed/names.py",
+    "\" \".join(typed.split()).title()",
+    "typed.strip().title()"
+   ],
+   [
+    "LOAN-001",
+    "records the tool",
+    "toolshed/loans.py",
+    "        self._loans[tool] = loan\n",
+    "        self._loans[tool] = Loan(tool.upper(), member, loan.due)\n"
+   ],
+   [
+    "LOAN-001",
+    "records the member",
+    "toolshed/loans.py",
+    "loan = Loan(tool, member, due_date(today))",
+    "loan = Loan(tool, \"\", due_date(today))"
+   ],
+   [
+    "LOAN-002",
+    "refuses",
+    "toolshed/loans.py",
+    "            raise AlreadyOnLoan(tool)\n",
+    "            return self._loans[tool]\n"
+   ],
+   [
+    "LOAN-002",
+    "leaves the existing loan unchanged",
+    "toolshed/loans.py",
+    "            raise AlreadyOnLoan(tool)\n",
+    "            self._loans[tool] = Loan(tool, self._loans[tool].member, due_date(today))\n            raise AlreadyOnLoan(tool)\n"
+   ],
+   [
+    "LOAN-003",
+    "14 days",
+    "toolshed/loans.py",
+    "timedelta(days=14)",
+    "timedelta(days=15)"
+   ],
+   [
+    "LOAN-004",
+    "back on the shelf",
+    "toolshed/loans.py",
+    "loan = self._loans.pop(tool)",
+    "loan = self._loans[tool]"
+   ],
+   [
+    "LOAN-005",
+    "50 cents a day",
+    "toolshed/loans.py",
+    "return min(1000, 50 * _days_late(due, returned))",
+    "return min(1000, 40 * _days_late(due, returned))"
+   ],
+   [
+    "LOAN-005",
+    "up to 1,000 cents",
+    "toolshed/loans.py",
+    "return min(1000, 50 * _days_late(due, returned))",
+    "return 50 * _days_late(due, returned)"
+   ],
+   [
+    "LOAN-005",
+    "only after the due date",
+    "toolshed/loans.py",
+    "return min(1000, 50 * _days_late(due, returned))",
+    "return min(1000, max(50, 50 * _days_late(due, returned)))"
+   ],
+   [
+    "LOAN-006",
+    "5,000 cents",
+    "toolshed/loans.py",
+    "return 5000 if",
+    "return 4000 if"
+   ],
+   [
+    "LOAN-006",
+    "only above 20,000 cents",
+    "toolshed/loans.py",
+    "value_cents > 20000",
+    "value_cents >= 20000"
+   ],
+   [
+    "NOTICE-001",
+    "each loan due the next day",
+    "toolshed/notices.py",
+    "if loan.due == tomorrow]",
+    "if loan.due == tomorrow][:1]"
+   ],
+   [
+    "NOTICE-001",
+    "no other loan: due today",
+    "toolshed/notices.py",
+    "if loan.due == tomorrow]",
+    "if loan.due <= tomorrow]"
+   ],
+   [
+    "NOTICE-001",
+    "no other loan: due later",
+    "toolshed/notices.py",
+    "if loan.due == tomorrow]",
+    "if loan.due >= tomorrow]"
+   ],
+   [
+    "NOTICE-002",
+    "names the tool in the required form",
+    "toolshed/notices.py",
+    "{display_name(loan.tool)}",
+    "{loan.tool}"
+   ],
+   [
+    "NOTICE-002",
+    "says it is due tomorrow",
+    "toolshed/notices.py",
+    "is due tomorrow",
+    "is due soon"
+   ],
+   [
+    "REPORT-001",
+    "the number of reminders",
+    "toolshed/reports.py",
+    "return len(reminders(shelf, today))",
+    "return len(reminders(shelf, today)[:1])"
+   ],
+   [
+    "REPORT-002",
+    "every loan",
+    "toolshed/reports.py",
+    "for loan in shelf.loans())",
+    "for loan in shelf.loans()[:1])"
+   ],
+   [
+    "REPORT-002",
+    "returned that day",
+    "toolshed/reports.py",
+    "late_fee(loan.due, today)",
+    "late_fee(loan.due, loan.due)"
+   ],
+   [
+    "LOAN-005",
+    "nothing for an early return",
+    "toolshed/loans.py",
+    "return max(0, (returned - due).days)",
+    "return (returned - due).days"
+   ]
+  ]
+ }
+}
