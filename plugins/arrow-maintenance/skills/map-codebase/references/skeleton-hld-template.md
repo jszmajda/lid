@@ -9,10 +9,11 @@ For `/map-codebase`'s Phase 5 skeleton HLD generation, use the standard HLD temp
 When drafting a skeleton HLD for a brownfield project:
 
 - Use the same section structure as greenfield HLDs. There is no separate brownfield HLD template.
-- Mark bodies `*(not yet specified)*` rather than filling with placeholder prose. Visible gaps beat invented content.
-- For sections where the sweep has already produced information the user can confirm (the System Design overview, for example, may be partially inferable from the segmentation), include a short inferred summary with `[inferred]` markers so the user can later confirm or refute.
-- The HLD is drafted *after* per-segment LLDs in the bottom-up flow — it emerges from what the LLDs revealed, not from top-down architecture.
+- Write the Problem, Target Users, and Goals sections from what the user said the project is for, in their own words, as far as that reaches. Don't fill them out from the README or the code: a README says what a project offers, seldom what would count as it failing.
+- Mark every other body `*(not yet specified)*` rather than filling it with placeholder prose. Visible gaps beat invented content.
+- If the user passed over the question, mark Problem `*(not yet specified; asked at mapping)*`, so that a later change knows it was asked.
+- The HLD is drafted *after* the per-segment LLDs.
 
 ## Do not modify existing HLDs
 
-If `docs/high-level-design.md` already exists when `/map-codebase` runs, skip the skeleton-HLD step entirely. Never overwrite an existing HLD. The user may update it themselves after the mapping completes using the `linked-intent-dev` workflow.
+If `docs/high-level-design.md` already exists when `/map-codebase` runs, skip the skeleton HLD. The one thing to add is the user's answer about what the project is for, in their own words, where the HLD doesn't say; show them the addition. Change nothing else. The user may update it after the mapping completes, using the `linked-intent-dev` workflow.

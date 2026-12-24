@@ -1,6 +1,6 @@
 {
   "skill_name": "bidirectional-differential",
-  "tested_with": [],
+  "tested_with": [{"model": "claude-sonnet-5-6", "date": "2027-01-01", "evals": "0-4", "effort": "medium", "passed": "222/222"}],
   "notes": "Iteration 1 covers 4 of the 10 baseline fixtures from the LLD — maximum-spread across outcomes (BD-COHERENT, BIDIRECTIONAL-DRIFT, B-ONLY-DRIFT, and in eval 4 an adapted A-ONLY-DRIFT-against-BD-COHERENT fixture: A-runs that pick entries by another route than the code diverge where the LLD states the approach, taking reconcile-EARS, and match the code where no design doc speaks to it, graded as BD-COHERENT/acknowledged-coherent under EXP-BIDIFF-026) — plus a settled possible-bug fixture (eval 3). Edge-case and stress fixtures (7–10 in the LLD) defer to iteration 2.",
   "evals": [
     {

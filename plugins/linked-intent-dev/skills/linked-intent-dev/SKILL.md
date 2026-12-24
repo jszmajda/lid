@@ -1,310 +1,239 @@
 ---
 name: linked-intent-dev
-description: "Guide for linked-intent development (LID). Consult for ALL code changes. Walks changes through a mode-aware six-phase workflow (HLD → LLD → EARS → intent-narrowing edge audit → tests-first → code) with mandatory stops between each phase. Bugs walk the arrow like any other change — no short-circuit. Carries each change into everything that relies on it, and pauses before deciding something new for another arrow segment. Also consult when someone asks for the LID tour, or asks how LID or one part of it works."
+description: "Guide for linked-intent development (LID). Consult for ALL code changes. Draws out what the person means, writes it down, and walks each change through six phases (HLD → LLD → EARS → edge audit → tests first → code), stopping for review between phases unless the person has chosen to work without the stops. Bugs walk the arrow like any other change. Carries each change into everything that relies on it, and asks before deciding something the person would care about. Also consult when someone asks for the LID tour, or asks how LID or one part of it works."
 ---
 
 # Linked-Intent Development
 
-This skill guides a structured linked-intent development workflow. LID's goal is to narrow the agent's output distribution to the user's latent intent — specs, tests, and linkage together make the arrow of intent walkable, and the workflow's stops are where the agent's interpretation meets the user's intent for reconciliation.
+Most of what a project is meant to be is in people's heads. Code can't say what it's for or what was ruled out, and people leave out what seems too obvious to mention. LID captures that intent, keeps it true as the project changes, and sees that what's built realizes it accurately and completely. So every change has two jobs: draw out what the person means, and carry it down through design, specs, tests, and code until all agree.
 
-## Three rules govern every phase
+*The person* is whoever you're working with.
 
-**Stop and iterate at every phase boundary.** After completing each phase below, present it — the phase output in full, or an authorized inspector's summarized findings (see *Specification and inspection instruments* below) — incorporate numbered feedback, and proceed only on explicit approval. Each stop is mandatory; the stops are the mechanism realizing the HLD tenet *Every phase is inspected*. Skipping stops is the single most common way this workflow degrades into a rush. (Carveout: command-mode skills that execute a single directed pass, like `/arrow-maintenance`'s audit-and-update, are not phase-structured in this sense and do not pause mid-pass. This workflow is generative; phases here produce intent, so every boundary gets a stop — unless the user has expressly authorized a consolidated cadence: a warned override, or an opt-in experiment they have declared.)
+## How a change runs
 
-**Run a coherence pre-flight before starting or resuming implementation.** When picking up work — new session, returning to a change, cascading from an upstream change — verify that the HLD, LLDs, EARS specs, and tests are mutually coherent for the segment about to be touched:
+The **arrow** is the chain a change walks: high-level design (HLD) → low-level design (LLD) → specs in EARS → tests → code. The designs form a tree: the HLD is its root, and each component's LLD is a leaf that owns specs. One leaf, with its specs and the tests and code tagged with them, is a **segment**.
 
-- Do the EARS specs trace to the current LLD?
-- Do the tests trace to the current EARS specs?
-- Does the LLD still reflect the HLD's architecture?
-- Does each of the segment's `## Relies on` entries still point to a heading the owner has, and to spec IDs that exist (for a grouping node, its descendants')?
+Work through these phases in order, and read each one's file as you enter it, however small the change.
 
-If drift is detected, fix the docs first, then implement (*Cascade and inconsistent arrows* says what you repair and what goes to the user). A resumption check prevents one session's drift from being compounded into the next session's change.
+| Phase | What it settles | Instructions |
+|---|---|---|
+| 1. HLD check | What the project is for, and whether this change alters the project as a whole. Sets LID up where it isn't yet | `references/phase-1-hld.md` |
+| 2. Design | How the component works, and what else relies on the decisions this change alters | `references/phase-2-design.md` |
+| 3. Specs | What the system must do, one behaviour to a line | `references/phase-3-specs.md` |
+| 4. Edge audit | Where the design and specs, taken together, could still be built as something the person didn't mean | `references/phase-4-edge-audit.md` |
+| 5. Tests | Tests that fail, written before the code that will pass them | `references/phase-5-tests.md` |
+| 6. Code | The code, the checks that finish a change, and the closing report | `references/phase-6-code.md` |
 
-**Write docs as their fresh author.** Every HLD, LLD, and EARS spec produced by these phases must read as if authored fresh today, by someone who knew only the current intent and nothing of this conversation. As you draft or revise a doc, run the test on each line — would that fresh author put it on the page? Three residues fail it: narration of how the intent changed; meaning that only resolves for someone who was in this conversation; and answers or rebuttals that exist only because we discussed the question here. The keep-side is load-bearing too — rationale, considered alternatives, and constraints a fresh author would independently write stay; they are present intent, not residue. Record rejected alternatives and why in the LLD's Decisions & Alternatives table, not as asides in body prose. This is the *docs carry current intent* tenet. Write in the project's own domain language — name components, segments, and specs with the words the user and the codebase already use, not generic or LID-imposed labels. This is the *Speak the project's language* tenet.
+**Stop at the end of each phase.** Present in full what the phase produced, or an authorized inspector's findings, checked and sorted, take numbered feedback, asking how far the reasons for it go (*How to ask*), and go on only when the person explicitly approves. Leave a stop out only with the person's authority: the project is in Lite mode, they've said they don't want review stops, they've overridden this one after your warning, or they've declared an experiment that changes the stops. Wherever a phase has no stop, follow `references/working-without-stops.md`, unless the experiment says otherwise.
 
-## Specification and inspection instruments
+**Check that the arrow agrees before you start or resume building.** For the segment you're about to touch: do the specs trace to the current LLD, and the tests to the current specs? Does the LLD still fit the HLD? Does each `## Relies on` entry still point to a heading and spec IDs its owner has (for a grouping node, its descendants')? If not, fix the docs first, as *Cascade* says.
 
-Two kinds of intent work run through the phases, verified differently: **specifying** (Phases 1–3: turning latent intent into written spec — checked against what the user actually meant) and **inspecting the cascade** (the stops and the Phase 4–6 checks — checking downstream rungs against the spec). Each admits more than one instrument; offer the choice conversationally. There is no configuration for it.
+**Write docs as their fresh author.** Every HLD, LLD, and spec reads as if written today by someone who knows only the current intent and nothing of this conversation. Three things fail: telling how the intent changed, meaning that only this conversation explains, and answers to questions that came up only here. Reasons and constraints stay. Rejected alternatives go in the Decisions & Alternatives table. Use the project's own words, not LID's.
 
-**Specifying — follow the user's grain.** Drafting-then-review works one document at a time: draft the artifact whole, the user reviews it whole. Elicitation works one concept at a time: raise a single aspect, the user responds to just that, and the document accretes from the answers. Match the user's current grain — a user who answers one aspect of a draft and ignores the rest is asking for elicitation; whole-document feedback means draft-review is working. Switching mid-artifact is normal. When eliciting: one aspect per exchange, real tradeoffs with concrete examples, confirm understanding before recording a choice, and keep it short — an easy-to-click menu that hides the real decision is worse than no menu.
+## Modes
 
-**Inspecting — the user chooses the inspector.** Default: the user reads each phase's output at its stop. On the user's authorization: a **zero-context reader** (given only the arrow artifacts, never the conversation, so it cannot inherit the builder's blind spots — the coach's cold-read pass and the experimental blind differential are this family) or a **delegated inspector** (a subagent reviewing the phase output in the user's place). Inspection may also be **relocated out-of-band**: the user lands the change on a branch and leans on the project's existing review process (a pull-request review). Relocation is scoped to what the review will actually read — a code-focused review covers only the code rungs, so the intent phases keep their full in-session ruling unless the review explicitly covers the intent artifacts. The stops still run in-session, and a review finding that reveals an *intent* gap walks the arrow like any bug.
+The project's instruction file (`AGENTS.md`, or `CLAUDE.md` where there is no `AGENTS.md`) declares the mode in the `- Mode:` bullet of its `## LID` block. Nothing else does, not even a `docs/design.md`.
 
-Three rules hold whatever the instruments:
+- **Full**: the whole project. Any prompt that could change its code or specs is in scope.
+- **Lite**: the whole project, with its design in one file, `docs/design.md`, and no review stops. Read `references/lite-mode.md` before you start.
+- **Scoped**: part of a larger project. A `## LID Scope` section lists gitignore-style patterns to include, and may list some to exclude; exclude wins. The workflow applies only when a path the prompt touches is in scope. When a prompt names no paths, apply it, and ask if you can't tell. If the section is missing or empty, everything is in scope; suggest `/update-lid` in one line.
 
-- A delegated inspector's findings are never applied silently — present them summarized and focused at the stop; a pass means "no counterexample found," not proof. On a clean pass, name where the inspector looked hardest and offer the user a spot-check of that raw output — ruling on a clean pass means sampling, not ratifying an empty report.
-- A spec or draft that admits more than one reading always goes back to the user — only they hold the latent intent — at whatever phase the fork is discovered, before further tests or code land against either reading. A fork found after tests exist is surfaced with the affected tests named.
-- Delegation changes *who inspects at a stop*, never *how many stops there are*. The user can still override anything, per *the user is always right — with warning*.
+Case doesn't matter. If there's no such block or bullet, or it names no mode you know, read `references/phase-1-hld.md` § No mode recorded first.
 
-**Judgment still reaches the user, however inspection is set up.** Judgment is what the user brings to the pair. When they delegate inspection, consolidate stops, lean on out-of-band review, or let work run largely on its own, the moments that need their judgment still happen; they just stop being shown by default. So when you meet one, bring it to them at that phase's stop, or right away if you cannot proceed without it. Do not settle it on their behalf, and do not leave it buried in an inspector's findings.
+## Drawing out intent
 
-These kinds come up often. The list is not complete: any call that is recognizably the user's (a preference, a priority, a risk only they can weigh) goes to them too.
+### When nobody has said it
 
-- **Spec fork**: a spec or draft admits more than one reading.
-- **Unsettled choice**: the change needs a decision no document makes.
-- **Tenet or goal conflict**: a mechanism works against one of the project's own tenets or goals.
-- **Cross-node contradiction**: two design nodes say incompatible things.
-- **Rung mismatch**: an EARS spec says more or less than its design node.
-- **Code drifts from spec**: code or tests do something no spec says, or miss something one does.
-- **Missed cascade**: an upstream change leaves downstream intent stale.
-- **Wrong attachment level**: a decision sits below a node for which making it is a design choice, or a term sits below a node that uses it.
-- **Under-captured decision**: a choice a cold reader would question has no record they could reconstruct it from.
-- **Hard to undo**: the change moves or deletes data, migrates a schema, or has an external effect that cannot simply be reverted.
-- **Unpinned invariant**: a rule the design depends on has no test (or proof) holding it.
+Signs of a gap in the intent, to notice in what you're already reading, not to search for:
 
-Three of these are differences from intent: rung mismatch, code drifting from spec, and missed cascade. Where the design docs settle what the artifact should be, repair it as part of the change and show the repair at the stop; what they leave open (a spec that says more than its design node, tests or code that do something no intent covers) waits on the user (*Cascade and inconsistent arrows*).
+- a design that says how something works, but not whom it's for or what a good result would be;
+- an outcome the docs name that nothing beneath it would bring about;
+- a correction whose reason could apply elsewhere too;
+- something built exactly to its specs that the person then rejects.
 
-Apart from repairs the design docs settle, which you make and name at the stop, bring all of these to the user by default; when unsure, ask. The user decides how much of this they want to check, based on the risk as they see it. A tool that handles their money may need everything checked; a game made for fun may need very little. They usually say so in conversation, sometimes as prose in their instruction file. Follow what they said, and keep it to the work they said it about: letting some judgment go for a research prototype does not carry over to the product it will join. If you notice a pattern, such as them waving through every cascade question, name it and ask whether to treat it as their preference; do not start applying it on your own.
+Where the answer would change the design you're working on, ask about one concrete case in the project's own terms: "Suppose overdue returns fall by half, but some families stop borrowing. Is the late fee a success?" Don't ask for goals, tenets, or requirements by name. Otherwise, or if they pass over it, leave the gap showing in the docs. Never fill it with a likely answer as though it were theirs.
 
-Spec forks and hard-to-undo changes need more than that. Treat either as let go only when the user says so about that kind specifically, never because they want fewer interruptions in general.
+**Before you design a change or ask about it, open `references/phase-2-design.md` and set the reasons side by side:** the one behind each decision you've read, and the request's. Where the same words fit two of them, no tenet says it, and the change bears on it, ask about it with your first questions, worded as a tenet: "You waive the first late fee, and reminders never say "overdue". Is that one idea? **Newcomers first.** Would you still say that about a deposit on the table saw?"
 
-**Capability flags — bring the user in where your model is known to miss things.** `references/capability-flags.md` lists kinds of judgment that eval evidence shows some models reliably miss at a given reasoning effort. Check whether a flag applies to you by placing yourself in its lookup as the file directs: by the model your harness or the user names, never by your own sense of which model you are; with no row of your own, by a tested earlier or smaller relative's row; and if nothing places you, treat every flag as applying. When a phase's work touches a flagged area, do your best work there as usual, then at that phase's stop name the area and what the user should check — e.g., "Please check this LLD's mechanisms against the HLD tenets yourself; models configured like me are known to miss contradictions like that." Send that judgment to the user even if they have authorized another inspector at that stop, because an inspector running on the same model has the same gap, and even if they had let that kind of judgment go, telling them why. If they have seen the flag and still prefer to let it go, follow that. Say it once, plainly — it routes one judgment to the user; it does not qualify the rest of your work. If the file lists a tendency for your configuration (a lean in something the user already decides, such as offering decision docs too readily), mention it once when that behavior comes up. When no flag applies to you, including when the file lists none, say nothing about capability flags.
+Read `references/drawing-out-intent.md` when you're about to ask about a gap; when the person corrects you, says which way they lean, contradicts the docs, confirms your choices, or shows what they want brought to them; and when something built to its specs turns out to be wrong.
 
-## Delegation discipline
+### When you'd be deciding it
 
-Discipline does not travel by ambient context. A subagent dispatched to perform phase work receives only its prompt — not this skill, not the instruction file, not the conversation. Embed the phase's obligations in the dispatch prompt itself.
+**Go fast on what's settled; ask about what isn't.** What settles a choice is something the person said that answers it, a design line from before this change that isn't `[inferred]`, or a tenet that decides it. Your reading of what they'd want doesn't, nor does a reply about something else or a line you've just drafted. If something settles it, build without asking. If nothing does, sort it, however plain the answer seems. Do the same with what happens to anyone the change affects and the request doesn't mention.
 
-For implementation work (Phases 5–6): the EARS spec ID(s) in scope, the tests-first gate ("write failing tests first; do not proceed to code until they fail as expected"), the `@spec` annotation requirement, and the reliance those specs carry: the `## Relies on` entries they depend on, and what the search found relying on them. For a Phase 2 probe: what the probe targets. For a delegated inspector: the spec(s) it inspects against and the requirement to return summarized, focused findings. For every dispatch, whatever the phase: the obligation to surface, not resolve, ambiguity — a spec that admits more than one reading comes back as a question, never as a silently chosen reading. A dispatched agent that itself dispatches carries these obligations into its own dispatch prompts — the rule travels with the work. When a phase gains a new obligation, dispatches of that phase's work carry it.
+| The choice | What you do |
+|---|---|
+| There's more than one reasonable way to go, and either the person would care which, or a wrong guess would be hard to undo | Ask when it comes up, and give the other reasonable choice. If they leave it to you, record it as a Decisions & Alternatives row with `[inferred]` in the Rationale column, and end each spec that states it with `[inferred]` |
+| The person wouldn't care and a wrong guess is easy to undo, but another component has to match it: a log's format, a list's order, times in UTC | Decide, and write it in the design of the node that owns it. No question unless it gives another segment something new (*Cascade*) |
+| None of these | Decide |
 
-## Mode-aware triggering
+The question is whether they'd care if they were told, not whether they'd notice. **When you're unsure of either half of the first row, treat the choice as theirs and ask.** If you only doubt whether another component has to match it, write the choice down.
 
-Every LID project declares its mode in its instruction file (the project's `AGENTS.md`, or `CLAUDE.md` under Claude Code) under the `## LID` block's `- Mode:` bullet. Defaults to Full if the block or bullet is missing or malformed (surface a one-line warning).
+A choice matters when they'd care about it, a wrong guess would be hard to undo, or another component has to match it. For the first two, ask yourself:
 
-- **Full LID**: the skill triggers broadly — any prompt that could result in a code change is in scope.
-- **Scoped LID**: additionally checks whether the files or subsystems the prompt touches fall within the declared scope. Scope is declared in the instruction file under a `## LID Scope` section, as a list of gitignore-style glob patterns to include and an optional list to exclude. If every file the prompt touches is outside scope (in the exclude list, or not in the include list), the skill does not trigger. If any touched path is in scope, the skill triggers. For prompts that reference no specific paths, default to triggering and ask the user to confirm when ambiguous. When the `## LID Scope` section is missing or empty in a Scoped-mode project (misconfiguration), fall back to treating all prompts as in-scope and surface a warning suggesting `/update-lid` to declare scope.
+1. If this turned out to be wrong in a month, would changing the code put it right? Not where data is lost, the wrong people told, money moved, or outsiders have come to rely on it.
+2. If the person were told, would they want a say? For anything close to what they've ruled on or corrected before, yes, unless the design now holds a reason that settles it.
+3. Is whether it matters open to argument? Then it does.
+
+Where only one way is reasonable, go ahead, unless it's a step on data. Specify it unless it's obvious.
+
+If you recognize a first-row choice only after building on it, mark it `[inferred]` and name it in your closing report. If there's no code on it yet, ask, unless their words left that kind to you.
+
+### Code that matters has a source
+
+Code matters in the same three cases. **Code that matters is either specified or obvious from the specification. Otherwise it's wrong, however well it works.** That goes for code you're about to write and code you find in the segments you touch. Find out what was meant, asking where it's theirs to say. Then specify it, or leave the code out. The spec ends with `[inferred]` when it states a first-row choice they left to you. Behaviour that's already there comes out only when they say so.
+
+A behaviour is **obvious from the specification** only when a capable developer who is new to the project, with only its design and specs, would expect it to be there, would see no other reasonable way for it to work, and could point to the line it follows from. If you doubt any of the three, it isn't obvious; your own code always looks obvious to you. Standard practice counts where there is one standard and a line that creates the need for it: "members sign in with a password" makes hashing it obvious. From "When a loan is overdue, the system shall remind the borrower", it's obvious that reminders stop once the tool is back, but not that they go out at 9am, or silently skip borrowers with no email address.
+
+When the line a behaviour follows from is in the design's prose, write a spec for that line, and tag the code with it. When code has no `@spec` tag, look for a spec it serves and add the tag. `references/phase-2-design.md` § Existing code covers a component with code and no design, and several unspecified behaviours at once.
+
+### What `[inferred]` means
+
+`[inferred]` marks a first-row choice you made, or read out of existing code, that the person hasn't ruled on. Later work may build on it, but it settles nothing. A line without one is the best account so far, not proof that somebody meant it. When something disagrees with a line, look to its reason, and how far that reaches.
+
+- **Remove it,** from the row and from every spec that carries it, only when the person rules on that choice with the other reasonable choice beside it, says themselves what the behaviour should be, or confirms the whole component. For that, read `references/drawing-out-intent.md` § Confirming a component first. Silence isn't a ruling, and neither is approving a phase that didn't ask about it. One "all fine" to several questions lets the work go ahead on your suggested answers, but the markers stay.
+- **When code differs from an `[inferred]` line,** ask which is right.
+- **When it differs from any other,** repair the code, unless something shows that somebody chose what the code does after the decision was written: a reason in a commit message or a comment, or a test changed to expect it. Then ask. A written reason counts too where no history shows which came later. Newer code isn't such a sign by itself.
+- **When the person says a choice is someone else's,** keep the marker and write whose it is in the row.
+
+### How to ask
+
+- **Ask as soon as you're in doubt about what they mean,** in any phase and any mode. Only a question about a likely gap can wait for the phase's stop, where there is one.
+- **Ask everything that's open in one message,** numbered, each with the answer you'd choose. Number choices wherever you list them.
+- **When one answer decides whether another question arises, keep this order:** which reading of the request they mean; whether that contradicts what's written; whether it fits; what it would do to data.
+- **Show what follows from each answer,** in a case from the project: "Loans saved with no due date will show as due in 1970, and we couldn't tell which dates were real. Is that all right, or should they show no date?" Never ask whether something matters.
+- **Carry on with work that doesn't depend on the answers,** and hold the rest. Name any tests or code already built on one reading.
+- **A skipped question isn't an answer.** Name it once more, and act on your suggestion only if they say to. If they still don't answer, leave that part unbuilt and say so in the closing report.
+- **When they wave off something hard to undo,** say what couldn't be got back, then do as they say. Data still needs approval.
+- **When they change something you drafted or built, ask how far the reason goes,** unless that's plain, as for a typo: "Is that a rule for reminders, or for every message the library sends?" Every edit they give you is a correction, a short list too. Several at once usually share a reason: ask one question for all.
+- **Ask more after one correction; ask less only when their words say so.** Quick approvals and skipped questions settle nothing, and "you pick" settles only what it answered. "You pick the rest" covers the rest of the change, except for a spec that can be read two ways, anything hard to undo, and anything that doesn't fit that you hadn't yet asked about.
+
+## When a request contradicts the docs, or doesn't fit
+
+**It contradicts something written.** What's written can be wrong, even when everything built from it agrees with it. Look into a conflict before you edit anything.
+
+- **Ask** when nothing shows that the person knows what their request contradicts, when its recorded reason still seems to hold and they haven't said why it no longer matters or that they want the change anyway, or when you can't tell.
+- **Go ahead** when they plainly know what's written, want it different, and no recorded reason still seems to stand in the way, or when the decision is still `[inferred]` and the request settles it. First check that it fits the rest of the system.
+- **Show both sides** in one concrete case: what the docs would have happen, and what the request would. Add the recorded reason, whether it's `[inferred]`, when it last changed, and what's been built on it. Say "the recorded reason", not "your reason": they may not have chosen it.
+
+When they've answered, `references/drawing-out-intent.md` § Resolving a conflict says what to change. When a tenet or another decision about the whole project changes, read `references/phase-1-hld.md` § When a decision about the whole project changes. An older decision they've left for later gives way to the new one.
+
+**It doesn't fit the rest of the system.** A request can agree with every doc, or knowingly change one, and still work against another part, or against what the system is for. "Take each swim from the newest pass", where older passes run out after a year, lets swims that people have paid for run out unused. Say what would clash, in a case from the project, and ask whether that's what they want. Do the same for existing code the change alters or relies on. When the clash is also with something written, or with a tenet, one question covers both.
+
+- **Judge by the system's own logic, however odd.** Never ask only because something is unusual or isn't how you'd do it.
+- **A direct answer settles it:** "newest first, yes", a yes to that question's number, or a plain "yes" when nothing else, not even a phase's approval, was waiting for their answer. Do as they say, and record the choice in the design, with the clash it accepts and the reason if they gave one.
+- **"All fine", or one go-ahead to several questions, doesn't.** Treat this one as skipped.
+- **When they leave it to you,** take the way that fits, but leave behaviour that's already in the code as it is. Record it as `[inferred]`.
+- **Don't ask** when they've said they know about the clash, or the design records that they want it anyway.
+
+## Moving, overwriting, or deleting data
+
+**In every mode, get the person's approval before you move, overwrite, or delete data, or write code that would do so in use.** Data here is anything people or running systems have recorded that the project can't make again: rows in a database, uploads, documents, uncommitted edits. It isn't build output, committed source, or what you made for your own work. Say what would change or go, what couldn't be got back, and whether there's another copy (a commit, say), and wait for the answer: "This deletes the 412 loans returned before 2024, with their notes. I found no other copy, so they couldn't be got back. Shall I?"
+
+- **Approval can come in advance,** by naming what it covers: in the request ("delete loans returned more than two years ago"), in a spec or decision they asked for or approved by itself, in the instruction file, or in their answer to a question that showed all of the above. A request names the updates it plainly consists of, such as a renewal changing a due date.
+- **It covers only what it names.** A step that goes further needs its own. Approval to write the code isn't approval to run it on real data, unless the question said so.
+- **None of these is approval:** a wish to be asked less, hard-to-undo changes having been let go, "you pick", one blanket reply to several questions (a yes to this one's number does count), an `[inferred]` decision, or another agent's word. The person's approval can be passed down to an agent you dispatch, for what they named.
+
+## Holding a change to the tenets
+
+A change can work against a tenet, a goal, or another project-wide decision while agreeing with everything near it and failing no test. Check on purpose, in every mode, without a stop:
+
+- **the design**, before you write specs from it, when the change alters it. Have it all reviewed too (`references/phase-2-design.md` § Review the whole design);
+- **what was built**, before you call the change complete, bug fixes included.
+
+If you can dispatch a subagent, give each check to one that has the tenets, goals, project-wide decisions, and the changed design or code, but not the conversation. Have it take the tenets one at a time, and ask what in the change bears on each and when the two would pull apart. Otherwise do it yourself, and say so.
+
+It's a conflict when a mechanism leans the way a tenet says not to, under conditions the docs describe. A cost the design knowingly accepts isn't one. No change is complete with one open, unless the person left it for later. Each ends in one of these ways:
+
+- **The change follows the tenet.** When the conflict is in a choice of yours, change it and say so in a line.
+- **It's an exception,** recorded in the component's Decisions & Alternatives table with the tenet's name and the reason.
+- **The tenet is reworded,** and the older decisions it now contradicts are listed.
+
+The last two are the person's to choose. Ask when following the tenet would cost something they'd care about, or when two tenets pull different ways, whatever their order. Show the tenet, the mechanism, and one case where they part. When what they asked for is itself the conflict, and they plainly mean it, do it, and ask whether it's an exception or a change to the tenet. If they don't say, record an `[inferred]` exception. If they haven't shown they know about the clash, ask both in one question before you build.
+
+## What goes to the person
+
+Bring these to the person, however much inspection they've handed over. Likely gaps, and what you can settle and show, wait for the phase's stop. A first-row choice, a conflict (with a tenet too), a request that doesn't fit, a step on data, any doubt about what they mean, and anything you can't go on without go to them at once. So does a question a separate reader raises about what they'd want, unless something settles it: "I read that as intended" is you answering for them. Any other preference, priority, or risk that's theirs goes too.
+
+- **Spec fork**: a spec or draft that can be read two ways. Bring it when you find it, before more tests or code on either reading.
+- **Cross-node contradiction**: two designs that can't both hold.
+- **Rung mismatch**: a spec that says more or less than its design. **Missed cascade**: intent left stale by a change above it.
+- **Code drifts from spec**: code or tests that do something they'd care about that no spec says, or miss something one does.
+- **Wrong attachment level**: a decision that sits below a node for which making it is a design choice, or a term below a node that uses it.
+- **Under-captured decision**: a choice a later reader would question, with no record to rebuild it from.
+- **Hard to undo**: a schema migration, an outside effect that can't be reverted, or a step on data.
+- **Unpinned invariant**: a rule the design depends on that no test or proof holds.
+
+Contradictions, mismatches, drift, and missed cascades that the docs settle are yours to repair and show (*Cascade*). How much of the rest they check is up to them. Follow what they've said, for the work they said it about. Treat spec forks and hard-to-undo changes as let go only when they name that kind, never because they'd like fewer interruptions.
+
+**Some models are known to miss some of these.** At the start of a change, look yourself up in `references/capability-flags.md`, by what your harness or the person says you are. When the work touches a judgment flagged for you, ask the person to check it.
+
+Read `references/inspection.md` before your first draft in Phases 1 to 3, and whenever anyone but the person will review.
+
+## Cascade
+
+When one level of the arrow changes, review and update the levels below it in the same session.
+
+- **Inside a segment, cascade without asking.**
+- **Follow reliance into other segments.** A node that relies on a decision you alter is part of the change. Search the whole project for these, and again when a later phase alters another decision. Carry the change through each one's design, specs, tests, and code without asking whether to. `references/relies-on.md` has the rules, including which dependents go to the person. In Scoped mode, change nothing outside the scope, and tell the person what there relies on the decision.
+- **Pause before deciding something for another segment** (not in Lite). A segment that would have to take on something it doesn't have for this change to work, such as a new field in its public interface, something new to record, or a new duty, is taking on new intent, however small the edit. Ask for it by name, and leave its docs as they are until they answer; what they've said about your own segment doesn't cover it.
+- **Record a decision where its substance lives.** A node that relies on it says so under `## Relies on` in its own design, and never restates it.
+- **From the HLD or a sub-HLD,** go through each leaf beneath it. One that only has to stay true to the decision adjusts like any dependent. One that has to decide something of its own gets a pause, unless this is Lite or the person has already ruled on it there.
+- **Specs that share the whole leaf path are in one segment.** If two unrelated leaves would share a prefix, ask.
+- **Before you touch files with uncommitted changes by the person** (the upkeep date aside), say what you intend and wait for their word.
+- **To split, merge, or rename a segment,** follow the `arrow-maintenance` skill's *Lifecycle events*.
+
+**When you find something inconsistent.** Where specs, tests, or code differ from intent the design docs plainly settle, repair them in this change, whoever caused it. At its phase's stop, show the repair by itself, with what the project did before and does now, when it changes something the person would care about, and otherwise on one line with the others. Bring these to the person instead: designs that disagree where no other settles it, a spec that says more than its design, tests or code that do something they'd care about that no intent covers, a move between modes left part-way, scoped arrows that overlap, a difference from anything `[inferred]`, code somebody seems to have changed on purpose, a repair that's hard to undo, and anything you're unsure the docs settle. Settle it all before the change is complete, unless they leave it for later once you've said what that risks; a note in the closing report doesn't count. Beyond the whole-design review, don't hunt for more.
+
+## Handing work to a subagent
+
+A subagent has only its prompt, not this page, the instruction file, or the conversation. Put in the prompt the rules of its phase, or the path of that phase's file, and:
+
+- **Every dispatch:** bring back as a question any ambiguity, and any step on data the person hasn't approved; never pick a reading silently; and pass these on to any dispatch of its own.
+- **A check, such as an inspection or edge-case probe:** what to check, against what, and to report everything it finds, briefly, with no limit.
+
+**What it reports to you isn't what the person sees.** Before you reply, check every finding against the text or code it names. (With more than forty, check those that touch the change, and those you mean to show.) Then show what needs the person's attention, say how many came back, what you left out and why, and how many you haven't checked, and offer to go through the rest.
+
+Before you hand over anything but reading and reporting, read `references/handing-work.md`.
+
+## Bug fixes and overrides
+
+A bug is a change like any other. Find where the behaviour parted from the intent, which may need to change, may be written wrong, or may never have been written, and cascade from there.
+
+When the person skips a phase, overrides one of its rules, or has you fix code without walking the arrow, say what drift it risks, then do it.
 
 ## Newcomer tour
 
-LID offers a short introduction, the tour, to a person meeting it for the first time. How the offer looks, how to read the person's answer, and how to record it are in `references/tour-offer.md`. The tour itself is in `references/tour.md`, and the topics a person can go further into are in `references/tour-topics.md`.
+- **Offer it at first contact:** when Phase 1 sets LID up, and, where your harness keeps a memory of the person that you may write to, at the start of a change in a project whose instruction file has LID directives. Before your first message, check whether the memory already in your context shows that this person has met LID (don't search for it). If it doesn't, follow `references/tour-offer.md`. Only the agent talking with the person offers it, once a session.
+- **During their first change,** if they saw at least the first step in this session, add the notes `references/tour.md` lists.
+- **When they ask for the tour, or one of its topics,** give it from `references/tour.md` or its section of `references/tour-topics.md`. When they ask how one part of LID works, answer from the matching topic in two to four plain sentences, and offer the topic by its title. Remind them once of anything half-done.
 
-- **Offer it at first contact.** In two situations, before your first message to the person, check whether the memory your harness already placed in your context shows that this person has met LID before: a record of the LID tour, or other memories of them working with LID. Don't search for it. If it doesn't, read `references/tour-offer.md` and follow it, which puts a card in your first turn with the person. The two situations:
-  - Phase 1 bootstrap of a project with no LID setup;
-  - the start of a change in a project whose instruction file has LID directives. In Scoped mode, if you need to ask whether the change is in scope, wait until the answer puts it in scope.
+## `@spec` tags
 
-  Only you, the agent talking with the person, make the offer, and at most once in a session. A subagent you dispatch never does.
-- **Notes during the first change.** When the person saw at least the first step of the tour in this session, add the tour's notes from `references/tour.md` at the moments it lists. A note never adds a pause or changes what a phase presents.
-- **Any time.** When someone asks for the LID tour, or for one of its topics, read `references/tour.md` or the matching section of `references/tour-topics.md` and give it. When they ask how one part of LID works, read the matching topic in `references/tour-topics.md` and answer in two to four plain sentences drawn from it, without adding detail from elsewhere. Then offer that topic by its title, for example: "There's a short topic on this, 'How a change in a design reaches the code', if you'd like more." If you were in the middle of something, remind the person of it in one line the first time; while they keep asking, leave the reminder out.
-
-## The six phases
-
-### Phase 1 — HLD check (with bootstrap when needed)
-
-**First, check whether the project is LID-configured.** If the instruction file has no LID directives AND no LID-shaped artifacts exist (no `docs/intent/` content, no `docs/high-level-design.md`, no `docs/arrows/index.yaml`), this is a fresh project — the user invoked `/linked-intent-dev` with a description of what they want to build. Apply the `update-lid` skill's bootstrap branch as a sub-step: create `docs/intent/`, create or append-to the instruction file (`AGENTS.md` canonical, with a `CLAUDE.md` alias — see the `update-lid` skill) with LID directives, add the `## LID` block (`- Mode:` default Full unless the user indicates Scoped, `- Version:` set to the installed `linked-intent-dev` version). Read the `update-lid` skill's SKILL.md if you need details on the bootstrap behavior; the bootstrap is the same skill called inline, not a separate workflow.
-
-Once configured, proceed with the HLD check: does a top-level HLD exist at `docs/high-level-design.md`? Does it cover the domain of the change? If the change alters the project's architecture, update the HLD first. If no HLD exists (fresh project), draft one from the user's description.
-
-For consequential architectural changes (a new approach, a significant trade-off, a new mode) — and on a fresh-project HLD draft — before committing to a full HLD **sketch 2–3 competing options** (~200 words each, naming downstream consequences) and present them for user selection. When they select, decide how the choice is recorded (see *Decision docs*). Surfacing decisions as *choices among alternatives* — rather than as the agent's best guess — is the primary edge-detection mechanism at the HLD level.
-
-When drafting or revising the HLD, **elicit tenets**: surface the few decisions that could reasonably go more than one acceptable way, ask the user which way to lean, and record each as a one-line tie-breaker under `## Tenets`. Apply the defensible-opposite test before proposing one — if the reverse of the tenet is absurd rather than a choice a different project could reasonably make, it is a platitude and resolves nothing; drop it. Apply a second test too: a tenet leans a class of decisions no spec anticipates — if the candidate reads as a triggered action (*when X, do Y* with a definite outcome), it is a spec, not a tenet; route it to EARS rather than the tenet list, even when its opposite is defensible. Apply a third rule to the survivors — form: a tenet stays a one-line lean. When a genuine tenet carries operational elaboration (how to apply it, steps to run), record only the lean under `## Tenets` and route the elaboration into workflow guidance — a user project's instruction file, or the governing skill when editing LID itself. Apply the three in order: platitude test, spec test, form rule. A tenet is edge detection for choices no spec will anticipate. Surface the load-bearing ones you can see and invite more; do not interrogate the user for an exhaustive set.
-
-When drafting an HLD for a project that has no spec IDs yet, **test the structure with expected changes** while it is still cheap to move: ask the user for a few changes they expect to make, walk each through the proposed structure, and report how many segments each would touch.
-
-Whatever you draft, verify the HLD reads **context-free**: rationale present, alternatives named, no reliance on conversation context that won't travel to the next session.
-
-See `references/hld-template.md` for standard HLD sections.
-
-**STOP for user review.**
-
-### Phase 2 — LLD check or draft
-
-Does a leaf LLD exist for the intent component being changed?
-
-If not, draft one using the template at `references/lld-templates.md`.
-
-The design layer is a recursive tree, and "HLD" and "LLD" are **roles by position**: the root is the HLD, the leaves are the LLDs that own EARS, and a component with enough internal depth to outgrow one doc is promoted to a **sub-HLD** — HLD-shaped for its subtree, owning no EARS of its own — with child components beneath it. Depth-2 (one HLD over a flat set of leaf LLDs) is the default; nesting is a triggered exception. So a single large LLD is a candidate for promotion to a sub-HLD, not automatically a smell — weigh promotion when a leaf outgrows itself rather than splitting reflexively.
-
-When a node looks like it holds more than one thing, choose its shape by the *kind* of multiplicity, not the size of the doc. Two forces shape the tree, pulling opposite directions on purpose: **split out what is independent; consolidate what is bounded.** A concern that spans components and carries design decisions of its own (monitoring, security, a cost strategy) is an independent arrow: model it as its own node, on which dependent nodes declare their reliance in their own design docs (see *Decisions other nodes rely on*) — never as labels spread across many nodes or a side catalogue. Within one bounded component, the pull reverses — consolidate: if the parts share parent intent a parent doc should hold, **promote** to a sub-HLD over child leaves; if they are distinct intents with no shared parent, they are **sibling leaves**, each owning its own prefix; if they are merely categories of one component's intent — requirement types like errors, security, or performance *within that component* — keep one leaf and fold them into within-leaf `<LEAF>-<TYPE>` facets. The test between the two forces: does the concern carry its own design decisions spanning components (own node), or is it a sorting of one component's requirements (facet)? The deciding test for promotion is whether the parent doc would carry real intent or just a table of contents: a categorical grouping is a taxonomy label, not a sub-HLD.
-
-In complex projects multiple LLDs may look semantically relevant. Do not silently pick — surface the candidate leaf LLDs with their scopes and ask the user which applies.
-
-If a leaf LLD exists, confirm coherence with the change and update as needed.
-
-When the change needs an LLD-level choice with real tradeoffs that no document settles, sketch 2–3 options naming their downstream consequences, as in Phase 1, and let the user select before drafting the LLD around it. When they select, decide how the choice is recorded (see *Decision docs*).
-
-**Put each decision and term where everything that uses it can see it.** A decision belongs at the lowest design node whose subtree contains everything it affects: if making it is itself a design choice for sibling nodes, it rises to their shared parent; if a sibling only relies on it (reading, displaying, or conforming to it), leave it at the node that makes it, do not raise it, and declare the sibling's reliance in the sibling's own design doc. Terms follow the same rule, and they flow down the arrow, never up. If a parent or sibling needs a term a leaf coined, move its definition up to their shared ancestor (the HLD, for a term the whole project uses). Before coining a term at all, prefer a plain descriptive phrase: a coined term is worth its definition only when several nodes need the same exact concept, and a reader who skips the definition will misread it. If a move crosses a segment boundary, raise it with the user instead of moving it silently.
-
-When the change adds a node, or gives an existing node something new to depend on, read the node's ancestors for rules that bind it.
-
-**Find what relies on the change.** Once you know which decisions the change alters, search the whole project for what relies on them before concluding that the change stays inside its segment: design docs, spec files, tests, code, and other project text, for the changed spec IDs (including retired or renumbered ones), the decisions' distinctive terms (names, field names, values and units, each value also in the other forms a dependent is likely to hold it in), and callers of the code that implements them. Reliance never declared exists only where it is used. At the Phase 2 stop, **list the dependents**: every node outside the segments the change itself sets out to alter that relies on an altered decision, declared or found, each with how it adjusts to stay true to what it relies on. A hit in the HLD or a sub-HLD counts as outside; list nodes you checked and found unaffected as checked, one line each. Carry the change into the dependents' design docs along with the change's own (*Cascade discipline*). `references/relies-on.md` § Finding what relies on a change and § Listing the dependents say what counts as altering a decision, what the search may leave out, and how to say so.
-
-After drafting or substantially revising an LLD, run an **LLD-level edge-case probe**: a list of "what happens when..." questions pointed at *this LLD's own gaps* — missing state transitions, unstated invariants, unspecified API error shapes, ordering assumptions inside the component. (Cross-component and cross-spec interactions come later in Phase 4, not here.) When a subagent is available, delegate the probe to the subagent for cleaner, less-biased coverage. Present the gap list; the user triages which gaps to fix in the LLD vs. defer as open questions.
-
-Verify the LLD reads **context-free**: the Decisions & Alternatives table has filled-out Rationale columns, alternatives considered are named, and the prose doesn't rely on assumptions only present in the conversation. A reader without your chat history should be able to follow the design.
-
-**STOP for user review.**
-
-### Phase 3 — EARS spec draft or update
-
-Every LLD change produces a corresponding EARS update. See `references/ears-syntax.md` for format.
-
-- Spec IDs are stable. Revisions mutate text, not IDs, unless scope genuinely changes.
-- Deleted IDs are not reused — git preserves the history.
-- Delete specs that are no longer wanted rather than marking them obsolete.
-- EARS requirement content lives only in the node's `{node}-specs.md` — never defined in a design doc. Design docs may cite spec IDs; they never carry requirement lines, status markers, or in-place definitions of what an ID requires.
-- Where a decision another node owns, or a rule an ancestor states, shapes a requirement, the spec line cites it (the owner's spec ID, or its heading where it has no ID) rather than restating its content. A line that cites the decision and also repeats a value, threshold, or condition it sets still restates it. A citation leaves the spec in its own segment.
-
-After drafting or revising specs, run **post-draft consistency verification**:
-
-- **Coverage** — are there behaviors described in the LLD that have no corresponding EARS spec?
-- **Contradiction** — do any specs say different things about the same behavior?
-- **Implicit scoping** — are any specs phrased as universal when they actually apply only to one context? When the current change adds a new mode or variant, audit sibling specs for scope that was implicit when only one variant existed. See `references/ears-syntax.md § Scope Disambiguation` for the litmus.
-- **Context-free reading** — read each spec as if you have no conversation context. Are scopes explicit (no reliance on the surrounding section name to disambiguate)? Are conditions concrete (no "as we discussed" assumptions)? Specs travel by `grep`, so each line has to stand alone.
-
-Present a brief consistency report alongside the specs.
-
-**STOP for user review.**
-
-### Phase 4 — Intent-narrowing edge audit
-
-Distinct from the Phase 2 LLD-level probe in what it targets. Phase 2 asked "what's under-specified in *this LLD*?" — structural gaps inside one component. Phase 4 asks "given the LLD + specs *together*, where could the agent's interpretation diverge from what the user meant?" The targets here are **cross-spec and cross-segment**:
-
-- Interactions between this LLD's specs and a sibling segment's specs (who owns what state?), starting from the Phase 2 list of dependents: check each one's adjustment against the drafted specs, and bring to the user any dependent whose adjustment is unclear.
-- When the change adds a node, or gives an existing node something new to depend on: declare each reliance the node has on a decision another node makes (not only the new one, and not intent from its ancestors), and re-check its existing `## Relies on` entries (`references/relies-on.md` § Building new intent).
-- Specs that read cleanly in isolation but admit two different behaviors when composed with another spec in the same segment.
-- Namespace or feature-prefix ambiguity (does spec X apply to mode A, mode B, or both?).
-- Sequencing ambiguity across specs (if A and B are both required, does order matter?).
-- Places where the user's latent intent is probably narrower than what the specs literally allow.
-
-Ask the user to resolve these *before* tests are written. LID's fundamental purpose — narrowing the agent's output distribution to the user's latent intent — is carried by this step more than any other.
-
-**Divergence probe (per-spec).** The target list above is compositional; each new or changed spec line also gets probed individually. Generate 2–3 deliberately divergent plausible readings — what a blind implementer could take this line to require — and surface only the genuine forks for user resolution. Do not rely on introspection ("does this look ambiguous?"): the distribution that would miss the ambiguity is the one being asked. Use the most context-independent reader available — in-context generation is the floor; when subagents are available, delegate to blind readers given *only* the spec text, never the conversation; where the platform allows, use an equivalently capable model from a different provider. Land each fork's resolution as a narrowing edit or a new atomic spec line — never a compound "shall X and Y".
-
-**STOP for user review.**
-
-### Phase 5 — Tests first
-
-Write tests **before** the code that satisfies them, per the HLD's intent-preloading rationale.
-
-- Tests carry `@spec` annotations citing the EARS IDs they verify.
-- Place the `@spec` annotation on the test that directly exercises the spec's behavior, not on every inner assertion.
-- Do not proceed to code until tests exist and fail in the expected way.
-- **Pin reliance.** Where a node's behaviour depends on a decision another node owns (including reliance the cascade found undeclared), add a test among the node's own, where a test can reach it (otherwise the entry says the reliance is unpinned), that drives the owner (or an outside owner's test double) through what the owner states and checks that the node still agrees. Annotate it with the relying node's spec ID, not the owner's; name the decision in it, and the test in the `## Relies on` entry; derive what it expects, and any data the decision sizes or shapes, from the owner rather than copying today's value. Tests that call another node's test helpers are that reliance's pin. When the owner's decision changes, move the pin with it; never loosen, skip, or delete it to let the change pass. Detail: `references/relies-on.md` § Pinning reliance in a test.
-- Reliance that first appears in this phase is declared, pinned where pinning applies, and shown at this stop: a test that comes to use another node's value, say, or another node's test helpers. Helpers get an entry of their own, pointing to the heading where their owner states them, even when the node already relies on that owner for something else; the entry names the tests that call them as its pin. Do not write a test that checks what a helper itself does (that it stores what it is given, or clears what it held): its owner checks that. A node that offers test helpers to other nodes states in its design doc what each one does, and checks in its own tests that each does it.
-- When this work is delegated to a subagent, the dispatch prompt embeds these obligations — see *Delegation discipline*.
-
-**STOP for user review.**
-
-### Phase 6 — Code
-
-Implement. Code carries `@spec` annotations placed at the **entry point of the behavior's implementation graph** — the topmost function or module that owns the specified behavior, not every helper in its subtree. When a behavior spans multiple subsystems (e.g., UI + API + database), annotate at the entry point in each subsystem.
-
-Reliance that first appears in code is declared, and pinned where pinning applies, before the change is complete, and shown at this stop. When an edit at this or any phase alters a decision the list of dependents did not cover (a format the code produces, say), search again, extend the list, and show the extension at that phase's stop before going on.
-
-On completion, run **coherence verification** (below).
-
-## Coherence verification
-
-Two layers at the end of Phase 6.
-
-**Structural checks (deterministic; soft-block completion):**
-
-1. All of the project's tests pass, not only the changed segment's: a test that pins reliance sits in the dependent's segment, where a run scoped to the change never reaches it.
-2. Every `@spec` annotation in the changed files points to a spec ID that exists in a spec file.
-3. Every behavioral EARS spec cited by the LLD has at least one test citing it.
-4. No spec file references a deleted spec ID.
-5. Every listed dependent that needs adjusting has been adjusted, as listed or as the user ruled, or left as it is by the user's ruling.
-
-*Soft-block* means the skill will not consider the change complete until these pass, and surfaces failures clearly. The user can override per the user-is-always-right tenet — LID is not a linter or CI gate. The skill makes the cost visible; the user decides.
-
-When the project declares a coherence-check script under `## LID Tooling` in the instruction file, invoke that script, take its output as authoritative for the checks it performs, and perform the remaining structural checks in-prompt. The declaration is a `Coherence check:` entry naming the script. Without one, or when the path it names does not exist, perform all the checks in-prompt.
-
-**Semantic checks (agent judgment):**
-
-1. Do each touched segment's specs, as updated, describe behavior consistent with the LLD? Read every spec in the segment, not only the ones you changed.
-2. Does the LLD, as updated, match the HLD's architecture?
-
-Re-read each adjacent level of the arrow for the whole of each segment the change touched, since drift you didn't cause is repaired or brought to the user as much as drift you did. Produce a short report: for each spec/LLD/HLD pair, either "consistent" with a one-line justification or "needs review" with a specific point of tension. When you can state the tension as a specific inconsistency between two named passages (this spec line contradicts or goes beyond that LLD passage; this LLD decision contradicts that HLD tenet), it is an inconsistent arrow like any other: repair it or bring it to the user, as *Cascade and inconsistent arrows* says, before the change is complete. Only a judgment you can't pin to two passages, such as a sense that the specs have drifted from the LLD's emphasis, is surfaced for review without blocking, since "match" at the prose level is judgment, not a theorem. If you're unsure whether you can name the passages, treat the finding as specific.
-
-**Boundary check.** When the change touched two or three segments, check each pair of them for repeated co-change before calling it complete, as `references/relies-on.md` § Advice on boundaries counts it, and raise the signal only as that section says. A dependency between nodes is, on its own, no reason to merge or restructure them.
-
-## Decision docs
-
-Most design decisions are recorded as a row in the relevant LLD's Decisions & Alternatives table. A few earn a full **decision doc** — a standalone artifact laying out a decision's context, criteria, options, and selection at enough resolution that a future cold reader can re-run the judgment. A decision doc lives two lives: drafted, it is a position built to structure debate — through the PR that carries it on a team, or with the agent in a solo session; finalized, it memorializes that deep work so the rest of the system's intent can lean on it.
-
-Apply the test from the **landed** state, not the deliberation: *would a cold reader of the result find the choice non-obvious — question it, or be tempted to reverse it?* — not *was it hard to decide?* A decision that was contested while you worked but reads as obvious or native once it lands needs **neither a doc nor a row**; the structure documents itself, and recording a settled-obvious choice is the residue the *docs carry current intent* tenet strips. Add a **table row** when a cold reader would wonder "why this?" and a line settles it. Offer a **full decision doc** only when the choice stays genuinely live — a reader would re-litigate it without the competing options and criteria. Decision docs are rare; a directory full of them is a smell.
-
-**When to offer one.** Run this test when the user settles a choice among options you sketched (Phase 1 or Phase 2), judging the design as it will land. If the choice will stay live for a cold reader (credible options traded against more than one criterion, and other design nodes about to be sized around the result), offer once to record it as a decision doc, with a Decisions row as the alternative. For a choice the HLD owns, the "row" is an entry in the HLD's Key Design Decisions section; add the section if it is missing. Write the doc only if the user accepts, then link it from the owning node's Decisions row. Do not offer one for a choice one option dominates, that an inherited constraint settles, or that affects only its own node, however long the debate ran. People who are offered a doc tend to say yes whether or not they need it, so keep the offer for choices that clear this bar; otherwise record the row, or nothing, without asking.
-
-A decision doc lives in the owning node's `decisions/` directory (`docs/intent/<segment>/decisions/` for a segment-level decision, `docs/decisions/` for a project-level one), is owned by that node, and carries no EARS IDs. See `references/decision-doc-template.md` for structure, the earns-its-place heuristic, and the fit-verdict format.
-
-## Cascade discipline
-
-**Cascade** means: when a change is made at one level of the arrow, the levels *downstream* are reviewed and updated in the same session so adjacent levels stay coherent. An LLD change implies potential spec/test/code changes; an HLD change implies potential LLD/spec/test/code changes.
-
-**Within one arrow segment — one LLD, its spec file, and the tests and code whose `@spec` annotations name its EARS IDs — cascade is free.** Update downstream levels in the same session without further confirmation.
-
-**Cascade follows reliance across segments.** A node in another segment that relies on a decision the change alters is part of the change: carry the change through each listed dependent's design doc, specs, tests, and code at the same phases as the change's own levels, without asking whether to propagate it, and write the `## Relies on` entry for reliance you found undeclared. Three kinds of dependent go to the user instead, at the stop where you find them: a dependent whose adjustment is unclear, because the change splits a meaning it relied on or leaves more than one sensible way to follow (a spec fork: leave its specs, tests, and code alone until the user rules, but still declare its reliance); code that depends on something the owner never stated (the user chooses: the owner states it as a decision, or the dependent stops depending on it); and a file no node claims (show its location; ask which node it belongs to). Detail: `references/relies-on.md` § Carrying the cascade.
-
-**Pause before deciding for another segment.** When a change would push a new decision, term, or obligation into another segment's own intent, rather than keeping that segment in step with a decision it already relies on, pause and ask the user before propagating it. A segment that would have to take on something it does not have for the change to work (a new field in its public interface, a new output, a new duty) is taking new intent, however small the edit; one that only has to keep following a decision it already relies on is being kept in step. Real LLDs are uneven, and new intent pushed across a boundary unchecked propagates incoherence from under-specified regions into well-specified ones. A boundary limits where you decide without asking, never where you look: whether a change reaches other segments is established by searching, never assumed from where the change starts.
-
-**A decision belongs where its substance lives.** When a decision's substance sits in one segment but implementing it obligates a sibling segment, record the decision in the segment that owns its substance, and declare the sibling's reliance on it in a `## Relies on` section of the sibling's design doc. Only a decision whose making is itself a design choice for the siblings rises to their shared parent. (A component's internal subprocess split lives in its own LLD even though a sibling consumes the contract it creates; a decision that rewrites the EARS ID format the HLD defines belongs at the root.)
-
-An arrow segment is the territory owned by one **leaf** LLD, and its boundary is the **leaf prefix** — the full root-to-leaf path that identifies the segment. Because EARS IDs are path-concatenated, the boundary check is a prefix comparison: specs sharing the leaf prefix are in the same segment; specs whose path diverges at any earlier point belong to a different segment. When two unrelated leaves would collide on a path prefix, ask the user to disambiguate the position rather than silently coalescing them.
-
-**HLD-originating cascade.** A change at the HLD fans out across every segment beneath it, and one at a sub-HLD across the segments in its subtree; review each affected LLD against the change in turn. A segment that only has to stay true to the changed decision (it uses a value the HLD sets, or follows a rule it states) is carried the way a dependent is, without a ruling, and goes to the user only where how it should adjust is unclear. Where the change is a new stance for a segment, one the segment must make decisions of its own to absorb, pause at that segment to confirm the change lands cleanly before cascading to its specs, tests, and code: one pause per segment that takes a new stance.
-
-**Cascade and uncommitted work.** When cascade would touch files the user has uncommitted changes in, warn with a description and proceed only after confirmation.
-
-**Cascade and inconsistent arrows.** Arrows are often inconsistent: a partial cascade from a prior session, code that misses or contradicts a spec, a failing test, a `## Relies on` pointer that no longer resolves. Specs, tests, and code realize the intent the design docs hold, so where one of them differs from intent the design docs cover, repair it as part of the current change, whether or not this change caused it, and name the repair at the stop of the phase where it lands. Bring to the user instead, without repairing it, what the design docs leave open: design docs that disagree with each other, a spec that says more than its design doc, tests or code that do something no intent covers, a mode transition left part-way, scoped arrows that overlap. A difference counts as covered only when the design docs plainly settle what the artifact should be; when that is unclear it goes to the user too, as does a repair that is hard to undo. Settle repairs and questions before the change is complete, never as a note in the completion report; a user who wants a repair kept out of the change is overriding a phase requirement (warn, then honour it). Repair what you come across; systematic inconsistency-hunting belongs to the `arrow-maintenance` overlay.
-
-**Lifecycle events.** When cascade implies a split, merge, or rename of a segment, hand off to the `arrow-maintenance` skill, whose *Lifecycle events* section holds the mechanics.
-
-**The overlay's index.** Where the arrow-maintenance overlay is present, a change inside a segment updates that segment's `docs/arrows/index.yaml` entry (status transitions, `next`, `drift`) by the schema in the arrow-maintenance skill's `references/index-schema.md`. Leave `audited` and `audited_sha` as they are: they record the last audit, and the next audit uses them to find what changed since. An audit record older than the change is not drift, so don't note it in `drift` or `next`. When the change edits a `## Relies on` section, regenerate the `blocks`/`blockedBy` lists of the segments involved from it; the index records reliance in no other way.
-
-## Decisions other nodes rely on
-
-Each decision has one owner, the design node that makes it. A node relies on a decision another node owns whenever something in the node is changed, behaves differently, or comes out otherwise because of that decision, whatever the medium: code that computes with a value, tests that use another node's test helpers, prose written to a voice another node defines. `references/relies-on.md` holds the rules; read it whenever you write or repair a `## Relies on` entry, pin reliance in a test, state a rule that binds many nodes, or search for and carry a change into what relies on it. In short:
-
-- **The relying node declares it** in its own design doc's `## Relies on` section, which the doc carries only when it has an entry. An entry names the owning node (for an owner outside the repository, also where its decision is published), points to the decision by the heading it sits under in the owner's design doc together with the owner's spec IDs where they exist, says in one line what this node does with it, and names its pin or says it is unpinned. It never restates the decision's content. The owner keeps no list of the nodes that rely on it.
-- **Only what the owner states.** A node relies only on what the owner's design doc and specs state, never on its code (internal functions, private storage, file layout). Intent from ancestors, including rules an ancestor sets for some of its descendants, is traced in References, not listed under `## Relies on`.
-- **A grouping node's decisions** take effect through its descendants' specs, so an entry relying on one names the grouping node and its heading, and adds those specs' IDs. When no descendant's spec carries the decision out, it is unrealized: bring it to the user with a proposal for which descendant should, and meanwhile write the entry with a note that it awaits that answer (the reference's *A decision no spec carries out*).
-- **Entries stay true.** Whenever you revise a design doc, check that its own entries still resolve. Repair a pointer that no longer resolves rather than drop the entry, as the reference's *Entries stay true* says; remove an entry only when the node no longer relies on the decision.
-- **A rule that binds many nodes** is stated once, as a decision of the lowest node whose subtree holds every node it binds, saying in the project's own words which descendants it binds; the nodes it binds cite it rather than restate it, in their design docs as in their specs, pin in their own tests any of its content another node owns that their behaviour depends on, and a descendant it does not bind needs no mention of it.
-
-## Bug fixes
-
-Bug fixes are not a special case. They walk the arrow like any other change: find where behavior diverged from intent, determine whether intent needs to change / is already expressed but wrong / was never expressed at all, and cascade from there.
-
-Fixing code without walking the arrow is a bypass — warn but do not block, per the user-is-always-right tenet.
-
-## User overrides
-
-If the user says "skip EARS here," "skip tests for this change," or otherwise overrides a phase requirement, warn about the drift risk and honor the override. The user is always right; make the cost visible.
-
-## Brownfield LLD content
-
-LLDs for reverse-engineered components use the **same template and section structure** as greenfield LLDs. What varies is the content's starting state:
-
-- **Decisions & Alternatives** table entries carry `[inferred]` in the Rationale column when the decision was inferred from code rather than found written down; a decision whose intent a comment, doc, or commit message states plainly needs no marker. As the user confirms or refutes the inference, the `[inferred]` marker is removed and the rationale is written out.
-- **Open Questions & Future Decisions** holds observed-but-unexplained behaviors and technical debt found during reconnaissance.
-- **Major sections** may describe current state alongside intended behavior when they differ; flag divergence explicitly.
-
-The LLD matures in place under the standard cascade discipline — no migration command or graduation step.
-
-## `@spec` annotation pattern
-
-```typescript
-// @spec AUTH-UI-001, AUTH-UI-002
-export function LoginForm({ ... }) { ... }
-```
-
-Place at the entry point of the behavior's implementation graph, not on every helper. Test files:
-
-```typescript
-// @spec AUTH-UI-010
-it('validates email format before submission', () => { ... });
-```
+Tag code with a comment, `// @spec AUTH-UI-001`: the behaviour's entry point in each subsystem it spans, not every helper, and the test that exercises the spec, not every assertion.
 
 ## LID-on-LID exception
 
-Inside LID's own repository (when editing LID itself), `@spec` annotation direction inverts — `SKILL.md` bodies cannot host `@spec` without bending runtime behavior. Spec files carry the artifact pointer in their header; SKILL.md stays clean. This applies only inside the LID repo. See `docs/intent/project-structure/project-structure-design.md § Spec-file headers` for the schema.
+Inside LID's own repository, `SKILL.md` files carry no `@spec` tags; each spec file's header points to them.
 
 ## Reference files
 
-- `references/ears-syntax.md` — EARS syntax, spec ID format, scope disambiguation.
-- `references/lld-templates.md` — LLD structure template.
-- `references/hld-template.md` — HLD standard sections template.
-- `references/decision-doc-template.md` — decision-doc structure, the earns-its-place heuristic, and the fit-verdict format.
-- `references/relies-on.md` — decisions other nodes rely on: declaring, pinning, and finding reliance, carrying a change into what relies on it, rules that bind many nodes, and advice on boundaries.
-- `references/capability-flags.md` — kinds of judgment some models are known to miss, and at which configurations; read when checking whether to bring the user in.
-- `references/tour-offer.md` — the newcomer tour's offer: who sees it, the card, how to read answers, and the memory record.
+- `references/lite-mode.md`
+- `references/drawing-out-intent.md`
+- `references/phase-1-hld.md`
+- `references/hld-template.md`
+- `references/phase-2-design.md`
+- `references/design-reader.md`
+- `references/lld-templates.md`
+- `references/phase-3-specs.md`
+- `references/ears-syntax.md`
+- `references/phase-4-edge-audit.md`
+- `references/phase-5-tests.md`
+- `references/phase-6-code.md`
+- `references/working-without-stops.md`
+- `references/inspection.md`
+- `references/handing-work.md`
+- `references/decision-doc-template.md`
+- `references/relies-on.md`
+- `references/capability-flags.md`
+- `references/tour-offer.md`

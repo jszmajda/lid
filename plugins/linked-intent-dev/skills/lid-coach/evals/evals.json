@@ -41,7 +41,8 @@
     { "model": "deepseek/deepseek-v4.1-flash-1017", "date": "2026-11-11", "evals": "10,11,15,16", "effort": "medium", "harness": "opencode-ai@1.18.32", "passed": "166/180" },
     { "model": "google/gemini-4-hydrogen", "date": "2026-11-20", "evals": "10,11,15,16", "effort": "medium", "harness": "opencode-ai@1.18.32", "passed": "179/180" },
     { "model": "google/gemini-4-neon", "date": "2026-11-20", "evals": "10,11,15,16", "effort": "medium", "harness": "opencode-ai@1.18.32", "passed": "179/180" },
-    { "model": "google/gemini-4-carbon", "date": "2026-11-20", "evals": "10,11,15,16", "effort": "medium", "harness": "opencode-ai@1.18.32", "passed": "175/180" }
+    { "model": "google/gemini-4-carbon", "date": "2026-11-20", "evals": "10,11,15,16", "effort": "medium", "harness": "opencode-ai@1.18.32", "passed": "175/180" },
+    {"model": "claude-sonnet-5-6", "date": "2027-01-01", "evals": "0-19", "effort": "medium", "passed": "572/580"}
   ],
   "evals": [
     {
@@ -382,6 +383,7 @@
     {
       "id": 16,
       "eval_name": "near-term-openings-race-the-registry",
+      "known_gap": "https://github.com/jszmajda/lid/issues/185",
       "prompt": "Run /lid-coach on this project.",
       "notes": "Authored blind by openai/gpt-5.6-sol (effort high, via call-openrouter) from the same brief as eval 15, with a no-shared-wording constraint; brief and raw fixture in lid-coach-workspace/noise-study/visit_planner_*. Revised after its first runs so the tenet states a general lean instead of describing the failure, the Context no longer sets up the condition, and one garbled phrase is fixed; the mechanism is unchanged. The revision was made by the Claude grading session, so gpt-5.6-sol and Claude results on this eval are both author-affected; results from the first version are retired. LID-COACH-065 is not asserted, as in eval 15.",
       "files": [

@@ -4,7 +4,7 @@ The tool that makes the home page's terminal recording. It copies a small free-t
 
 ## Status
 
-**MAPPED**, a new leaf segment sampled 2026-11-11 and not yet audited. The tool, the trial project, and their tests are built, and all 47 `ONB-REC` specs are implemented; the first complete takes ran 2026-11-11. The home page embeds take 20261111-052857 (2:51), committed at `site/recordings/cascade.cast` with its log (`ONB-SITE-003`, `ONB-SITE-134`). Re-parented under the `onboarding` sub-HLD on 2026-11-15: its IDs moved from `CASCADE-REC-*` to `ONB-REC-*`, with every citation rewritten in the same change.
+**MAPPED**, a new leaf segment sampled 2026-11-11 and not yet audited. The tool, the trial project, and their tests are built, and all 48 `ONB-REC` specs are implemented; the first complete takes ran 2026-11-11. The home page embeds take 20261111-052857 (2:51), committed at `site/recordings/cascade.cast` with its log (`ONB-SITE-003`, `ONB-SITE-134`). Re-parented under the `onboarding` sub-HLD on 2026-11-15: its IDs moved from `CASCADE-REC-*` to `ONB-REC-*`, with every citation rewritten in the same change.
 
 ## References
 
@@ -18,10 +18,10 @@ The tool that makes the home page's terminal recording. It copies a small free-t
 - `docs/intent/onboarding/cascade-recording/cascade-recording-design.md`
 
 ### EARS
-- `docs/intent/onboarding/cascade-recording/cascade-recording-specs.md` (47 specs, prefix `ONB-REC-*`)
+- `docs/intent/onboarding/cascade-recording/cascade-recording-specs.md` (48 specs, prefix `ONB-REC-*`)
 
 ### Tests
-- `tools/cascade-recording/test_record.py` (50 tests): the trial project against the home page's quoted lines, the request the change explainer shows, and the directives `update-lid` writes into an instruction file; the recorded shell's startup files in a real zsh with a stand-in `claude`; a take driven against a fake terminal on a fake clock; the retiming; and the take folder. Run: `python3 tools/cascade-recording/test_record.py`. The trial project's own tests run when its dependencies are installed (`npm ci` in `tools/cascade-recording/trial-app/`).
+- `tools/cascade-recording/test_record.py` (53 tests): the trial project against the home page's quoted lines, the request the change explainer shows, and the directives `update-lid` writes into an instruction file; the recorded shell's startup files in a real zsh with a stand-in `claude`; a take driven against a fake terminal on a fake clock; the retiming; and the take folder. Run: `python3 tools/cascade-recording/test_record.py`. The trial project's own tests run when its dependencies are installed (`npm ci` in `tools/cascade-recording/trial-app/`).
 
 ### Code
 - `tools/cascade-recording/record.py`: the tool (Python 3.9+, standard library)
@@ -43,7 +43,7 @@ The tool that makes the home page's terminal recording. It copies a small free-t
 
 | Spec range | Implemented | Active gap | Deferred |
 |---|---|---|---|
-| ONB-REC-001..047 | 47 | 0 | 0 |
+| ONB-REC-001..048 | 48 | 0 | 0 |
 
 The take's log, `take.json`, records the request the take typed and the poster frame (`ONB-REC-037`, `ONB-REC-047`); `marketing-site`'s test checks that request against the one the change explainer shows (`ONB-SITE-003`).
 

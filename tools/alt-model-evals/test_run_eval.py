@@ -694,6 +694,24 @@ class StagingTests(RepoTest):
         captured = self.repo.run_dir("eval-1-first-eval") / "project" / "CLAUDE.md"
         self.assertEqual(captured.read_bytes(), b"# Fixture\r\nno trailing newline")
 
+    # @spec ALT-EVAL-STAGE-002
+    def test_fixture_dates_count_back_from_the_run_date(self):
+        suite = json.loads(json.dumps(SUITE))
+        suite["evals"][0]["files"] = [{"path": "log.md", "content": "a {{today}} b {{today-33}} c {{ today }} {{today+1}} {{other}}\r\n"}]
+        path = self.repo.root / "plugins/demo-plugin/skills/demo-skill/evals/evals.json"
+        path.write_text(json.dumps(suite))
+        self.ok_run("demo-skill", "1", "m/x")
+        run_dir = self.repo.run_dir("eval-1-first-eval")
+        said = re.search(r"Today's date is (\d{4}-\d{2}-\d{2})", " ".join(self.repo.calls("harness")[0]["argv"])).group(1)
+        before = (datetime.date.fromisoformat(said) - datetime.timedelta(days=33)).isoformat()
+        self.assertEqual((run_dir / "project" / "log.md").read_bytes().decode(),
+                         "a %s b %s c {{ today }} {{today+1}} {{other}}\r\n" % (said, before))
+
+    # @spec ALT-EVAL-STAGE-002
+    def test_fixture_dates_cross_months_and_years(self):
+        for text, want in (("{{today-1}}", "2027-02-28"), ("{{today-60}}", "2026-12-31"), ("{{today-0}}", "2027-03-01")):
+            self.assertEqual(run_eval.fill_dates(text, "2027-03-01"), want)
+
     # @spec ALT-EVAL-STAGE-003
     def test_bad_fixture_paths_stop_the_batch(self):
         for bad in ("/etc/evil", "docs/../../evil", ".git/config"):
@@ -2112,10 +2130,10 @@ class ModuleInterfaceRuntimeTests(RepoTest):
 
 class RelianceTests(unittest.TestCase):
     REPO = HERE.parent.parent
-    FLAGS = REPO / "plugins/linked-intent-dev/skills/linked-intent-dev/references/capability-flags.md"
+    FLAGS = REPO / "docs/research/capability-flags.md"  # the evidence behind the shipped capability-flag list
     # The keys of a suite, an eval, and a follow-up that the runner reads, and those it passes over on purpose.
     SUITE_KEYS = {"evals"} | {"skill_name", "tested_with", "notes"}
-    EVAL_KEYS = {"id", "eval_name", "prompt", "files", "assertions", "follow_up"} | {"notes"}
+    EVAL_KEYS = {"id", "eval_name", "prompt", "files", "assertions", "follow_up"} | {"notes", "known_gap"}
     FOLLOW_UP_KEYS = {"prompt", "assertions"}
 
     # @spec ALT-EVAL-STAGE-015, ALT-EVAL-STAGE-008, ALT-EVAL-RUN-009, ALT-EVAL-OUT-004, ALT-EVAL-OUT-018
@@ -2146,13 +2164,27 @@ class RelianceTests(unittest.TestCase):
                     self.assertIsInstance(follow_up.get("prompt"), str, "%s: follow_up prompt" % where)
                     self.assertIsInstance(follow_up.get("assertions"), list, "%s: follow_up assertions" % where)
 
+    # @spec ALT-EVAL-STAGE-002, PROJ-STRUCT-117
+    def test_shipped_fixture_dates_are_all_filled_in(self):
+        """`project-structure` § Eval suites: a fixture date that counts back from the day of the run.
+        Every one a shipped suite uses is filled in, and none stands outside a fixture file's contents."""
+        found = 0
+        for path in sorted(self.REPO.glob("plugins/*/skills/*/evals/evals.json")):
+            for ev in json.loads(path.read_text())["evals"]:
+                for entry in ev.get("files", []):
+                    found += entry["content"].count("{{today")
+                    self.assertNotIn("{{today", run_eval.fill_dates(entry["content"], "2027-03-01"), "%s, eval %s" % (path, ev["id"]))
+                rest = json.dumps({k: v for k, v in ev.items() if k != "files"}) + "".join(f["path"] for f in ev.get("files", []))
+                self.assertNotIn("{{today", rest, "%s, eval %s" % (path, ev["id"]))
+        self.assertTrue(found, "no shipped fixture uses a relative date")
+
     # @spec ALT-EVAL-ROSTER-001
     def test_capability_preset_runs_the_flags_test_projects(self):
         """`linked-intent-dev` § Capability Flags: the capability preset's batches of named evals hold exactly the
-        test projects the shipped capability-flag list names for its flags and tendencies, each at the runs per
+        test projects the capability-flag evidence page names for the list's flags and tendencies, each at the runs per
         test project its evidence rows rest on."""
         text = self.FLAGS.read_text()
-        suite_of = {"core": "linked-intent-dev", "lid-coach": "lid-coach"}  # the list's names for the two suites
+        suite_of = {"core": "linked-intent-dev", "lid-coach": "lid-coach"}  # the page's names for the two suites
         named = set()
         for line in re.findall(r"^Test projects: (.*)$", text, re.M):
             sentence = re.sub(r"\s*\([^)]*\)", "", line.split(". ")[0])
@@ -2169,8 +2201,8 @@ class RelianceTests(unittest.TestCase):
 
     # @spec ALT-EVAL-CLI-012
     def test_default_effort_is_the_evidence_effort(self):
-        """`linked-intent-dev` § Capability Flags: --effort defaults to the reasoning effort the shipped
-        capability-flag list's evidence rows are measured at."""
+        """`linked-intent-dev` § Capability Flags: --effort defaults to the reasoning effort the
+        capability-flag evidence page's rows are measured at."""
         effort = re.search(r"^Every row: .*?reasoning effort `([a-z]+)`", self.FLAGS.read_text(), re.M)
         self.assertTrue(effort, "found no evidence effort in %s" % self.FLAGS.name)
         self.assertEqual(run_eval.parse_args(["demo-skill", "1", "m/x"]).effort, effort.group(1))

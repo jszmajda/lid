@@ -190,7 +190,8 @@ describe("home page", () => {
     assert.match(paras[0], /won't remember why/);
     assert.match(paras[1], /^With LID \(Linked-Intent Development\)/);
     assert.match(paras[1], /review each step/);
-    assert.match(paras[1], /type the design into the chat anyway, and LID keeps it where your agent can find it next time\.$/);
+    assert.match(paras[1], /agent asks about the choices you'd care about and haven't mentioned/);
+    assert.match(paras[1], /Much of it is what you'd type into the chat anyway, and LID keeps it where your agent can find it next time\.$/);
     for (const p of paras) assert.doesNotMatch(p, /\b(HLD|LLD|EARS|DAG|arrow)\b|[A-Z]+-\d{3}/);
   });
 
@@ -261,6 +262,15 @@ describe("home page", () => {
     for (const line of lines) assert.match(line, ears);
   });
 
+  // @spec ONB-SITE-145
+  it("shows the agent asking about a choice nothing settles, before any test", () => {
+    const rules = text(cards(section("narrowing"))[4]);
+    assert.match(rules, /choices you'd care about that nothing written settles/);
+    assert.match(rules, /second trial/);
+    assert.match(rules, /asks you before it writes any tests/);
+    assert.match(rules, /your answer goes in the design/);
+  });
+
   // @spec ONB-SITE-106
   it("opens the change explainer by owning the volume", () => {
     const head = text(section("change").match(/<header class="sec-head">[\s\S]*?<\/header>/)[0]);
@@ -276,6 +286,11 @@ describe("home page", () => {
     assert.match(text(c[1]), /still hold/);
     assert.match(c[2], /<ol class="drafts">/);
     assert.match(text(c[3]), /TRIAL-003/);
+  });
+
+  // @spec ONB-SITE-146
+  it("says what happens when a change contradicts a level above it", () => {
+    assert.match(text(cards(section("change"))[1]), /contradicts one of them and you may not have meant it to, the agent shows you both sides and asks which is right/);
   });
 
   // @spec ONB-SITE-108
@@ -365,6 +380,7 @@ describe("home page", () => {
     const grep = text(check.match(/<pre class="grep">[\s\S]*?<\/pre>/)[0]);
     assert.match(grep, /grep -r TRIAL-003/);
     for (const path of ["docs/intent/trial/trial-specs.md", "tests/trial.test.ts", "src/trial.ts"]) assert.ok(grep.includes(path), path);
+    assert.match(text(check), /the requirement, the tests that cite it, and the code that cites it/);
     assert.match(text(check), /reviewer/);
   });
 
@@ -373,7 +389,9 @@ describe("home page", () => {
     const claim = text(section("check"));
     assert.match(claim, /mechanical/);
     assert.match(claim, /CI/);
+    assert.match(claim, /does what the requirement says takes the test, or somebody reading the two together/);
     assert.match(claim, /what you mean/);
+    assert.match(claim, /No search finds what nobody has written down/);
     assert.doesNotMatch(claim, /just a walk/);
   });
 
@@ -396,9 +414,11 @@ describe("home page", () => {
     assert.match(section("time"), /<h2[^>]*>Your time goes into the design\.<\/h2>/);
     assert.match(time, /HLD/);
     assert.match(time, /bug fix/);
+    assert.match(time, /drifted from the design/);
     assert.match(time, /editable/);
     assert.match(time, /audit/);
     assert.match(time, /The price/);
+    assert.match(time, /answer the agent's questions/);
     assert.match(time, /tokens/);
   });
 
@@ -452,6 +472,20 @@ describe("home page", () => {
     assert.equal(commands.length, 4);
     for (const command of commands) assert.ok(readme.includes(command), command);
     assert.match(section("hero"), /href="#quickstart"/);
+  });
+});
+
+describe("repository README", () => {
+  // @spec ONB-SITE-059, ONB-SITE-148
+  it("says what LID is for before it explains what the links pay", () => {
+    const readme = readFileSync(join(siteDir, "..", "README.md"), "utf8");
+    const purpose = readme.match(/^## What LID Is For\n([\s\S]*?)^## /m);
+    assert.ok(purpose, "the README has a section on what LID is for");
+    assert.match(purpose[1], /what you meant, including what you hadn't thought to say/);
+    for (const part of ["Draw intent out", "Keep it true", "See it realized"]) assert.ok(purpose[1].includes(`**${part}.**`), part);
+    assert.match(purpose[1], /No check can show that everything you meant has been written down/);
+    const start = readme.indexOf(purpose[0]);
+    for (const payoff of ["**navigation**", "**attestation**"]) assert.ok(readme.indexOf(payoff) > start, payoff);
   });
 });
 

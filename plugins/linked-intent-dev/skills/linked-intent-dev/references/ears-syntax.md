@@ -8,7 +8,7 @@ EARS (Easy Approach to Requirements Syntax) provides structured patterns for wri
 
 ## Spec File Format
 
-Specs live beside their design doc as `{node}-specs.md` within the node's folder under `docs/intent/`, with status markers. Each requirement is one line:
+Specs live beside their design doc as `{node}-specs.md` within the node's folder under `docs/intent/`, with status markers. In Lite mode they live in the component's section of `docs/design.md`. Each requirement is one line:
 
 ```markdown
 - [x] **{ID}**: {Requirement statement}
@@ -18,9 +18,17 @@ Specs live beside their design doc as `{node}-specs.md` within the node's folder
 
 ### Status Markers
 
-- `[x]` — **Implemented**: Code and tests exist that realize this spec
+- `[x]` — **Implemented**: Code and tests exist that realize this spec (code alone, for a spec read out of existing code that no change has reached yet)
 - `[ ]` — **Active gap**: Should be implemented, work to do
 - `[D]` — **Deferred**: Correct intent, not needed yet (e.g., scaling optimization not needed at current user count)
+
+### Unconfirmed Specs
+
+A spec that states the agent's own reading, or that was read out of existing code, ends with `[inferred]` until the user confirms it. The status marker is separate: it says whether the code does this, not whether anyone asked for it.
+
+```markdown
+- [x] **LOAN-014**: When a tool is 14 days late, the system shall stop reminding its borrower. [inferred]
+```
 
 ### Removing Specs
 

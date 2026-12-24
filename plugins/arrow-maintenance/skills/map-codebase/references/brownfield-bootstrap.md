@@ -27,19 +27,12 @@ Build a complete, accurate inventory of every file in the declared scope. No ass
 - For very large directories (100+ files), split further by subdirectory
 - Don't skip test files, config files, scripts, or infrastructure code — these reveal critical architectural decisions
 
-A single-agent sweep reads the same files and records the same fields.
+A single-agent sweep reads the same files and records the same fields, which [SKILL.md](../SKILL.md) lists.
 
-**What to record per file:**
-
-| Field | What to capture |
-|-------|----------------|
-| **Purpose** | What does this file do? One sentence. |
-| **Exports/Interfaces** | What does it expose to other code? Functions, classes, types, endpoints. |
-| **Dependencies** | What does it import or depend on? Both internal (other project files, naming the symbols used) and external (libraries). |
-| **Data shapes** | What data structures does it create, consume, or transform? |
-| **Side effects** | Does it write to disk, call external services, modify global state, send messages? |
-| **Role** | Where does it fit? Entry point, middleware, utility, model, view, controller, config, test, script, etc. |
-| **Observations** | Anything noteworthy: dead code, TODOs, hacks, unusual patterns, clever solutions. |
+**Watch for what the later phases need:**
+- An outcome that the code shows and nobody has said is good or bad, such as what happens to a tool that never comes back. Phase 2's question about the project's purpose is built on one.
+- Behavior that the code or its history suggests may be a mistake, such as a failing or skipped test, a comment, or an unfinished branch.
+- Existing tests that check one part of the code against another.
 
 **Anti-patterns to avoid:**
 - DO NOT skip files because they "look like" boilerplate. Read them. Boilerplate files often contain project-specific configuration that reveals architectural decisions.
@@ -94,36 +87,20 @@ It's not about how much code is in a component. A component with 3 files that im
 
 ### Phase 2: Lens selection
 
-**Present 3-5 fundamentally different groupings.** These are NOT variations on one theme. Each grouping represents a different mental model for decomposing the system. Only propose groupings where each cluster represents an independent functional system.
+After the question about what the project is for, **present 3-5 fundamentally different groupings.** These are NOT variations on one theme. Each grouping represents a different mental model for decomposing the system. Only propose groupings where each cluster represents an independent functional system. SKILL.md lists the lenses to propose and the ones to avoid; a clustering by the hardware each part runs on, or by the directory it sits in, tracks artifacts rather than intent, like the others to avoid. Some example clusters:
 
-Good lenses for clustering:
+| Lens | Example clusters |
+|------|-----------------|
+| **Data flow** | "Ingestion pipeline", "Processing engine", "Storage layer", "API surface" |
+| **User-facing capability** | "Account management", "Search & discovery", "Checkout & payment", "Notifications" |
+| **Domain concept** | "Users & auth", "Orders & payments", "Inventory", "Reporting" |
+| **Behavioral boundary** | "Pricing engine", "Access control", "Workflow state machine", "Data validation layer" |
 
-| Grouping | Lens | Example clusters |
-|----------|------|-----------------|
-| **Data flow** | What independent data pipelines exist | "Ingestion pipeline", "Processing engine", "Storage layer", "API surface" |
-| **User-facing capability** | What distinct things can users do | "Account management", "Search & discovery", "Checkout & payment", "Notifications" |
-| **Domain concept** | What business problems does each part solve | "Users & auth", "Orders & payments", "Inventory", "Reporting" |
-| **Behavioral boundary** | What independent sets of rules govern behavior | "Pricing engine", "Access control", "Workflow state machine", "Data validation layer" |
-
-Avoid these lenses — they produce clusters that track artifacts rather than intent:
-
-| Avoid | Why |
-|-------|-----|
-| Deployment boundary (what ships together) | Groups by build output, not function. A single system may span multiple deployments. |
-| Hardware boundary (what runs on which device) | Groups by physical target, not purpose. The same functional system may run on multiple devices. |
-| Team ownership (who maintains it) | Groups by org chart, not architecture. Teams change; functional boundaries shouldn't. |
-| File proximity (what's in the same directory) | Groups by filesystem layout, not design. Directory structure often reflects history, not intent. |
-
-For each grouping, present:
-- **Name and lens**: What mental model does this use?
-- **Proposed clusters**: List each cluster with the files/directories it contains
-- **Pros**: When is this grouping useful? What does it make clear?
-- **Cons**: What does it obscure? What awkward splits does it create?
-- **Best for**: What kind of reasoning does this grouping support well?
+Present each as [reconciliation-template.md](reconciliation-template.md) shows.
 
 **Be creative.** Think about the *functional systems* in this codebase, not its file structure. A codebase might have a "rules engine" that's scattered across 5 directories, or a "notification system" that's only 2 files but functionally independent. The goal is to surface the real architecture, which may not match the directory tree.
 
-**STOP. Present all groupings. User picks one.**
+**STOP. User picks one.**
 
 ### Phase 3: Slicing granularity
 
@@ -149,7 +126,7 @@ For each approved leaf segment, in order: arrow doc, skeleton LLD, spec file, wi
 
 ### Arrow docs
 
-For each leaf segment, create an arrow doc at its **tree-mirrored path** under `docs/arrows/` — the path mirrors the segment's position in the design tree under `docs/intent/`. At depth-2 (the common flat case) this is `docs/arrows/{segment-name}.md`; a leaf nested under a grouping node lives at `docs/arrows/{group}/{leaf}.md`. Grouping (sub-HLD) nodes are directories, not arrow docs. Use the arrow-doc-template from the arrow-maintenance skill, with status `MAPPED`. Populate:
+Create each leaf segment's arrow doc from the arrow-maintenance skill's template, at the path SKILL.md gives, with status `MAPPED`. Populate:
 - References: the segment's code and test files, and the paths its LLD and spec file take
 - Spec Coverage table: once the spec file exists
 - Key Findings: the most important things discovered during mapping
@@ -159,9 +136,9 @@ For each leaf segment, create an arrow doc at its **tree-mirrored path** under `
 
 **Before writing the first skeleton**, read the LLD template from the linked-intent-dev skill. Either invoke `/linked-intent-dev:linked-intent-dev` to load the skill into context, or directly read `references/lld-templates.md` from the linked-intent-dev plugin. A skeleton uses that template's frontmatter and sections; brownfield state lives in the content:
 
-- **Context and Design Philosophy, and the major sections** describe how the segment works today, as current reality, each claim traced to the code that shows it. A design decision whose rationale you inferred is marked `[inferred]`, and a body is left empty where the sweep supports nothing. Where current behavior looks unintended, say so rather than presenting it as design.
-- **Decisions & Alternatives** records decisions observed in the code, each with the evidence that shows it, and `[inferred]` in the Rationale column unless a comment, doc, or commit message states the decision's intent plainly.
-- **Open Questions & Future Decisions** holds technical debt, inconsistencies, behavioral quirks that look intentional but are undocumented, things the code alone cannot explain, and dependencies on other segments' internals.
+- **Context and Design Philosophy, and the major sections** describe how the segment works today. Leave a body empty where the sweep supports nothing. Where current behavior looks unintended, say so rather than presenting it as design.
+- **Decisions & Alternatives** records decisions observed in the code, each with the evidence that shows it. SKILL.md says which rows carry `[inferred]`.
+- **Open Questions & Future Decisions** holds technical debt, inconsistencies, behavioral quirks that look intentional but are undocumented, things the code alone cannot explain, dependencies on other segments' internals, and the specs that are confirmed and not yet tested.
 - **`## Relies on`** holds the segment's reliance on decisions other segments' skeletons state, as SKILL.md's *Reliance between segments* sets out.
 - **References** lists the files in the segment and the external libraries and services it uses.
 
@@ -171,26 +148,23 @@ Key principles:
 - **Flag uncertainty.** If you're not sure why something was done a certain way, say "appears to" or "likely because" — don't state inferences as facts.
 - **Be thorough.** Each LLD should be complete enough that someone unfamiliar with the code could understand how this subsystem works by reading only the LLD and the referenced files.
 
-**STOP after each LLD. User reviews. Incorporate feedback before proceeding.**
+**STOP after each LLD** for the user's review, with the questions SKILL.md gives for this stop. Incorporate the answers and any other feedback before proceeding.
 
 ### EARS spec files
 
 For each segment, create a `{segment-name}-specs.md` beside the segment's design doc in its node folder under `docs/intent/`. **Before writing the first spec file**, read the EARS syntax reference from the linked-intent-dev skill (`references/ears-syntax.md` in the linked-intent-dev plugin).
 
-Brownfield-specific guidance:
-- Most specs will be `[x]` (implemented) — the code already exists
-- Mark things that are broken or incomplete as `[ ]` (active gap)
-- Mark things the team explicitly doesn't want yet as `[D]` (deferred)
-- Use the segment's **root-to-leaf path** as the spec ID prefix (path-concatenated IDs). At depth-2 this is just the segment name (e.g., `AUTH-001`); a leaf nested under a grouping node concatenates the path (e.g., a `runner` leaf under `prompt-eval` → `PEVAL-RUN-001`). The prefix *is* the segment's position in the design tree.
-- Write specs that describe what the code DOES, not what it SHOULD do
+SKILL.md says what each spec holds, which marker it takes, and how its ID starts. Beyond that:
+- Go through the sweep's findings for the segment one by one, so that every observed behavior gets its spec. Most will be `[x]`, since the code already exists.
+- Write specs that describe what the code DOES, not what it SHOULD do. The exception is a `[ ]` spec, which states what is wanted.
+- Don't leave out a behavior that looks like a bug. Where the code's own evidence doesn't show that it's broken, write what the code does, with `[inferred]`, and name it at the stop.
+- When the user confirms something at the skeleton's stop, its spec is written without `[inferred]`, and is listed as confirmed and not yet tested when no test cites it.
 
 **STOP after each spec file.**
 
 ### `docs/arrows/index.yaml`
 
-Once every segment's skeleton LLD and spec file exists, create `docs/arrows/index.yaml` following the schema in [index-schema.md](../../arrow-maintenance/references/index-schema.md). Each leaf segment gets an entry carrying status `MAPPED`, `parent` (its grouping node, or null at the root level), `sampled`, `blocks`/`blockedBy`, and `detail` pointing at its tree-mirrored arrow-doc path; it has not been audited yet. Each grouping (sub-HLD) node gets an entry carrying its `children` list and no `detail`, since mapping writes no design doc for it; the schema gives it a `detail` once its design doc is written. `taxonomy` records the clusters agreed at reconciliation.
-
-`blocks` and `blockedBy` come from the skeletons' `## Relies on` entries and nothing else: a segment's `blockedBy` lists the segments its entries point to, and its `blocks` lists the segments whose entries point to it. Where the entries form a cycle, leave one of its edges out of both lists, name it in the `drift` of the segment it would have blocked, and report the cycle to the user.
+Once every segment's skeleton LLD and spec file exists, write the entries SKILL.md describes, following the schema in [index-schema.md](../../arrow-maintenance/references/index-schema.md). Each has status `MAPPED`, and a leaf segment has the date it was `sampled` and no audit yet. `taxonomy` records the clusters agreed at reconciliation.
 
 ```yaml
 schema_version: 2
@@ -245,7 +219,7 @@ arrows:
 
 ### Skeleton HLD
 
-If `docs/high-level-design.md` does not exist, draft it as [skeleton-hld-template.md](skeleton-hld-template.md) describes, after every segment's artifacts. **STOP. User reviews.**
+If `docs/high-level-design.md` does not exist, draft it from what the user said the project is for, as [skeleton-hld-template.md](skeleton-hld-template.md) describes, after every segment's artifacts. **STOP. User reviews.**
 
 ---
 

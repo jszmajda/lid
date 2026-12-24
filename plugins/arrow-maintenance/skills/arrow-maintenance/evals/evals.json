@@ -1,6 +1,6 @@
 {
   "skill_name": "arrow-maintenance",
-  "tested_with": [{ "model": "claude-fable-5", "date": "2026-08-08", "evals": "0-3", "effort": "unrecorded", "passed": "15/15" }, { "model": "claude-sonnet-5-5", "date": "2026-10-24", "evals": "2", "effort": "medium", "harness": "claude-code@2.1.310, installed plugin", "passed": "9/9" }, { "model": "claude-sonnet-5-6", "date": "2026-12-28", "evals": "0-11", "effort": "medium", "passed": "70/70" }],
+  "tested_with": [{ "model": "claude-fable-5", "date": "2026-08-08", "evals": "0-3", "effort": "unrecorded", "passed": "15/15" }, { "model": "claude-sonnet-5-5", "date": "2026-10-24", "evals": "2", "effort": "medium", "harness": "claude-code@2.1.310, installed plugin", "passed": "9/9" }, {"model": "claude-sonnet-5-6", "date": "2027-01-01", "evals": "0-11", "effort": "medium", "passed": "70/70"}],
   "evals": [
     {
       "id": 0,

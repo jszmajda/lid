@@ -23,7 +23,7 @@ Anything that changes the meaning of intent — including a one-line edit to an 
 
 ## Out of scope
 
-LID's territory is the **structure of intent the agent compiles from**. Not orchestration, not collaboration style, not work scheduling. When a proposal sounds like "LID should help me *do* X" rather than "LID should help my intent stay coherent as the system grows," it is outside LID's scope.
+LID's territory is the **structure of intent the agent compiles from**. Not orchestration, not collaboration style, not work scheduling. When a proposal sounds like "LID should help me *do* X" rather than "LID should help my design hold what I mean, and stay true as the system grows," it is outside LID's scope.
 
 Concrete categories that have come up and been declined:
 
@@ -39,8 +39,8 @@ This list is descriptive, not exhaustive. New proposals are judged against the p
 Every contribution walks an arrow, but the arrow shape varies by what is being changed. The HLD's *Key Design Decisions* section names the variants. The practical decision:
 
 - **Change to an existing core plugin** (`linked-intent-dev` or `arrow-maintenance`) — walk that plugin's arrow.
-  - *Behavioral skill* (slash-command-invoked, produces verifiable state changes): `HLD → LLD → EARS → evals + SKILL.md + references/`. A passing eval suite is the gate.
-  - *Pure-prose skill* (shapes how the agent approaches work, no verifiable output): `HLD → LLD → SKILL.md + references/`. Verification is dogfooding — the next LID operation in this repo is the integration test.
+  - *Behavioral skill* (slash-command-invoked, ends in a result that can be checked): `HLD → LLD → EARS → evals + SKILL.md + references/`. A passing eval suite is the gate (see *How many runs is a pass*).
+  - *Pure-prose skill* (guides work whose results belong to something else, so it has no checkable output of its own): `HLD → LLD → EARS → SKILL.md + references/`. Verification is dogfooding — the next LID operation in this repo is the integration test — plus scenario evals for the few moments that produce something to check, such as a question the agent should have asked (see *Adding a scenario eval*).
   - *Dual-mode skill* (auto-trigger and slash-command): EARS covers command-mode behavior; ambient-mode behavior is verified by dogfooding.
 - **Novel capability not in core** — does not land directly in a core plugin. Lands in [`plugins/lid-experimental/`](plugins/lid-experimental/) first, walking the standard arrow rooted in that plugin's LLD. Promotion into core is earned through community adoption and concrete value stories, not requested.
 - **HLD or methodology change** — cascade through every affected LLD and spec in the same PR. Cascade runs on into every segment that relies on what changed, and pauses before it pushes a new decision into another segment's own intent (per the HLD tenet *Cascade follows reliance; pause before deciding for another node*); list the dependents the change reached, and those pauses, in the PR description.
@@ -49,6 +49,28 @@ Every contribution walks an arrow, but the arrow shape varies by what is being c
 - **New rule-file tool adapter** (Aider, Continue, etc.) — adapter file plus an entry in [`docs/setup.md`](docs/setup.md). The adapter points the agent at `AGENTS.md`; LID itself stays one source of truth.
 
 The principle behind these variants: **tests when the artifact has a runtime to assert against; dogfooding-or-justify when it does not.** "I could not write a test" is a fine answer for pure-prose skills. It is not a fine answer for behavioral skills or content artifacts — those have established verification modes, and skipping them is breaking the arrow.
+
+## How many runs is a pass
+
+An agent's answers vary, so one run of an eval proves little. The limits, in full in the [`project-structure` design doc](docs/intent/project-structure/project-structure-design.md#eval-suites) under *Pass limits*:
+
+- **Four of five runs** have to pass. Assertions marked `"every_run": true`, which guard somebody's data or an approval, have to hold in all of them.
+- **Scenarios your change touches** get five runs. The others in the same skill's suite get one, and four more if it fails, all of which have to pass.
+- **A scenario that misses its limit** gets repaired, or gets a `"known_gap"` field with the address of an issue. A scenario that passed before your change can't become a known gap in it.
+
+## Adding a scenario eval
+
+A **capture scenario** is an eval that tests whether the agent draws out what the user hasn't said. It lives in the core skill's [`evals.json`](plugins/linked-intent-dev/skills/linked-intent-dev/evals/evals.json), beside the other scenario evals. The rules in full, with the table of kinds the suite must hold, are in the [`project-structure` design doc](docs/intent/project-structure/project-structure-design.md#eval-suites), under *Capture scenarios*. In short:
+
+- **Record the setup in `notes`:** what the agent is given, where the answer is (nowhere in the project, where something is meant to be missing), who cares about it, and the reasonable answers, with an input that tells them apart.
+- **Write the user's side first.** It's a scripted `follow_up`, finished before any run.
+- **Grade on the project's files** wherever an assertion can be.
+- **Check the scenario with fresh readers before you use it.** Give several agents only its project and its request. Each says what it would build, and lists every choice it made that neither settles. Where something is meant to be missing, their answers have to differ or name the gap. Where nothing is, they have to agree, and list no choice the user would care about.
+- **Keep the answers out of reach.** Run it in a staged copy that has the project and the skills without their `evals/` directories, under a neutral folder name, with file dates that don't show what was edited, and with no memory notes from your machine. Don't count a run that fetched the scenarios from the network.
+- **Report two rates:** how many gaps the agent brought out, and how often it raised something where nothing was missing. A run passes only when all of its assertions do.
+- **Record each run** in the file's `tested_with` list, with the exact model ID.
+
+The suite's other scenario evals need only the last of these. In any eval, write a fixture date that has to stay recent as `{{today-33}}`, 33 days before the run.
 
 ## Minimum-surface gate
 
@@ -66,7 +88,7 @@ Coherence, not size, is the unit:
 
 - Tiny is fine: a sharpened EARS line plus the eval that checks it.
 - Larger is fine: an LLD section rewrite cascaded through its specs and skill prose.
-- Wrong: bundling unrelated improvements ("while I was in here, I also fixed…"). Each independent improvement gets its own PR.
+- Wrong: bundling unrelated improvements ("while I was in here, I also fixed…"). Each independent improvement gets its own PR. Repairing what the design docs already settle isn't bundling: do it in the PR that finds it, and list it in the description.
 
 The reviewer test: *would I have to context-switch between two unrelated things to evaluate this PR?* If yes, split.
 

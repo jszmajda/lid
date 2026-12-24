@@ -28,6 +28,10 @@ If absent, abort with:
 
 > *Bidirectional differential audits attach to the arrow-maintenance overlay. Run /update-lid and then /arrow-maintenance first to establish the arrow surface this skill extends.*
 
+In a Lite project (`- Mode: Lite`), abort with this instead, because Lite has no overlay and `/arrow-maintenance` won't create one:
+
+> *Bidirectional differential audits need the arrow-maintenance overlay, which a Lite project doesn't have, so this audit doesn't run in Lite mode.*
+
 Do not spawn any `claude -p` sessions and do not write any files when the overlay is absent. This skill is heavier maintenance than arrow-maintenance; a project without the lighter layer in place will not act on this skill's findings either.
 
 ## Scoping
@@ -50,7 +54,7 @@ For each scoped EARS, execute the six-step protocol in `references/audit-protoco
    - `BD-COHERENT`, `A-ONLY-DRIFT`, `B-ONLY-DRIFT`, `BIDIRECTIONAL-DRIFT`, `INCONSISTENT-BLIND` — see `references/classification-codes.md` for decision rules and worked examples.
    - `UNANNOTATABLE` — signpost for negative requirements with no production sink (see §Unwanted below).
 
-   Then triage each drift finding: tag its severity, and mark it **settled** when the EARS and its LLD both state the behavior the code misses, or **open** otherwise. The LLD is the design doc beside the spec file (`{node}-design.md` in the same folder); neither blind direction sees it. Each finding's Action follows from its classification, severity, and whether it is settled, and for `A-ONLY-DRIFT` from whether the design docs (the LLD and the nodes above it) speak to the choices the A-runs diverge on (see `references/classification-codes.md`). An advisory result is neither settled nor open: it is left as is, with a one-line reason.
+   Then triage each drift finding: tag its severity, and mark it **settled** when the EARS and its LLD both state the behavior the code misses and neither the spec nor the decision behind it is marked `[inferred]`, or **open** otherwise. An `[inferred]` line is a guess nobody has confirmed, often one read out of this same code, so the code may be the one that's right. The LLD is the design doc beside the spec file (`{node}-design.md` in the same folder); neither blind direction sees it. Each finding's Action follows from its classification, severity, and whether it is settled, and for `A-ONLY-DRIFT` from whether the design docs (the LLD and the nodes above it) speak to the choices the A-runs diverge on (see `references/classification-codes.md`). An advisory result is neither settled nor open: it is left as is, with a one-line reason.
 6. **Write the per-EARS audit record** to `docs/arrows/_experiments/bidirectional-differential/{segment-name}/{EARS-ID}.md` using the template in `references/audit-report-template.md`, stamped with the time of the run from `date -u +%Y-%m-%dT%H:%M:%SZ` and the SHA from `git rev-parse HEAD`. Re-running replaces the file (mutation, not accumulation — commit the old audit before re-running if before/after comparison matters).
 
 **Default N=3.** If within-direction runs split 2-vs-1 on the classification-relevant dimension, re-run the affected direction at N=5 and classify on the majority. If the 5-run result still splits or the split shape changes between runs, classify `INCONSISTENT-BLIND` — don't force a code.

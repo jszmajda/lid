@@ -75,7 +75,7 @@ Each section gives the decision rule, a worked example, and the default Action.
 
 **Classification**: `BIDIRECTIONAL-DRIFT`. The finding is a possible bug the design docs settle: the EARS and its LLD both state half-to-even rounding, and the code misses it. Its repair needs no validation; it starts with tests that a half-cent total rounds to even, then fixes the code.
 
-**Triage per finding.** Tag each finding's severity (see `audit-report-template.md`), and mark it *settled* when the EARS and its LLD both state the behavior the code misses, *open* otherwise. Then:
+**Triage per finding.** Tag each finding's severity (see `audit-report-template.md`), and mark it *settled* when the EARS and its LLD both state the behavior the code misses and neither the spec nor the decision behind it is marked `[inferred]`, *open* otherwise. Then:
 - **possible-bug, open** — the code's choice may be wrong (e.g., silently dropping items masks a real upstream bug), and the finding is not settled → `reconcile-EARS`. The user validates the intended behavior, which goes into the EARS; tests follow, and the code changes only if the validated intent differs from what it does now.
 - **possible-bug, settled** — the EARS and its LLD state a behavior the code misses → `reconcile-tests`. The repair adds tests asserting the stated behavior, then fixes the code; the EARS and LLD stay as they are.
 - **latent-refactor-hazard** — the code's choice is correct but under-documented, and changing it would break callers → `reconcile-EARS`.

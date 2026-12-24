@@ -1,5 +1,6 @@
 {
   "skill_name": "map-codebase",
+  "tested_with": [{"model": "claude-sonnet-5-6", "date": "2027-01-01", "evals": "0-8", "effort": "medium", "passed": "103/104"}],
   "evals": [
     {
       "id": 0,

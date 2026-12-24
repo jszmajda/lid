@@ -15,9 +15,9 @@ Make the offer at most once in a session, whichever skill reaches it first. Only
 
 ## The card
 
-Put the card in your first turn with the person, above the message you would have sent anyway, whatever that message asks. A line about what you are checking may come before the card; nothing that message would say may. Write it exactly as shown in the block below, including the `>` at the start of every line, so it appears as a quoted block set apart from the rest of your message. The ```` ``` ```` fence lines around it are not part of the card. Then write the message you would have sent anyway, unchanged, introduced as the way to keep moving. Never send the card on its own and wait for an answer: the person carries on simply by answering the rest of the message.
+Put the card in your first turn with the person, above the message you would have sent anyway, whatever that message asks. A line about what you are checking may come before the card; nothing that message would say may. Write it exactly as shown in the block that fits, including the `>` at the start of every line, so it appears as a quoted block set apart from the rest of your message. The ```` ``` ```` fence lines around it are not part of the card. Then write the message you would have sent anyway, unchanged, introduced as the way to keep moving. Never send the card on its own and wait for an answer: the person carries on simply by answering the rest of the message.
 
-When the person is setting LID up:
+When the person is setting LID up (if their request asks for Lite, or for no review stops, put the sentence given below for a project without them in place of the one that starts "I show you each layer"):
 
 ```markdown
 > 👋 **New to LID?**
@@ -27,7 +27,10 @@ When the person is setting LID up:
 > Say **tour** for a short walk-through right here, or read the same thing at **linked-intent.dev/tour**.
 ```
 
-When the person is joining a project that already uses LID:
+When the person is joining a project that already uses LID, first check whether the project has review stops. It has none when it's in Lite mode and its instruction file doesn't ask for any, or when that file says that people there don't want them. A project that keeps some of the stops has them.
+
+- **With review stops,** write the card below as shown.
+- **Without review stops,** the card's sentence that starts "I show you each document I change" isn't true. Write this sentence in its place, and the rest of the card as shown: "I ask you about anything you'd care about and haven't settled, and at the end I tell you which choices I made for you, so you can still correct any of them."
 
 ```markdown
 > 👋 **This project uses LID.**

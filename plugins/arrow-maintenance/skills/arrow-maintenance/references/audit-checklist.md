@@ -1,8 +1,8 @@
 # Audit Checklist
 
-Run these checks every time you audit — whether as part of a `/arrow-maintenance` command run or when the ambient skill notices something worth surfacing. When a project-local coherence script is declared under `## LID Tooling` in `CLAUDE.md`, invoke it for the deterministic checks and treat its output as authoritative; otherwise perform in-prompt.
+How to make each check of the audit, and how to word its findings. `SKILL.md` says when to run them, what a Lite project leaves out, and what to do with the findings. Where a declared coherence script makes one of these checks, take its output for that check.
 
-**Incremental mode.** When `audited_sha` is populated for a segment and git history is available, the discovery step (which segments need re-auditing this run) is *project-wide*: `git diff --name-only {the oldest audited_sha among the segments} HEAD` → map each changed file to its segment via arrow docs' References — only audit those segments. The reliance check (7) also covers every `## Relies on` entry that points into a changed segment, whichever segment holds it, and its search for undeclared reliance covers every use of a changed segment from elsewhere. The per-check scoping below applies *within* each segment selected for audit; it does not replace the top-level incremental discovery.
+**Incremental mode.** When `audited_sha` is populated for a segment and git history is available, the discovery step (which segments need re-auditing this run) is *project-wide*: `git diff --name-only {the oldest audited_sha among the segments} HEAD` → map each changed file to its segment via arrow docs' References — only audit those segments. The reliance check reaches past them, as *Incremental audit* in `SKILL.md` says. The per-check scoping below applies *within* each segment selected for audit; it does not replace the top-level incremental discovery.
 
 ## 1. Reference coherence
 
@@ -16,28 +16,40 @@ For each per-segment arrow doc, verify:
 
 ## 2. Coverage
 
-For each EARS spec marked implemented (`[x]`), verify at least one test cites the spec ID in an `@spec` annotation.
+For each EARS spec marked implemented (`[x]`), verify at least one test cites the spec ID in an `@spec` annotation. Report every one that has none, in three lists:
 
-**Finding format**: `{segment}: spec {ID} is implemented but no test cites it`.
+- **Marked `[inferred]`** at the end of its line. One that was read out of existing code waits: a test would defend behaviour nobody has confirmed. One that a change built should have its test already, so where the history shows that, say so beside it: that one is a settled finding, and the only one in these first two lists.
+- **Confirmed and not yet tested,** as its design's Open Questions list it. The first change that alters or relies on it writes its test.
+- **All the others.** Where the spec states something no test can reach (a process step, or prose a person reads), say so in the finding rather than proposing a test.
 
-Where the spec states something no test can reach (a process step, or prose a person reads), say so in the finding rather than proposing a test. Inside LID's own repository, a skill's tests are its eval assertions, which cite specs by `spec_ids` (see the *Inside LID's own repository* bullet under the SKILL's *Authoritative sources*).
+The first two lists wait for the change that reaches them. Give them by themselves in the report, marked neither settled nor open. Don't ask about them, and don't carry them in the change you offer.
+
+**Finding formats**:
+- `{segment}: spec {ID} is implemented but no test cites it`.
+- `{segment}: not tested, still [inferred] — {IDs}`.
+- `{segment}: confirmed and not yet tested — {IDs}`.
+
+Inside LID's own repository, a skill's tests are its eval assertions, which cite specs by `spec_ids` (see the *Inside LID's own repository* bullet under the SKILL's *Authoritative sources*).
+
+**Unconfirmed readings.** For each segment, count the Decisions & Alternatives rows whose Rationale carries `[inferred]`, with any other decision marked that way, and the spec lines that end with it. Report both numbers: `{segment}: {n} decisions and {m} specs still [inferred]`.
 
 ## 3. Staleness
 
-For each segment with `status` in `{MAPPED, PARTIAL, BROKEN}`:
+For each segment that isn't `OBSOLETE` or `MERGED`:
 
 - Compare `audited` date against today.
 - When `audited_sha` is populated and git history is available, list files modified since `audited_sha` in the segment's territory.
 
 **Finding format**: `{segment}: last audited {date} ({N} days ago), {M} files modified since audit`.
 
-Scope: not a failure — a signal. `OK` and `OBSOLETE` segments are not flagged for staleness.
+Staleness is a signal, not a failure. Flag a segment when its files have changed since its last audit, `OK` segments included, or when it has never been audited.
 
 ## 4. Drift signals
 
 Scan across the project:
 
-- Code files modified since `audited_sha` in segments not marked `OK` and not currently in active work (no pending PR / uncommitted changes).
+- Code files modified since `audited_sha` in segments not currently in active work (no pending PR / uncommitted changes).
+- Code, tests, and specs that differ from the design docs. One that differs from something marked `[inferred]` is an open finding: ask which is right.
 - EARS specs whose text was revised but whose cited tests have not been touched in the same commit range.
 - Tests that pass but have no `@spec` annotation, suggesting the behavior is tested but unlinked to intent.
 - **Reverse orphans** — `@spec` annotations in code or tests that reference spec IDs not present in any spec file. These are *asks*, not fixes: surface for user decision (create the spec, delete the annotation, or treat as alias of an existing spec). Do not auto-resolve.
@@ -57,7 +69,7 @@ Enumerate:
 
 ## 6. Misplaced EARS
 
-Scan every `-design.md` in the intent tree (sub-HLDs and the root HLD included) for EARS-labeled intent the design doc *defines* rather than references:
+Scan every `-design.md` in the intent tree (sub-HLDs and the root HLD included) for EARS-labeled intent the design doc *defines* rather than references. In a Lite project, scan the parts of `docs/design.md` outside its marked sections.
 
 - **Mechanical screen** (scriptable): requirement lines inside a `-design.md` — status marker + bold spec ID + requirement text (`- [x|[ ]|[D]] **ID**: …`).
 - **Judgment pass**: marker-less spec-ID-labeled statements that introduce or extend normative content in place. The test is definition versus reference — a reference adds no normative content beyond what the cited specs-file line carries; a definition does.
@@ -67,47 +79,28 @@ Scan every `-design.md` in the intent tree (sub-HLDs and the root HLD included) 
 
 ## 7. Reliance
 
-For each `## Relies on` entry in the design docs (the HLD and sub-HLDs included, and entries still marked `[inferred]`):
-
-- **Pointer**: the owner's design doc has the heading the entry names, and every spec ID it names exists: in the owner's spec file, or, when the owner is a grouping node, in the spec file of one of its descendants. When either fails, look for where the decision went — a renamed or moved heading, a renumbered spec, a decision moved to another node or up to an ancestor. Found elsewhere: settled. Gone: open.
-- **Still relied on**: something in the node — its design, specs, tests, or code — still uses the decision.
-- **Pin** (projects with tests): an entry whose reliance shapes behaviour names a test that exists, carries a `@spec` annotation for the relying node's own spec, and drives the owner through what the owner states, so that it fails on a change to the decision the node does not absorb, wherever the node uses it. Or the entry says the reliance is unpinned, and no test could reach it. Reliance on another node's test helpers is pinned by the tests that call them. For a rule an ancestor states whose content another node owns, each node the rule binds whose behaviour depends on that content has a test that pins that content and names the rule; the stating node's own entry says it is unpinned there, since it has no tests, and an entry that says so is not a finding.
+Check each `## Relies on` entry as *Reliance* in `SKILL.md` says, in the HLD and sub-HLDs too, and entries still marked `[inferred]`. A spec ID an entry names is in the owner's spec file, or, when the owner is a grouping node, in the spec file of one of its descendants.
 
 Then search the code and docs between segments:
 
 - **Undeclared reliance**: imports and calls across segments, reads of another segment's files or output, uses of its test helpers, spec lines or prose shaped by another node's decision — with no entry declaring them and no ancestor's rule carrying them.
 - **Reliance on internals**: imports from another node's internal paths, its private storage, or its file layout — anything its design doc and specs do not state.
 
-One finding per relying node and decision, however many call sites or files it spans.
-
-**Settled or open.** A pointer whose decision now lives elsewhere, an entry no longer relied on, an entry neither pinned nor marked unpinned, a named test that does not pin it, an unpinned note where a test could reach the reliance, and undeclared reliance on a decision the owner states are settled: the repair re-points, removes, or writes the entry, or writes or rewrites the pin. A pointer whose decision is gone and reliance on internals are open, as is any finding where it is unclear whether the design docs settle it.
-
 **Finding formats**:
 - `{segment}: reliance entry "{entry}" ({design-doc}:{line}) — {pointer does not resolve | no longer relied on | neither pinned nor marked unpinned | named test {path} does not pin it | marked unpinned, but a test could reach it} — {settled | open}`.
 - `{segment}: undeclared reliance on {owner} § {heading} ({spec IDs}) at {locations} — {settled | open}`.
 - `{segment}: reliance on {owner}'s internals — {what} at {locations} — open; the owner states it as a decision, or the dependent stops depending on it`.
+- `{segment}: relies on {grouping node} § {heading} with no spec carrying it out cited — settled (cite {ID}) | open (unrealized)`.
 
-**Work ordering.** Regenerate every segment's `blocks` / `blockedBy` from the entries (see *Work ordering* in `SKILL.md`). An entry relying on a grouping node's decision takes its edges from the descendant specs it cites; one that cites none adds no edge and is reported: `{segment}: relies on {grouping node} § {heading} with no spec carrying it out cited — settled (cite {ID}) | open (unrealized)`. For each edge no declared reliance implies, keep it and ask the user, one question per edge, whether it is reliance to declare. For each reliance cycle, leave one edge out of both the relying segment's `blockedBy` and the owner's `blocks`, name it in the `drift` of the segment it would have blocked, and report: `cycle: {segment} → {segment} → … → {segment}; edge kept out of the lists: {relying segment} → {owning segment} — open`.
+**Work ordering.** Regenerate every segment's `blocks` / `blockedBy` from the entries, as *Work ordering* in `SKILL.md` says. Ask one question for each edge no declared reliance implies, and report each reliance cycle: `cycle: {segment} → {segment} → … → {segment}; edge kept out of the lists: {relying segment} → {owning segment} — open`.
 
 ## 8. Arrow structure
 
 Replay version-control history (skip when the project has none):
 
-1. List the changes, newest first: merged pull requests where the project merges through them, otherwise commits.
-2. For each change, find the segments it touches: their design docs, spec files, or files carrying their `@spec` annotations. Edits that only declare reliance do not count. Leave out changes touching four or more segments.
+1. List the changes, newest first. A change is a merged pull request where the project merges through them, otherwise a commit.
+2. For each change, find the segments it touches: those whose design doc or spec file it alters, or a file carrying one of their `@spec` annotations. An edit that only declares reliance doesn't count. A change touching two or three segments counts for each pair among them. Leave out changes touching four or more, as if they weren't changes.
 3. For each pair of segments some change touched together, take the five most recent changes touching either segment since either segment's boundary last moved. Fewer than five: skip the pair. At least three touching both: the pair meets the signal. Earlier history does not count.
 4. For each pair that meets it, recommend moving a boundary, merging or splitting the segments, moving a decision to the node that should own it, or, where the pair changes together for a reason its boundary should keep, keeping the boundary.
 
 **Finding format**: `{segment} + {segment}: changed together in {n} of the last 5 changes ({change IDs}) — recommend {the move, or keeping the boundary because {reason}}; cost: {spec IDs and annotations rewritten} — open`.
-
-## After the checks
-
-In command mode (`/arrow-maintenance`):
-
-1. Apply unambiguous fixes to the overlay in place (regenerate coverage tables and `blocks` / `blockedBy`, refresh `audited`/`audited_sha`, clean assignable `unmapped.docs` entries, update status transitions where clear). Write nothing outside `docs/arrows/`. These are resolved in place.
-2. Mark every other finding settled (the design docs plainly settle the repair) or open (they leave it open, or it is unclear whether they settle it).
-3. Surface the open findings for the user's decision, asking one question per edge no declared reliance implies.
-4. Produce a structured report listing each finding with its location, grouped as resolved in place, settled, or open, and naming each check that found nothing.
-5. Last, offer to carry the repair of every settled finding, with any declaration the user confirms for an undeclared edge, straight away as one change through `linked-intent-dev` with its phase stops. Make the offer only when it has something to carry.
-
-In ambient mode: surface findings as a report, each marked settled or open, and do not modify files (except opportunistically in changes the surrounding conversation is already performing; a `linked-intent-dev` change in progress repairs the settled ones).

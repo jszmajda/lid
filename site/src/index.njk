@@ -4,7 +4,7 @@ eleventyNavigation:
   key: Home
   order: 1
 permalink: /
-description: Linked-Intent Development — how do you know your agent built what you meant? Write the design in plain English; the agent derives one-line requirements with greppable IDs, then tests and code that cite them. Claude Code plugins plus rule-file adapters for Cursor, Windsurf, Copilot, Aider, and other agentic coding tools.
+description: LID is a way of working with coding agents so that what gets built is what you meant, including what you hadn't thought to say. The agent asks, writes your answers into a design, builds from it, and keeps the two in step as the project grows.
 ---
 
 <!-- @spec ONB-SITE-007 (home page section ordering), ONB-SITE-061 (show-then-name vocabulary, page-wide), ONB-SITE-068 (heading register, page-wide), ONB-SITE-071 (antithesis budget, site-wide) -->
@@ -13,7 +13,7 @@ description: Linked-Intent Development — how do you know your agent built what
   <div class="hero-text">
     <h1>How do you know your agent built what you meant?</h1>
     <p class="lede">When your request leaves a detail unsaid, your agent fills the gap with its best guess, and when you come back later, the agent there won't remember why it chose what it did.</p>
-    <p class="lede">With LID (Linked-Intent Development), you and your agent write the design down in plain English, and everything the agent builds points back to it. When you change your mind, you change the design once, and the agent carries the change down while you review each step. You'd type the design into the chat anyway, and LID keeps it where your agent can find it next time.</p>
+    <p class="lede">With LID (Linked-Intent Development), you and your agent write the design down in plain English. The agent asks about the choices you'd care about and haven't mentioned, and everything it builds points back to the design. When you change your mind, you change the design once, and the agent carries the change down while you review each step. Much of it is what you'd type into the chat anyway, and LID keeps it where your agent can find it next time.</p>
     <div class="ctas">
       <a class="btn btn-go" href="#quickstart">Install <span class="ptr" aria-hidden="true"></span></a>
       <a class="btn btn-ghost" href="{{ site.repoUrl }}">Read the source</a>
@@ -42,7 +42,7 @@ description: Linked-Intent Development — how do you know your agent built what
   </div>
 </section><!-- /section:gap -->
 
-<!-- @spec ONB-SITE-101, ONB-SITE-102, ONB-SITE-103, ONB-SITE-104, ONB-SITE-105, ONB-SITE-112, ONB-SITE-116, ONB-SITE-117 -->
+<!-- @spec ONB-SITE-101, ONB-SITE-102, ONB-SITE-103, ONB-SITE-104, ONB-SITE-105, ONB-SITE-112, ONB-SITE-116, ONB-SITE-117, ONB-SITE-145 -->
 <section class="wrap sec" id="narrowing" aria-labelledby="narrowing-h">
   <header class="sec-head">
     <h2 id="narrowing-h">Each level you write down rules out what you didn't mean.</h2>
@@ -92,6 +92,7 @@ The trial ends 720 hours after signup.</pre></figure>
 - <b>TRIAL-002</b>: While a trial is active, the system shall give the user full access.</span>
 - <b>TRIAL-003</b>: When 720 hours have passed since signup, the system shall end the trial.</pre></figure>
         <p>These are <b>requirements</b>: one line each, with an ID, in a pattern called EARS. Each one draws a smaller ring, and the program has to sit inside all of them. A few programs still fit.</p>
+        <p>At every level, the agent looks for choices you'd care about that nothing written settles. These levels don't say whether someone can start a second trial with a new email address, so it asks you before it writes any tests, and your answer goes in the design.</p>
       </li><!-- /step -->
       <li class="step">
         <h3>Test first, then code</h3>
@@ -113,7 +114,7 @@ it("ends the trial 720 hours after signup", () =&gt; {
   </div>
 </section><!-- /section:narrowing -->
 
-<!-- @spec ONB-SITE-003, ONB-SITE-106, ONB-SITE-107, ONB-SITE-108, ONB-SITE-109, ONB-SITE-110, ONB-SITE-103, ONB-SITE-105 -->
+<!-- @spec ONB-SITE-003, ONB-SITE-106, ONB-SITE-107, ONB-SITE-108, ONB-SITE-109, ONB-SITE-110, ONB-SITE-103, ONB-SITE-105, ONB-SITE-146 -->
 <section class="wrap sec" id="change" aria-labelledby="change-h">
   <header class="sec-head">
     <h2 id="change-h">Change your mind in one place, and the agent carries it down.</h2>
@@ -137,7 +138,7 @@ it("ends the trial 720 hours after signup", () =&gt; {
       </li><!-- /step -->
       <li class="step">
         <h3>Check what still holds</h3>
-        <p>First the agent checks the change against the levels above it. New users still get 30 days free, and the tenet still favors the customer, so the HLD and its tenet still hold. They mark out where the new design can go.</p>
+        <p>First the agent checks the change against the levels above it. New users still get 30 days free, and the tenet still favors the customer, so the HLD and its tenet still hold. They mark out where the new design can go. When a request contradicts one of them and you may not have meant it to, the agent shows you both sides and asks which is right.</p>
       </li><!-- /step -->
       <li class="step">
         <h3>Find the new design</h3>
@@ -170,15 +171,15 @@ it("ends the trial 720 hours after signup", () =&gt; {
   </div>
 </section><!-- /section:change -->
 
-<!-- @spec ONB-SITE-038, ONB-SITE-042, ONB-SITE-043, ONB-SITE-044, ONB-SITE-045, ONB-SITE-055, ONB-SITE-056, ONB-SITE-058, ONB-SITE-061 -->
+<!-- @spec ONB-SITE-038, ONB-SITE-042, ONB-SITE-043, ONB-SITE-044, ONB-SITE-045, ONB-SITE-055, ONB-SITE-056, ONB-SITE-058, ONB-SITE-061, ONB-SITE-147 -->
 <section class="wrap sec" id="check" aria-labelledby="check-h">
   <header class="sec-head">
     <h2 id="check-h">One search finds everything built from a line.</h2>
   </header>
   <div class="check-grid">
     <div class="check-claim">
-      <p>In a LID project, the code cites the requirement it implements, the test cites the requirement it asserts, and each requirement traces to a design. So checking that the code still matches the design is mechanical: a walk through those links, regular enough to run in CI. Whether the design says what you mean stays your call.</p>
-      <p>One search on an ID returns everything that cites it: the requirement, the tests that assert it, and the code that implements it. That's how a reviewer, or an auditing agent, checks that what landed still traces to what you wrote down, without rereading the codebase.</p>
+      <p>In a LID project, the code cites the requirement it implements, the test cites the requirement it asserts, and each requirement traces to a design. So checking that every link still leads somewhere is mechanical: a walk through them, regular enough to run in CI. Whether the code does what the requirement says takes the test, or somebody reading the two together. Whether the design says what you mean stays your call.</p>
+      <p>One search on an ID returns the requirement, the tests that cite it, and the code that cites it. That's how a reviewer, or an auditing agent, sets what you asked for beside what got built, without rereading the codebase. No search finds what nobody has written down, so the agent keeps asking.</p>
     </div>
 <pre class="grep"><span class="p">$</span> grep -r <span class="id">TRIAL-003</span> .
 <span class="gp">docs/intent/trial/trial-specs.md</span>  - <span class="id">TRIAL-003</span>: When the user's local time…
@@ -195,7 +196,7 @@ it("ends the trial 720 hours after signup", () =&gt; {
   </figure>
 </section><!-- /section:check -->
 
-<!-- @spec ONB-SITE-046, ONB-SITE-057, ONB-SITE-062, ONB-SITE-063, ONB-SITE-069, ONB-SITE-070 -->
+<!-- @spec ONB-SITE-046, ONB-SITE-057, ONB-SITE-062, ONB-SITE-063, ONB-SITE-069, ONB-SITE-070, ONB-SITE-143 -->
 <section class="wrap sec" id="time" aria-labelledby="time-h">
   <header class="sec-head">
     <h2 id="time-h">Your time goes into the design.</h2>
@@ -203,13 +204,14 @@ it("ends the trial 720 hours after signup", () =&gt; {
   <div class="time-grid">
     <div class="beats">
       <p><strong>You work in the HLD and, most often, the LLDs.</strong> The agent drafts the requirements, the tests, and most of the code, and you review them rather than write them.</p>
-      <p><strong>Almost every change is an LLD edit, carried down.</strong> A new feature, a bug fix, a shift in direction: you edit the design. The links underneath let you, an audit pass, or a fresh agent with no context verify that everything below still traces to what you wrote down.</p>
+      <p><strong>Almost every change is an LLD edit, carried down.</strong> A new feature, a bug fix, a shift in direction: you edit the design. If the agent comes across code that has drifted from the design along the way, it repairs that in the same change and shows you. The links underneath let you, an audit pass, or a fresh agent with no context verify that everything below still traces to what you wrote down.</p>
       <p><strong>It looks like a waterfall; it behaves like source code.</strong> Nothing here is a one-way phase. Every level stays editable for the life of the project, and an edit at any level recompiles what's below it.</p>
+      <p><strong>A project simple enough to explain in one file can run in Lite mode.</strong> There, your time goes into answering the agent's questions instead of reviewing each step.</p>
     </div>
     <div class="node price">
       <p class="price-label">The price</p>
       <ul>
-        <li><span class="ptr" aria-hidden="true"></span><span>Every change walks design, specs, tests, and code, and you review each step before code lands.</span></li>
+        <li><span class="ptr" aria-hidden="true"></span><span>Every change walks design, specs, tests, and code. You answer the agent's questions and review each step before code lands.</span></li>
         <li><span class="ptr" aria-hidden="true"></span><span>More design diffs to read, fewer generated lines.</span></li>
         <li><span class="ptr" aria-hidden="true"></span><span>Extra agent tokens spent keeping the links current.</span></li>
       </ul>

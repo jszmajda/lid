@@ -4,7 +4,7 @@ The newcomer tour segment: the short introduction LID offers a person the first 
 
 ## Status
 
-**MAPPED**, landed with issue #84 in 1.4.3; not yet audited. All 133 specs implemented, including the by-eye render check (`ONB-TOUR-080`) and the markers the site's Tour page reads (`ONB-TOUR-130`–`133`). Re-parented under the `onboarding` sub-HLD on 2026-11-15: its IDs moved from `TOUR-*` to `ONB-TOUR-*`, with every citation rewritten in the same change.
+**MAPPED**, landed with issue #84 in 1.4.3; not yet audited. All 139 specs implemented, including the by-eye render check (`ONB-TOUR-080`) and the markers the site's Tour page reads (`ONB-TOUR-130`–`133`). Re-parented under the `onboarding` sub-HLD on 2026-11-15: its IDs moved from `TOUR-*` to `ONB-TOUR-*`, with every citation rewritten in the same change.
 
 ## References
 
@@ -18,7 +18,7 @@ The newcomer tour segment: the short introduction LID offers a person the first 
 - `docs/intent/onboarding/tour/tour-design.md`
 
 ### EARS
-- `docs/intent/onboarding/tour/tour-specs.md` (133 specs, prefix `ONB-TOUR-*`)
+- `docs/intent/onboarding/tour/tour-specs.md` (139 specs, prefix `ONB-TOUR-*`)
 
 ### Tests / Evals
 - Scenario evals carrying `ONB-TOUR-*` IDs: `linked-intent-dev` evals 4–7, `update-lid` evals 21–23, `map-codebase` eval 3 (and one assertion on eval 2).
@@ -45,16 +45,22 @@ The routes' own passages (the workflow skill, `update-lid`, `map-codebase`) and 
 
 ## Spec Coverage
 
-| Category | Spec IDs | Implemented | Deferred | Gaps |
-|---|---|---|---|---|
-| Files, who sees it, card, answers | ONB-TOUR-001–021, 089–091, 111, 112, 129 | all `[x]` | 0 | 0 |
-| Opening and example | ONB-TOUR-022–047, 092–094, 113–122 | all `[x]` | 0 | 0 |
-| Topics | ONB-TOUR-048–054, 095–099, 123 | all `[x]` | 0 | 0 |
-| Notes | ONB-TOUR-055–061, 100–104 | all `[x]` | 0 | 0 |
-| Claims and words | ONB-TOUR-062–072, 105, 124–128 | all `[x]` | 0 | 0 |
-| Looks | ONB-TOUR-073–080 | all `[x]` | 0 | 0 |
-| Recording and hosts without plugins | ONB-TOUR-081–088, 106–110 | all `[x]` | 0 | 0 |
-| Markers the Tour page reads | ONB-TOUR-130–133 | all `[x]` | 0 | 0 |
+| Category (spec-file section) | Implemented | Active gap | Deferred |
+|---|---|---|---|
+| Files (001–004, 111, 130–133) | 9 | 0 | 0 |
+| Who sees the offer (005–009) | 5 | 0 | 0 |
+| The offer card (010–015, 138) | 7 | 0 | 0 |
+| Answers (016–021, 089, 090, 112, 129) | 10 | 0 | 0 |
+| The opening (022–042, 091–093, 113–121, 134, 135, 139, 140) | 37 | 0 | 0 |
+| The built-in example (043–047, 094, 122) | 7 | 0 | 0 |
+| Going further (048–054, 095–099, 123) | 13 | 0 | 0 |
+| Notes during the first change (055–061, 100–104, 136) | 13 | 0 | 0 |
+| Claims (062, 063) | 2 | 0 | 0 |
+| Words (064–072, 105, 124–128) | 15 | 0 | 0 |
+| How it looks (073–080) | 8 | 0 | 0 |
+| Recording the answer (081–085, 106, 107) | 7 | 0 | 0 |
+| Hosts without a plugin system (086–088, 108–110) | 6 | 0 | 0 |
+| **Total** | **139** | **0** | **0** |
 
 ## Key Findings
 

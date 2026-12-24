@@ -594,8 +594,8 @@ def _migration_lines(numbered):
 
 # @spec PKG-CHECK-040
 def shipped_text_findings(tree):
-    """Shipped text names no file of this repository outside plugins/, other than the layout paths every LID
-    project has, except in a paragraph that applies only inside LID's own repository."""
+    """Shipped text names no file of this repository outside plugins/, other than the layout paths LID gives a
+    project, except in a paragraph that applies only inside LID's own repository."""
     tree = Path(tree)
     root = tree.resolve()
     sources = []

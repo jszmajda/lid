@@ -8,7 +8,7 @@ permalink: /start/
 description: Four short paths into LID — evaluating, starting fresh, adding to an existing codebase, or trying it on just one subsystem.
 ---
 
-<!-- @spec ONB-SITE-010, ONB-SITE-011, ONB-SITE-012, ONB-SITE-051, ONB-SITE-052, ONB-SITE-066, ONB-SITE-068, ONB-SITE-076 -->
+<!-- @spec ONB-SITE-010, ONB-SITE-011, ONB-SITE-012, ONB-SITE-051, ONB-SITE-052, ONB-SITE-066, ONB-SITE-068, ONB-SITE-076, ONB-SITE-144 -->
 <div class="page wrap">
 
     <header class="page-head">
@@ -35,13 +35,13 @@ description: Four short paths into LID — evaluating, starting fresh, adding to
           The fastest loop: skim the <a href="{{ site.repoUrl }}/blob/main/docs/high-level-design.md">HLD</a> for the framing, skim the <a href="{{ site.repoUrl }}/blob/main/README.md">README</a> for the mechanics, try the quickstart for the feel. Twenty minutes and you'll know.
         </p>
         <p class="muted">
-          The HLD names the problem (agents guessing at what you meant), the reframe (LID as a structure for the English you give your agent), the mechanisms (specs that pin intent down, greppable IDs, tests written before code), and the adoption modes. The <a href="{{ '/examples/' | url }}">examples page</a> links to three projects — one clean and minimal, one complete and clonable, one real and messy. The complete one, <a href="https://github.com/jszmajda/portfolio-tracker">portfolio-tracker</a>, is the claims made checkable: clone it and the full arrow — design docs through <code>@spec</code>-cited tests to code — is enforced by a CI gate that fails unless every spec is cited and every citation resolves.
+          The HLD names the problem (agents guessing at what you meant), what LID is for (drawing out what you mean, including what you hadn't thought to say, and keeping it true), the mechanisms (specs that pin intent down, greppable IDs, tests written before code), and the adoption modes. The <a href="{{ '/examples/' | url }}">examples page</a> links to three projects — one clean and minimal, one complete and clonable, one real and messy. The complete one, <a href="https://github.com/jszmajda/portfolio-tracker">portfolio-tracker</a>, is the claims made checkable: clone it and the full arrow — design docs through <code>@spec</code>-cited tests to code — is enforced by a CI gate that fails unless every spec is cited and every citation resolves.
         </p>
         <p class="muted">
           Not sure spec-driven development itself is worth it? Fair question. The <a href="{{ '/anti-patterns/' | url }}">anti-patterns page</a> names when LID is the wrong choice, so you can decide before you invest.
         </p>
         <p class="muted">
-          LID even ships a coach: <code>/lid-coach</code> reads an already-running LID project and reports back — it edits nothing — where your usage is drifting from the methodology's principles and where there's more value to capture. A good way to learn the discipline by seeing it applied to your own work. <a href="{{ site.repoUrl }}/blob/main/plugins/linked-intent-dev/skills/lid-coach/SKILL.md">See the coach</a>.
+          LID even ships a coach: <code>/lid-coach</code> reads an already-running LID project, asks about what its design might be missing, and reports back where your usage is drifting from the methodology's principles and where there's more value to capture. It leaves your design, tests, and code alone. A good way to learn the discipline by seeing it applied to your own work. <a href="{{ site.repoUrl }}/blob/main/plugins/linked-intent-dev/skills/lid-coach/SKILL.md">See the coach</a>.
         </p>
         <p class="muted">
           Beyond the core, an opt-in <a href="{{ site.repoUrl }}/blob/main/plugins/lid-experimental/README.md"><code>lid-experimental</code></a> plugin bundles skills that work in practice but aren't yet part of the core workflow — currently <code>bidirectional-differential</code>, which checks whether your specs and your code still agree. Worth a look once the basics make sense.
@@ -59,7 +59,10 @@ description: Four short paths into LID — evaluating, starting fresh, adding to
 /plugin install linked-intent-dev@jszmajda-lid
 /linked-intent-dev describe what you want to build</code></pre>
         <p>
-          You'll see an HLD first (with architectural alternatives for the big decisions), then LLDs per component, then EARS specs, then tests, then code — every phase stopping for your approval.
+          The agent first asks what the project is for. Then you'll see an HLD (with architectural alternatives for the big decisions), then LLDs per component, then EARS specs, then tests, then code — every phase stopping for your approval.
+        </p>
+        <p>
+          For a simple project, the agent may suggest <strong>Lite mode</strong>. It keeps the whole design in one file and works without stopping for your review. It still asks about anything you'd care about and haven't settled.
         </p>
         <p class="muted">
           Once a few components exist, <code>/lid-coach</code> reviews how well the project is applying LID's principles and points at the highest-value next steps.
@@ -71,13 +74,16 @@ description: Four short paths into LID — evaluating, starting fresh, adding to
       
         <h2 id="brown-h">I'm adding LID to an existing codebase.</h2>
         <p>
-          Brownfield is a different shape. You have working code already; what you don't have is an articulated intent behind it. LID's <code>/map-codebase</code> reads every file in scope (deliberately token-intensive — accuracy requires it), proposes multiple ways to slice the system, and works backward from code to LLDs to a synthesized HLD.
+          Brownfield is a different shape. You have working code already; what you don't have is an articulated intent behind it. LID's <code>/map-codebase</code> reads every file in scope (deliberately token-intensive — accuracy requires it), asks you what the system is for, proposes multiple ways to slice it, and works backward from code to a design for each part. What it reads out of the code stays marked as unconfirmed until you've checked it.
         </p>
         <pre class="cmd"><code>/plugin install linked-intent-dev@jszmajda-lid
 /plugin install arrow-maintenance@jszmajda-lid
 /arrow-maintenance:map-codebase</code></pre>
         <p>
           After mapping you get an <em>arrow</em> — a traceable chain from intent to code — plus an audit overlay that tracks what's implemented, what has drifted, and what still needs design attention. Arrows grow as you work; <code>/arrow-maintenance</code> keeps them honest.
+        </p>
+        <p>
+          If the project is simple enough to explain in one file, you don't need the mapping. Run <code>/update-lid</code> and choose <strong>Lite mode</strong>, and the agent writes down each part's design the first time a change touches it.
         </p>
         <a class="readmore" href="{{ site.repoUrl }}#getting-started-brownfield-project">Full brownfield walkthrough</a>
     </section>
@@ -89,10 +95,10 @@ description: Four short paths into LID — evaluating, starting fresh, adding to
           Solo on a team, or piloting LID on one slice of a larger project? <strong>Scoped LID</strong> is the mode for you. The HLD is still required, but it can mark the rest of the project as "not yet specified" — you own your scope, and the discipline relaxes at the boundary.
         </p>
         <p class="muted">
-          Scoped uses the same entry point as Full; the workflow asks which mode you want.
+          Scoped uses the same entry point as Full; the workflow proposes a mode, and you can choose another.
         </p>
         <pre class="cmd"><code>/linked-intent-dev describe your scoped feature
-<span class="comment"># answer "Scoped" when prompted for mode</span></code></pre>
+<span class="comment"># say "Scoped" when it proposes a mode</span></code></pre>
         <p>
           Cascade pauses at the edge of your scope, so you don't propagate incoherence into teammates' territory. When the team adopts or your scope grows, <code>/update-lid</code> promotes you to Full.
         </p>

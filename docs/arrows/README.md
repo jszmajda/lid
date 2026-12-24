@@ -37,7 +37,7 @@ HLD → LLDs → EARS → Tests → Code
 | UNMAPPED | Not yet explored |
 | MAPPED | Structure known, specs not verified against code |
 | AUDITED | Specs verified — implementation status understood |
-| OK | Fully coherent — all specs implemented |
+| OK | No known drift, and all specs implemented |
 | PARTIAL | Some specs missing or partial |
 | BROKEN | Code and docs have diverged significantly |
 | STALE | Docs exist but outdated |
