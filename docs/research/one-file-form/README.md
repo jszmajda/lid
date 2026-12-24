@@ -20,6 +20,25 @@ The run that split its specs explained why: "LID keeps these apart from the desi
 
 Neither new project marked its area with a node name and prefix, or started its decision rows with spec IDs. LID has nothing that would tell it to.
 
+## How big is very small?
+
+The form needs a point at which an area should move out. These figures come from eleven LID projects on the maintainer's machine, measured on 2026-12-23, plus OpenDoc, the small public project named in #160.
+
+| What was measured | Result |
+|---|---|
+| Specs in a typical area (136 areas; design doc plus specs file) | median 37, middle half 20 to 68 |
+| Characters of design and specs for each spec, in full LID | median 907 |
+| The same for OpenDoc, which began as one design doc and one specs file | 433, with 63 specs |
+| Largest project's design docs, as tokens (characters ÷ 4) | about 542,000 |
+
+**Fitting in the context window rules nothing out.** The sessions above ran with a window of 1,000,000 tokens, so the design docs of every one of these projects would fit in one file, including one with 1,830 specs.
+
+**A count of specs is a better bar.** An agent can count specs with one search instead of judging. The count also tracks reading time: at the careful rate of about 1,000 characters a minute suggested in [#28](https://github.com/jszmajda/lid/issues/28), a spec and the design around it take about a minute in full LID, and less in a one-file design.
+
+**About 50 specs is a reasonable first number.** At that size a whole one-file project is no bigger than one ordinary area of a larger project, which LID already expects a reader to hold whole. 91 of the 136 areas have 50 specs or fewer. Of the eleven projects, only the smallest, at 48, would qualify. OpenDoc's one specs file holds 63, and the next area it added got a folder of its own.
+
+It's a rule of thumb for when to move an area out, not a measured limit.
+
 ## Limits
 
 - Two runs per scenario, one model and one toy project. These are leads.
