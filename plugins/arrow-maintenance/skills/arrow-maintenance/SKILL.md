@@ -35,7 +35,7 @@ Every `/arrow-maintenance` run, in order:
    - **Staleness**: compare `audited` and `audited_sha` against current state to find segments whose files changed since last audit.
    - **Drift signals**: modified code since `audited_sha`, specs changed without test updates, tests passing but missing `@spec` annotations, `@spec` annotations pointing to missing spec IDs (*reverse orphans*).
    - **Orphan artifacts**: LLDs, specs, or code files not listed in any arrow doc's References section.
-   - **Misplaced EARS**: EARS-labeled intent that a `-design.md` *defines* rather than references — requirement lines with status markers (mechanical screen), or marker-less spec-ID-labeled statements introducing normative content in place (judgment pass). Bare spec-ID mentions are navigation; do not flag them.
+   - **Misplaced EARS**: EARS-labeled intent that a `-design.md` *defines* rather than references — requirement lines with status markers (mechanical screen), or marker-less spec-ID-labeled statements introducing normative content in place (judgment pass). Bare spec-ID mentions are navigation; do not flag them. Nor are requirement lines misplaced in a section of `docs/high-level-design.md` marked with a node and prefix: it is that node's spec file.
    - **Reliance**: do the design docs' `## Relies on` entries still resolve and still hold, is each pinned or marked unpinned, and is there reliance between segments that no entry declares or that rests on another node's internals? See *Reliance* below.
    - **Arrow structure**: which pairs of segments does the project's history show changing together? See *Arrow structure* below.
 

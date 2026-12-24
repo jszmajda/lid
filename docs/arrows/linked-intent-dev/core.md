@@ -16,13 +16,13 @@ The pure-prose `linked-intent-dev` workflow skill (invokable as `/linked-intent-
 - `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — parent `LID` sub-HLD for plugin-level concerns (plugin structure, mode detection, spec ID format, capability flags).
 
 ### EARS
-- `docs/intent/linked-intent-dev/core/core-specs.md` (149 specs, prefix `LID-CORE-*`)
+- `docs/intent/linked-intent-dev/core/core-specs.md` (156 specs, prefix `LID-CORE-*`)
 
 ### Tests / Evals
 - `plugins/linked-intent-dev/skills/linked-intent-dev/evals/evals.json` — 16 scenario evals: the decision-doc offer (0–3; LID-CORE-007, 011, 045, 071, 072, 074), the newcomer tour offer (4–7; LID-CORE-088, 089, 092, 093, with `ONB-TOUR-*` assertions), reliance and cascade (8–14; LID-CORE-005, 021, 023, 028, 030, 033, 050, 097, 098, 100–103, 105–113, 115–118, 120, 122, 123, 125, 126, 128, 130, 134, 140, 141, 143–145), and the completion's semantic check over the whole changed segment, which holds the change for a spec that goes beyond its design doc (15; LID-CORE-025, 129, 140). The rest of the pure-prose skill is verified by dogfooding (the LID repo runs on this skill).
 
 ### Code (skill prompt and references)
-- `plugins/linked-intent-dev/skills/linked-intent-dev/SKILL.md` + `references/` (`ears-syntax.md`, `lld-templates.md`, `hld-template.md`, `decision-doc-template.md`, `relies-on.md`, `capability-flags.md`)
+- `plugins/linked-intent-dev/skills/linked-intent-dev/SKILL.md` + `references/` (`ears-syntax.md`, `lld-templates.md`, `hld-template.md`, `decision-doc-template.md`, `relies-on.md`, `one-file-form.md`, `capability-flags.md`)
 - The skill's tour files (`tour-offer.md`, `tour.md`, `tour-topics.md`) belong to the `tour` segment.
 
 No command stub — the skill is directly invokable as `/linked-intent-dev` per Claude Code's skills model.
@@ -40,6 +40,7 @@ No command stub — the skill is directly invokable as `/linked-intent-dev` per 
 | Phase 1 — HLD Check (008–012, 039, 041, 045, 046, 071–074, 088, 139) | 15 | 0 | 0 |
 | Phase 2 — LLD Check or Draft (013–016, 040, 042–044, 067–070, 094) | 13 | 0 | 0 |
 | Phase 3 — EARS (017–019, 056, 146) | 5 | 0 | 0 |
+| One-File Projects (150–156) | 7 | 0 | 0 |
 | Phase 4 — Edge Audit (020, 053–055, 095) | 5 | 0 | 0 |
 | Phase 5 — Tests First (021) | 1 | 0 | 0 |
 | Phase 6 — Code and Coherence Verification (022–025) | 4 | 0 | 0 |
@@ -47,9 +48,9 @@ No command stub — the skill is directly invokable as `/linked-intent-dev` per 
 | Decisions Other Nodes Rely On (097–138, 141, 143–145) | 46 | 0 | 0 |
 | Bug Fixes and Overrides (036, 037) | 2 | 0 | 0 |
 | Brownfield LLD Content (038) | 1 | 0 | 0 |
-| **Total** | **149** | **0** | **0** |
+| **Total** | **156** | **0** | **0** |
 
-**Summary:** 149 of 149 specs `[x]`. `references/relies-on.md` carries the reliance rules. The `[x]` marker is artifact coverage.
+**Summary:** 156 of 156 specs `[x]`. `references/relies-on.md` carries the reliance rules, and `references/one-file-form.md` the one-file form. The `[x]` marker is artifact coverage.
 
 ## Key Findings
 

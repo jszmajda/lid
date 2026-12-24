@@ -62,6 +62,7 @@ Scan every `-design.md` in the intent tree (sub-HLDs and the root HLD included) 
 - **Mechanical screen** (scriptable): requirement lines inside a `-design.md` — status marker + bold spec ID + requirement text (`- [x|[ ]|[D]] **ID**: …`).
 - **Judgment pass**: marker-less spec-ID-labeled statements that introduce or extend normative content in place. The test is definition versus reference — a reference adds no normative content beyond what the cited specs-file line carries; a definition does.
 - Do **not** flag bare spec-ID mentions, within or across segments — those are navigation, not ownership.
+- Do **not** flag requirement lines in a section of `docs/high-level-design.md` marked `<!-- node: …, prefix: … -->`. That section is an area with no folder yet, so it is that node's design doc and spec file in one. Read it as a spec file in every check on this list. Between two such sections, a cited spec ID declares the reliance, with no `## Relies on` entry (check 7).
 
 **Finding format**: `{segment}: misplaced EARS — {ID} defined in {design-doc} ({location}); suggest extracting to {node}-specs.md`. Surface only; never auto-move.
 

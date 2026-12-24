@@ -29,6 +29,7 @@ import { execSync } from 'child_process';
 
 const ROOT = resolve(process.cwd());
 const INTENT_DIR = join(ROOT, 'docs', 'intent');
+const HLD = join(ROOT, 'docs', 'high-level-design.md');
 const ARROWS_DIR = join(ROOT, 'docs', 'arrows');
 const ARROWS_INDEX = join(ARROWS_DIR, 'index.yaml');
 
@@ -105,9 +106,9 @@ function walkSpecFiles(dir) {
 function collectSpecIdsFromSpecs() {
   const specDefs = new Map();
 
-  if (!existsSync(INTENT_DIR)) return specDefs;
-
-  const files = walkSpecFiles(INTENT_DIR);
+  const files = existsSync(INTENT_DIR) ? walkSpecFiles(INTENT_DIR) : [];
+  // One-file form: an area with no folder yet keeps its specs in a marked HLD section.
+  if ((readFile(HLD) || '').includes('<!-- node:')) files.push(HLD);
 
   for (const file of files) {
     const content = readFile(file);
@@ -122,6 +123,7 @@ function collectSpecIdsFromSpecs() {
         specDefs.set(id, { file, status });
         continue;
       }
+      if (file === HLD) continue; // the other styles match ordinary design prose
       // Heading style: ### SPEC-ID
       const heading = line.match(/^###\s+([A-Z][\w-]+)\b/);
       if (heading) {
