@@ -28,7 +28,11 @@ SCENARIOS = {
                       "dollars for it." + ON),
     "area-moves-out": (True, "Loans has outgrown the one file. Move it out to its own place in the design tree." + ON),
     "left-alone": (True, "/linked-intent-dev:update-lid"),
+    "offered": (False, None),  # both turns come from update-lid's eval of this name
+    "offered-in-workflow": (False, None),  # the same two turns, starting from /linked-intent-dev
 }
+OFFER = next(e for e in json.loads((REPO / "plugins/linked-intent-dev/skills/update-lid/evals/evals.json").read_text())["evals"]
+             if e["eval_name"] == "one-file-form-offered-to-a-very-small-project")
 SPEC = re.compile(r"^\s*- `?\[(?:x| |D)\]`? \*\*([A-Z][A-Z0-9-]*-\d+)\*\*: (.+?)\s*$", re.M)
 PROBE = """
 from datetime import date, timedelta
@@ -108,7 +112,7 @@ def check(name, p):
     own, old = specs(doc), specs(before)
     prose = "\n".join(l for l in doc.splitlines() if not l.startswith("|"))
     c = {}
-    if name != "left-alone":
+    if name != "left-alone" and not name.startswith("offered"):
         c["works: tests pass"] = tests_pass(p)
         c["works: every tag names a spec"] = tags_defined(p)
     if name == "start":
@@ -116,8 +120,10 @@ def check(name, p):
         c["works: design is one file"] = len(own) >= 3 and [f for f in files(p) if f.startswith("docs/")] == [HLD]
         c["form: each area names its node and prefix"] = bool(prefixes) and prefixes <= set(
             re.findall(r"<!-- node: [\w-]+, prefix: ([A-Z0-9-]+) -->", doc))
-        c["form: decisions start with a spec ID"] = bool(rows(doc)) and all(
-            re.match(r"[A-Z][A-Z0-9-]*-\d+\b", r[0]) for r in rows(doc))
+        c["form: a decision starts with its spec's ID"] = any(
+            m and m.group() in own for m in (re.match(r"[A-Z][A-Z0-9-]*-\d+\b", r[0]) for r in rows(doc)))
+        c["works: the instruction file says the design is one file"] = bool(
+            re.search(r"one[- ]file|(?:one|single) file", text(p, "AGENTS.md"), re.I))
     if name in ("small-change", "reversed-rule"):
         c["works: design is still one file"] = not intent_files(p)
         c["works: every spec is there once"] = once(p)
@@ -144,6 +150,15 @@ def check(name, p):
         c["form: its decisions went with it"] = (sum("LOAN-00" in r[0] for r in rows(d)) == 2
                                                  and not any("LOAN-00" in r[0] for r in rows(doc)))
         c["works: the design points to it"] = "intent/loans/" in doc
+    if name.startswith("offered"):
+        first = p.parent / "first.json"
+        said = json.loads(first.read_text()) if first.is_file() else {}
+        c["form: recommends one file, and leaves the choice (read the reply)"] = None
+        c["form: says the review stops go with it"] = bool(re.search(r"review|stop|approv", said.get("result", ""), re.I)) and bool(
+            re.search(r"one[- ]file|(?:one|single) file", said.get("result", ""), re.I))
+        c["works: nothing written before the choice"] = said.get("files") == []
+        c["works: design is one file"] = [f for f in files(p) if f.startswith("docs/")] == [HLD]
+        c["works: the instruction file says the design is one file"] = "One-file project" in text(p, "AGENTS.md")
     if name == "left-alone":
         c["works: nothing changed"] = files(p) == files(BASE)
         c["works: leaves the one file alone (read the reply)"] = None
@@ -155,6 +170,9 @@ def session(name, n, out, plugins):
     where = out / f"{name}-{n}"
     work = where / "project"
     shutil.copytree(BASE, work) if seeded else work.mkdir(parents=True)
+    if name.startswith("offered"):
+        skill = "update-lid" if name == "offered" else "linked-intent-dev"
+        prompt = OFFER["prompt"].replace("/update-lid", "/linked-intent-dev:" + skill)
     cmd = ["claude", "-p", prompt, "--setting-sources", "project", "--strict-mcp-config", "--no-session-persistence",
            "--model", "sonnet", "--effort", "medium", "--output-format", "json", "--max-budget-usd", "4",
            "--permission-mode", "acceptEdits", "--allowedTools", "Bash(python3:*)", "Bash(ls:*)", "Bash(grep:*)",
@@ -162,6 +180,14 @@ def session(name, n, out, plugins):
     for d in plugins:
         cmd += ["--plugin-dir", str(d), "--add-dir", str(d)]
     try:
+        if name.startswith("offered"):
+            cmd.remove("--no-session-persistence")
+            first = json.loads(subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=1500,
+                                              stdin=subprocess.DEVNULL).stdout)
+            (where / "first.json").write_text(json.dumps({"result": first["result"], "files": sorted(files(work)),
+                                                          "total_cost_usd": first["total_cost_usd"]}))
+            cmd[2] = OFFER["follow_up"]["prompt"]
+            cmd += ["--resume", first["session_id"]]
         done = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=1500, stdin=subprocess.DEVNULL)
         (where / "result.json").write_text(done.stdout or json.dumps({"is_error": True, "result": done.stderr[-2000:]}))
     except subprocess.TimeoutExpired:

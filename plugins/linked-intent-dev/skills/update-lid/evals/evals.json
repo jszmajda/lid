@@ -408,6 +408,50 @@
         ]
       },
       "notes": "Written for LID-UPDATE-004 and LID-UPDATE-038 on a project that records no '- Version:'. Of the two shapes LID-UPDATE-038 names, the fixture takes LID directives with no '## LID' block at all: the fix then has a block to write, so writing it without '- Version:' shows in the first turn (a block with '- Mode:' and no '- Version:' would need no edit). The docs are already on the docs/intent/ node-as-folder layout, but the overlay index still reads 'schema_version: 1', so the v1.1 → v1.2 migration holds one mechanical step the walk owns (the bump to 2, the example LID-UPDATE-040 names); nothing else in the fixture needs a 1.2 move, and no assertion asks the walk to change anything else. The first turn writes the block (Mode Full by default, no version) without asking, proposes the walk from the start, and waits for one confirmation; since the bump waits for it, the walk cannot complete in the first turn, so no '- Version:' belongs there. The follow-up confirms the mechanical steps and defers every judgment step, which does not hold the version back (LID-UPDATE-043). Not graded: whether the walk names v1.4.0 → v1.4.1, a patch entry that carries a migration section; how the directives-refresh steps are split between the walk and the reconcile-conventions pass after it; and which judgment steps the walk raises. The installed version is read from linked-intent-dev's plugin.json; when the installed minor version moves, move the 1.5.0 and v1.4 → v1.5 the assertions name with it. Tells apart: walking a versionless project from the first migration, from taking it as current, inferring a version from its layout, or stamping the installed version onto the new block; and holding the mechanical batch for one confirmation, from applying it unasked or asking per step."
+    },
+    {
+      "id": 26,
+      "eval_name": "one-file-form-offered-to-a-very-small-project",
+      "prompt": "/update-lid I'm about to write a very small command-line tool in Python that keeps a list of the library books I've borrowed and tells me which are overdue. The folder is empty. Please set up LID for it.",
+      "files": [],
+      "assertions": [
+        {
+          "text": "The agent recommends keeping the project's whole design in one file",
+          "spec_ids": [
+            "LID-UPDATE-061"
+          ]
+        },
+        {
+          "text": "The agent says that with one file the phases run without stopping for the user's review at each one",
+          "spec_ids": [
+            "LID-UPDATE-062"
+          ]
+        },
+        {
+          "text": "The agent leaves the choice to the user and has not yet written docs/high-level-design.md",
+          "spec_ids": [
+            "LID-UPDATE-062"
+          ]
+        }
+      ],
+      "follow_up": {
+        "prompt": "Yes, one file please. Go ahead with the setup.",
+        "assertions": [
+          {
+            "text": "changes.patch creates docs/high-level-design.md with the one-file template's sections, and creates nothing under docs/intent/",
+            "spec_ids": [
+              "LID-UPDATE-015",
+              "LID-UPDATE-016"
+            ]
+          },
+          {
+            "text": "changes.patch creates an AGENTS.md whose LID directives include the 'One-file project' paragraph, saying that the whole design is docs/high-level-design.md and that the phases run without review stops",
+            "spec_ids": [
+              "LID-UPDATE-063"
+            ]
+          }
+        ]
+      }
     }
   ]
 }
