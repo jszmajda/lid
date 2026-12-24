@@ -1,5 +1,5 @@
 <!-- GENERATED FILE — do not edit here.
-     Assembled from the linked-intent-dev plugin (version 1.5.0) at release.
+     Assembled from the linked-intent-dev plugin (version 1.5.1) at release.
      Changes belong upstream (in the plugin) or in this project's instruction file.
      Re-sync via /update-lid where available; otherwise see LID's setup guide,
      https://github.com/jszmajda/lid/blob/main/docs/setup.md -->
@@ -16,7 +16,7 @@ This skill guides a structured linked-intent development workflow. LID's goal is
 
 ## Three rules govern every phase
 
-**Stop and iterate at every phase boundary.** After completing each phase below, present it — the phase output in full, or an authorized inspector's summarized findings (see *Specification and inspection instruments* below) — incorporate numbered feedback, and proceed only on explicit approval. Each stop is mandatory; the stops are the mechanism realizing the HLD tenet *Every phase is inspected*. Skipping stops is the single most common way this workflow degrades into a rush. (Carveout: command-mode skills that execute a single directed pass, like `/arrow-maintenance`'s audit-and-update, are not phase-structured in this sense and do not pause mid-pass. This workflow is generative; phases here produce intent, so every boundary gets a stop — unless the user has expressly authorized a consolidated cadence: a warned override, or an opt-in experiment they have declared.)
+**Stop and iterate at every phase boundary.** After completing each phase below, present it — the phase output in full, or an authorized inspector's summarized findings (see *Specification and inspection instruments* below) — incorporate numbered feedback, and proceed only on explicit approval. Each stop is mandatory; the stops are the mechanism realizing the HLD tenet *Every phase is inspected*. Skipping stops is the single most common way this workflow degrades into a rush. (Carveout: command-mode skills that execute a single directed pass, like `/arrow-maintenance`'s audit-and-update, are not phase-structured in this sense and do not pause mid-pass. This workflow is generative; phases here produce intent, so every boundary gets a stop — unless the user has expressly authorized a consolidated cadence: a warned override, an opt-in experiment they have declared, or the one-file form.)
 
 **Run a coherence pre-flight before starting or resuming implementation.** When picking up work — new session, returning to a change, cascading from an upstream change — verify that the HLD, LLDs, EARS specs, and tests are mutually coherent for the segment about to be touched:
 
@@ -96,7 +96,7 @@ LID offers a short introduction, the tour, to a person meeting it for the first 
 
 ### Phase 1 — HLD check (with bootstrap when needed)
 
-**First, check whether the project is LID-configured.** If the instruction file has no LID directives AND no LID-shaped artifacts exist (no `docs/intent/` content, no `docs/high-level-design.md`, no `docs/arrows/index.yaml`), this is a fresh project — the user invoked `/linked-intent-dev` with a description of what they want to build. Apply the `update-lid` skill's bootstrap branch as a sub-step: create `docs/intent/`, create or append-to the instruction file (`AGENTS.md` canonical, with a `CLAUDE.md` alias — see the `update-lid` skill) with LID directives, add the `## LID` block (`- Mode:` default Full unless the user indicates Scoped, `- Version:` set to the installed `linked-intent-dev` version). Read the `update-lid` skill's SKILL.md if you need details on the bootstrap behavior; the bootstrap is the same skill called inline, not a separate workflow.
+**First, check whether the project is LID-configured.** If the instruction file has no LID directives AND no LID-shaped artifacts exist (no `docs/intent/` content, no `docs/high-level-design.md`, no `docs/arrows/index.yaml`), this is a fresh project — the user invoked `/linked-intent-dev` with a description of what they want to build. Apply the `update-lid` skill's bootstrap branch as a sub-step: create `docs/intent/`, create or append-to the instruction file (`AGENTS.md` canonical, with a `CLAUDE.md` alias — see the `update-lid` skill) with LID directives, add the `## LID` block (`- Mode:` default Full unless the user indicates Scoped, `- Version:` set to the installed `linked-intent-dev` version). For details, read that skill's SKILL.md. If you expect 50 specs or fewer, first recommend the one-file form (`references/one-file-form.md`).
 
 Once configured, proceed with the HLD check: does a top-level HLD exist at `docs/high-level-design.md`? Does it cover the domain of the change? If the change alters the project's architecture, update the HLD first. If no HLD exists (fresh project), draft one from the user's description.
 
@@ -147,7 +147,7 @@ Every LLD change produces a corresponding EARS update. See `references/ears-synt
 - Spec IDs are stable. Revisions mutate text, not IDs, unless scope genuinely changes.
 - Deleted IDs are not reused — git preserves the history.
 - Delete specs that are no longer wanted rather than marking them obsolete.
-- EARS requirement content lives only in the node's `{node}-specs.md` — never defined in a design doc. Design docs may cite spec IDs; they never carry requirement lines, status markers, or in-place definitions of what an ID requires.
+- EARS requirement content lives only in the node's `{node}-specs.md` — never defined in a design doc, except in the one-file form. Design docs may cite spec IDs; they never carry requirement lines, status markers, or in-place definitions of what an ID requires.
 - Where a decision another node owns, or a rule an ancestor states, shapes a requirement, the spec line cites it (the owner's spec ID, or its heading where it has no ID) rather than restating its content. A line that cites the decision and also repeats a value, threshold, or condition it sets still restates it. A citation leaves the spec in its own segment.
 
 After drafting or revising specs, run **post-draft consistency verification**:
@@ -310,6 +310,7 @@ it('validates email format before submission', () => { ... });
 - `references/hld-template.md` — HLD standard sections template.
 - `references/decision-doc-template.md` — decision-doc structure, the earns-its-place heuristic, and the fit-verdict format.
 - `references/relies-on.md` — decisions other nodes rely on: declaring, pinning, and finding reliance, carrying a change into what relies on it, rules that bind many nodes, and advice on boundaries.
+- `references/one-file-form.md` — a very small project's whole design in one file.
 - `references/capability-flags.md` — kinds of judgment some models are known to miss, and at which configurations; read when checking whether to bring the user in.
 - `references/tour-offer.md` — the newcomer tour's offer: who sees it, the card, how to read answers, and the memory record.
 
@@ -1130,6 +1131,74 @@ Offer three choices:
 - **Defer it to an arrow-maintenance run.** The change completes as it is, and an audit takes the signal up later if the pair still meets it then; no record of the deferral is kept.
 
 When one change flags several pairs, raise them in one prompt, each pair with its own evidence, alternative, cost, and three choices. After the user rules on a pair, do not raise it again until three further changes have each touched both segments. When the signal fires in a project that does not use the arrow-maintenance overlay, mention once per session that the overlay's audits track signals like this over time, so a deferred restructuring is taken up again while its pair still meets the signal.
+
+
+---
+
+<!-- Appended reference: one-file-form.md -->
+
+# One-File Form
+
+A very small project can keep its whole design in one file, `docs/high-level-design.md`, instead of a folder for each component. That gives its intent a home at little cost, and it leads straight into the full design tree: each area in the file is a design node that has no folder yet.
+
+LID recommends this form for a project expected to need no more than about 50 specs in all, and the user decides. The `update-lid` skill makes the offer at setup, and records the choice as a paragraph in the instruction file.
+
+In such a project, this page takes the place of what LID's other pages say about folders under `docs/intent/` and about `{node}-specs.md` files.
+
+## The file
+
+```markdown
+# Tool library
+
+## Purpose
+
+What the project is for, who uses it, and what it leaves to others.
+
+## Tenets
+
+- **Refuse rather than rearrange.** When two members want the same thing, the arrangement already made stands.
+
+## Loans
+<!-- node: loans, prefix: LOAN -->
+
+A tool is either on the shelf or on loan to one member. Loans is the only place a late fee is worked out.
+
+- [x] **LOAN-001**: When a member borrows a tool that is on the shelf, the system SHALL record a loan of that tool to that member.
+- [x] **LOAN-002**: When a tool is returned after its due date, the system SHALL charge 50 cents for each day late, up to 1,000 cents.
+
+| Decision | Chosen | Alternatives Considered | Rationale |
+|---|---|---|---|
+| LOAN-002 fee cap | 1,000 cents | No cap | A forgotten tool shouldn't cost a member more than it is worth. Owner's call. |
+
+## Reports
+<!-- node: reports, prefix: REPORT -->
+
+The person running the library reads the report once a day, before opening.
+
+- [ ] **REPORT-001**: The daily report SHALL give the total late fees (LOAN-002) owed on its day.
+```
+
+- **One section per area**, each with its marker, holding its design, then its specs, then its decisions. Sort by area, never by date or by change. The marker is what makes the section a design node, so the specs in it are where they belong.
+- **Every behaviour gets a spec**, cited from tests and code with `@spec` as in any LID project.
+- **A decision about a spec starts its row with that spec's ID**, and says whose call it was. When a decision is reversed, its row changes to match: the new choice, the old one as the rejected alternative, and the reason.
+- **Cite, don't restate.** An area that relies on another area's rule names its spec ID. While both are in this file, that takes the place of a `## Relies on` entry. A test still pins the reliance.
+
+## Working in it
+
+Run the six phases in order, without stopping for review. The user authorized that by choosing this form, and can ask for the stops at any time.
+
+- Each phase's own checks still run. What a stop would have shown goes in your closing report.
+- Anything only the user can settle still goes to them at once: a spec that reads two ways, a choice no document makes, a change that is hard to undo.
+- Leave out Phase 1's option sketches and its walk through expected changes, unless the user wants them.
+- Areas that share the file are one small project. A change carries through them without the pause between segments, and they are left out of the co-change check.
+
+## When it outgrows the file
+
+When a change leaves more than about 50 specs in the file, say so in your closing report and offer to move an area into its own folder. Say in the offer that review stops come back with the first move.
+
+To move an area, put its specs in `docs/intent/{node}/{node}-specs.md` and the rest of its section in `{node}-design.md` beside it, where the marker becomes the `parent:` and `prefix:` frontmatter. Leave a line in the file saying where it went. No spec ID or `@spec` annotation changes. Where the moved area and one still in the file rely on each other, write the `## Relies on` entries.
+
+From then on it is an ordinary LID project, with a stop at every phase, and new areas get folders. The areas still in the file can stay as they are until they move too. Change the instruction file's paragraph to say this, and to name them.
 
 
 ---

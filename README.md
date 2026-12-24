@@ -136,7 +136,7 @@ You're starting something new. Here's the workflow:
 /linked-intent-dev
 ```
 
-This creates `docs/high-level-design.md` and `docs/intent/` (one folder per design node, specs beside each design doc) and appends LID directives to your project's `CLAUDE.md` (which Claude Code reads). If you also use Cursor, Windsurf, Codex, or another AGENTS.md-honoring tool, [`docs/setup.md`](docs/setup.md) shows how to alias `AGENTS.md` to the same content. It asks which mode you want — **Full LID** (whole project) or **Scoped LID** (a bounded piece of a larger project, with glob patterns declaring what's in scope).
+This creates `docs/high-level-design.md` and `docs/intent/` (one folder per design node, specs beside each design doc) and appends LID directives to your project's `CLAUDE.md` (which Claude Code reads). If you also use Cursor, Windsurf, Codex, or another AGENTS.md-honoring tool, [`docs/setup.md`](docs/setup.md) shows how to alias `AGENTS.md` to the same content. It asks which mode you want — **Full LID** (whole project) or **Scoped LID** (a bounded piece of a larger project, with glob patterns declaring what's in scope). For a very small project it also offers to keep the whole design in `docs/high-level-design.md`, with no folders and no stop at each phase. An area gets its own folder when the project outgrows the file.
 
 ### 2. Design before you code
 

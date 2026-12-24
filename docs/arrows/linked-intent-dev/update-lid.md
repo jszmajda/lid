@@ -4,7 +4,7 @@ The behavioral `update-lid` skill (invokable as `/update-lid`) — bootstraps a 
 
 ## Status
 
-**AUDITED** — last audited 2026-06-07 (git SHA `65a143750760`). All 60 specs `[x]`.
+**AUDITED** — last audited 2026-06-07 (git SHA `65a143750760`). All 64 specs `[x]`.
 
 ## References
 
@@ -16,11 +16,11 @@ The behavioral `update-lid` skill (invokable as `/update-lid`) — bootstraps a 
 - `docs/intent/linked-intent-dev/linked-intent-dev-design.md` — parent `LID` sub-HLD for plugin-level concerns (plugin structure, mode detection, spec ID format, capability flags).
 
 ### EARS
-- `docs/intent/linked-intent-dev/update-lid/update-lid-specs.md` (60 specs, prefix `LID-UPDATE-*`)
+- `docs/intent/linked-intent-dev/update-lid/update-lid-specs.md` (64 specs, prefix `LID-UPDATE-*`)
 - `plugins/linked-intent-dev/skills/update-lid/references/workflow-doc.md` (shipped vendoring asset, release-assembled)
 
 ### Tests / Evals
-- `plugins/linked-intent-dev/skills/update-lid/evals/evals.json` — 26 fixtures; 3 and 24 cover fixing a malformed `## LID` block directly (LID-UPDATE-004, -060); 8–13 cover workflow-doc vendoring (LID-UPDATE-048–053: no offer at bootstrap, user-requested vendoring, a preserved decline, version-walk re-sync, modified-doc surfacing, Aider bridge); 14–20 the version walk (037, 042, 054, 055, 057); 21–23 the newcomer tour offer (058, 059, with `ONB-TOUR-*` assertions); 25 a project whose LID directives have no `## LID` block and no recorded version, walked from the start (004, 038–040, 060)
+- `plugins/linked-intent-dev/skills/update-lid/evals/evals.json` — 27 fixtures; 26 covers offering and setting up the one-file form (LID-UPDATE-015, 016, 061–063); 3 and 24 cover fixing a malformed `## LID` block directly (LID-UPDATE-004, -060); 8–13 cover workflow-doc vendoring (LID-UPDATE-048–053: no offer at bootstrap, user-requested vendoring, a preserved decline, version-walk re-sync, modified-doc surfacing, Aider bridge); 14–20 the version walk (037, 042, 054, 055, 057); 21–23 the newcomer tour offer (058, 059, with `ONB-TOUR-*` assertions); 25 a project whose LID directives have no `## LID` block and no recorded version, walked from the start (004, 038–040, 060)
 - `plugins/linked-intent-dev/skills/update-lid-workspace/` (skill-creator iteration outputs, untracked; iteration-4, 2026-08-08, 52/52 with-skill assertions, new-fixture baseline 63%; the 1.4.0 roster ran 11 configurations on the fixtures unchanged since, and fixtures 2, 6 and 8-10, revised afterward for on-demand vendoring, were piloted on claude-sonnet-5-5; from 2026-10-17 to 2026-11-20 fifteen more configurations ran fixtures 0–13 as they stood before 5, 9, and 11 were revised)
 
 ### Code (skill prompt and references)
@@ -40,6 +40,7 @@ No command stub — the skill is directly invokable as `/update-lid` per Claude 
 | Instruction-File Anchor | LID-UPDATE-045, 046 | 2 | 0 | 0 |
 | Mode Interaction / Transitions | LID-UPDATE-007..014 | 8 | 0 | 0 |
 | Directory Structure / Legacy | LID-UPDATE-015..019, 035 | 6 | 0 | 0 |
+| One-File Projects | LID-UPDATE-061..064 | 4 | 0 | 0 |
 | Idempotency / Detection | LID-UPDATE-020..024 | 5 | 0 | 0 |
 | Arrow-Maintenance Coordination | LID-UPDATE-025, 026 | 2 | 0 | 0 |
 | Memory→Intent Directive | LID-UPDATE-047 | 1 | 0 | 0 |
@@ -47,9 +48,9 @@ No command stub — the skill is directly invokable as `/update-lid` per Claude 
 | Verification | LID-UPDATE-027..029 | 3 | 0 | 0 |
 | Scope Declaration | LID-UPDATE-030..034 | 5 | 0 | 0 |
 | Version Walk | LID-UPDATE-036..044, 054..057 | 13 | 0 | 0 |
-| **Total** | | **60** | **0** | **0** |
+| **Total** | | **64** | **0** | **0** |
 
-**Summary:** All 60 specs implemented. The version walk fires only on major.minor lag (`LID-UPDATE-037`, `039`); a project newer than the installed plugin, patch included, gets a suggestion to update the LID plugins and no changes (`054`); a malformed `- Version:` is read for what parses and walked (`055`); reconcile-conventions records the installed version when it applies an update (`057`); and the skill is model-invocable (`056`). On a project with no LID directives the skill makes the newcomer tour offer as `tour-offer.md` states it, unless a calling skill passed the mode (`058`, `059`).
+**Summary:** All 64 specs implemented. The version walk fires only on major.minor lag (`LID-UPDATE-037`, `039`); a project newer than the installed plugin, patch included, gets a suggestion to update the LID plugins and no changes (`054`); a malformed `- Version:` is read for what parses and walked (`055`); reconcile-conventions records the installed version when it applies an update (`057`); and the skill is model-invocable (`056`). On a project with no LID directives the skill makes the newcomer tour offer as `tour-offer.md` states it, unless a calling skill passed the mode (`058`, `059`).
 
 ## Key Findings
 

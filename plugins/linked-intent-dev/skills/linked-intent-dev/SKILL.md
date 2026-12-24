@@ -9,7 +9,7 @@ This skill guides a structured linked-intent development workflow. LID's goal is
 
 ## Three rules govern every phase
 
-**Stop and iterate at every phase boundary.** After completing each phase below, present it — the phase output in full, or an authorized inspector's summarized findings (see *Specification and inspection instruments* below) — incorporate numbered feedback, and proceed only on explicit approval. Each stop is mandatory; the stops are the mechanism realizing the HLD tenet *Every phase is inspected*. Skipping stops is the single most common way this workflow degrades into a rush. (Carveout: command-mode skills that execute a single directed pass, like `/arrow-maintenance`'s audit-and-update, are not phase-structured in this sense and do not pause mid-pass. This workflow is generative; phases here produce intent, so every boundary gets a stop — unless the user has expressly authorized a consolidated cadence: a warned override, or an opt-in experiment they have declared.)
+**Stop and iterate at every phase boundary.** After completing each phase below, present it — the phase output in full, or an authorized inspector's summarized findings (see *Specification and inspection instruments* below) — incorporate numbered feedback, and proceed only on explicit approval. Each stop is mandatory; the stops are the mechanism realizing the HLD tenet *Every phase is inspected*. Skipping stops is the single most common way this workflow degrades into a rush. (Carveout: command-mode skills that execute a single directed pass, like `/arrow-maintenance`'s audit-and-update, are not phase-structured in this sense and do not pause mid-pass. This workflow is generative; phases here produce intent, so every boundary gets a stop — unless the user has expressly authorized a consolidated cadence: a warned override, an opt-in experiment they have declared, or the one-file form.)
 
 **Run a coherence pre-flight before starting or resuming implementation.** When picking up work — new session, returning to a change, cascading from an upstream change — verify that the HLD, LLDs, EARS specs, and tests are mutually coherent for the segment about to be touched:
 
@@ -89,7 +89,7 @@ LID offers a short introduction, the tour, to a person meeting it for the first 
 
 ### Phase 1 — HLD check (with bootstrap when needed)
 
-**First, check whether the project is LID-configured.** If the instruction file has no LID directives AND no LID-shaped artifacts exist (no `docs/intent/` content, no `docs/high-level-design.md`, no `docs/arrows/index.yaml`), this is a fresh project — the user invoked `/linked-intent-dev` with a description of what they want to build. Apply the `update-lid` skill's bootstrap branch as a sub-step: create `docs/intent/`, create or append-to the instruction file (`AGENTS.md` canonical, with a `CLAUDE.md` alias — see the `update-lid` skill) with LID directives, add the `## LID` block (`- Mode:` default Full unless the user indicates Scoped, `- Version:` set to the installed `linked-intent-dev` version). Read the `update-lid` skill's SKILL.md if you need details on the bootstrap behavior; the bootstrap is the same skill called inline, not a separate workflow.
+**First, check whether the project is LID-configured.** If the instruction file has no LID directives AND no LID-shaped artifacts exist (no `docs/intent/` content, no `docs/high-level-design.md`, no `docs/arrows/index.yaml`), this is a fresh project — the user invoked `/linked-intent-dev` with a description of what they want to build. Apply the `update-lid` skill's bootstrap branch as a sub-step: create `docs/intent/`, create or append-to the instruction file (`AGENTS.md` canonical, with a `CLAUDE.md` alias — see the `update-lid` skill) with LID directives, add the `## LID` block (`- Mode:` default Full unless the user indicates Scoped, `- Version:` set to the installed `linked-intent-dev` version). For details, read that skill's SKILL.md. If you expect 50 specs or fewer, first recommend the one-file form (`references/one-file-form.md`).
 
 Once configured, proceed with the HLD check: does a top-level HLD exist at `docs/high-level-design.md`? Does it cover the domain of the change? If the change alters the project's architecture, update the HLD first. If no HLD exists (fresh project), draft one from the user's description.
 
@@ -140,7 +140,7 @@ Every LLD change produces a corresponding EARS update. See `references/ears-synt
 - Spec IDs are stable. Revisions mutate text, not IDs, unless scope genuinely changes.
 - Deleted IDs are not reused — git preserves the history.
 - Delete specs that are no longer wanted rather than marking them obsolete.
-- EARS requirement content lives only in the node's `{node}-specs.md` — never defined in a design doc. Design docs may cite spec IDs; they never carry requirement lines, status markers, or in-place definitions of what an ID requires.
+- EARS requirement content lives only in the node's `{node}-specs.md` — never defined in a design doc, except in the one-file form. Design docs may cite spec IDs; they never carry requirement lines, status markers, or in-place definitions of what an ID requires.
 - Where a decision another node owns, or a rule an ancestor states, shapes a requirement, the spec line cites it (the owner's spec ID, or its heading where it has no ID) rather than restating its content. A line that cites the decision and also repeats a value, threshold, or condition it sets still restates it. A citation leaves the spec in its own segment.
 
 After drafting or revising specs, run **post-draft consistency verification**:
@@ -306,5 +306,6 @@ Inside LID's own repository (when editing LID itself), `@spec` annotation direct
 - `references/hld-template.md` — HLD standard sections template.
 - `references/decision-doc-template.md` — decision-doc structure, the earns-its-place heuristic, and the fit-verdict format.
 - `references/relies-on.md` — decisions other nodes rely on: declaring, pinning, and finding reliance, carrying a change into what relies on it, rules that bind many nodes, and advice on boundaries.
+- `references/one-file-form.md` — a very small project's whole design in one file.
 - `references/capability-flags.md` — kinds of judgment some models are known to miss, and at which configurations; read when checking whether to bring the user in.
 - `references/tour-offer.md` — the newcomer tour's offer: who sees it, the card, how to read answers, and the memory record.

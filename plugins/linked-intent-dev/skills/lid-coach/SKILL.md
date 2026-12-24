@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Reviews a project's current LID usage against LID's own principles and produces a prioritized set of recommendations. The posture is advisory: the project works; this skill tells the user where patterns are drifting from LID's principles or leaving value on the table.
 
-This skill is invoked only by the `/lid-coach` command. It does not auto-trigger — a principle review reads a broad slice of the project and would be wasteful to fire opportunistically.
+This skill is invoked only by the `/lid-coach` command: a principle review reads too broad a slice of the project to auto-trigger.
 
 ## What this skill is *not*
 
@@ -24,7 +24,7 @@ On invocation, inspect the project and take exactly one of these actions:
 |---|---|
 | No instruction file (the project's `AGENTS.md`, or `CLAUDE.md` under Claude Code) **and** no LID-shaped artifacts anywhere in the project (no HLD, no LLDs, no specs, no arrow overlay) | Inform the user the project is not LID-configured; recommend `/update-lid`. **Do not proceed with coaching.** |
 | The instruction file absent or missing LID directives **but** the project has LID-shaped artifacts (see threshold below) | **Proceed with a full review** anchored on the existing artifacts (default Full mode). Surface the missing (or precursor-named) instruction-file directives as a high-priority finding recommending `/update-lid` to reconcile. |
-| LID directives present, but `docs/intent/` or `docs/high-level-design.md` is missing | Proceed with a **reduced review** of what exists. Surface each missing piece as a high-priority finding and recommend `/update-lid` to reconcile. |
+| LID directives present, but `docs/intent/` (unless in the one-file form) or `docs/high-level-design.md` is missing | Proceed with a **reduced review** of what exists. Surface each missing piece as a high-priority finding and recommend `/update-lid` to reconcile. |
 | Scoped mode with missing or empty `## LID Scope` | Surface the misconfiguration as a high-priority finding. Run a **conservative project-wide review** treating all paths as in-scope. |
 | `docs/arrows/index.yaml` present but cannot be parsed | Flag corruption to the user before any principle review. Offer either to proceed with a reduced review treating the overlay as absent, or to pause for the user to repair. |
 | Fully configured (directives + mode marker + standard directories; Scoped with valid scope) | Proceed with a **full review**. |
@@ -38,7 +38,7 @@ The coach treats a project as LID-shaped when **any one** of these is true:
 - a `*-specs.md` file exists in the `docs/intent/` tree.
 - `docs/arrows/index.yaml` exists.
 
-The threshold is deliberately lenient. A populated arrow overlay is the strongest possible signal that a project is "doing LID"; if the instruction file uses a precursor name (e.g., *design-driven-dev*) or lacks the directive block entirely, that is *drift to surface*, not a reason to refuse coaching.
+The threshold is deliberately lenient. If the instruction file uses a precursor name (e.g., *design-driven-dev*) or lacks the directive block entirely, that is *drift to surface*, not a reason to refuse coaching.
 
 "Fully configured" is a *structural* check, not a *content* one. An empty-but-present HLD or LLD directory does not block coaching — content completeness becomes a finding, not a dispatch condition.
 
@@ -59,7 +59,7 @@ Build the review from these sources:
 - `docs/high-level-design.md` — section coverage, evidence of active intent vs. boilerplate, presence of implementation detail that belongs downstream.
 - `docs/intent/**/*-design.md` — count (one per intent component?), granularity, alignment with HLD architecture, history/changelog residue, `[inferred]` markers in Decisions & Alternatives.
 - the `*-specs.md` files in the `docs/intent/` tree — EARS format compliance, ID uniqueness and namespacing, status-marker usage, scope disambiguation hygiene, `{FEATURE}` prefix traceability to LLDs/HLD.
-- **Sampled** code and test files — `@spec` annotation placement (entry-point convention), coverage of behavioral specs, and the tests `## Relies on` entries name as pins. Do not attempt exhaustive reading; sample strategically.
+- **Sampled** code and test files — `@spec` annotation placement (entry-point convention), coverage of behavioral specs, and the tests `## Relies on` entries name as pins. Sample strategically, not exhaustively.
 - `docs/arrows/index.yaml` and arrow docs when the overlay is present — status markers and drift flags feed cascade-health findings.
 
 **Sampling.** On a small project, sample by judgment: skim broadly and dig where the principles suggest drift. When the project has **more than 15 LLDs or more than 200 files carrying `@spec` annotations**, or when `docs/arrows/index.yaml` exists, read `references/sampling.md` before reading inputs: it says how to sample complete arrow paths and how the overlay's index guides where to look.
@@ -81,7 +81,8 @@ The coach evaluates drift *relative to what the project declared it is*, not aga
 
 - In **Scoped** mode, paths outside the declared scope are **not** reviewed and **not** gaps. List them in the out-of-scope section.
 - In **Scoped** mode, HLD sections marked "not yet specified" are intentional — do not flag them.
-- A Full-mode project with an empty `docs/intent/` directory has not yet authored any LLDs; flag this only if there is *observed behavior* that should have an LLD (an LLD gap), not because the directory is empty.
+- A project is in the **one-file form** when its instruction file contains `One-file project` or its HLD a `<!-- node:` marker. Read `../linked-intent-dev/references/one-file-form.md`, and do not flag the shape it describes.
+- In a Full-mode project, flag an empty `docs/intent/` directory only when *observed behavior* should have an LLD (an LLD gap).
 
 ## When the user asks how to use LID
 

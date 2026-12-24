@@ -35,11 +35,11 @@ arrows:
     sampled: 2026-05-25
     audited: 2026-06-07
     audited_sha: 65a143750760
-    blocks: [alt-model-evals, bidirectional-differential, cascade-recording, lid-coach, maintenance, map-codebase, marketing-site, packaging-checks, review-depth, tour]
+    blocks: [alt-model-evals, bidirectional-differential, cascade-recording, lid-coach, maintenance, map-codebase, marketing-site, packaging-checks, review-depth, tour, update-lid]
     blockedBy: [project-structure]
     detail: linked-intent-dev/core.md
     next: "None."
-    drift: "149 of 149 LID-CORE specs [x] (pure-prose workflow skill, verified mainly by dogfooding, plus 16 scenario evals: the decision-doc offer, the newcomer tour offer, reliance and cascade, and the semantic check over the whole changed segment). The edge core → tour (core shows the tour offer as the tour states it) is left out of blockedBy: it closes a reliance cycle with tour, which explains the workflow."
+    drift: "156 of 156 LID-CORE specs [x] (pure-prose workflow skill, verified mainly by dogfooding, plus 16 scenario evals: the decision-doc offer, the newcomer tour offer, reliance and cascade, and the semantic check over the whole changed segment). The edge core → tour (core shows the tour offer as the tour states it) is left out of blockedBy: it closes a reliance cycle with tour, which explains the workflow."
 
   update-lid:
     status: AUDITED
@@ -48,10 +48,10 @@ arrows:
     audited: 2026-06-07
     audited_sha: 65a143750760
     blocks: [bidirectional-differential, cascade-recording, map-codebase, marketing-site, tour]
-    blockedBy: [project-structure]
+    blockedBy: [core, project-structure]
     detail: linked-intent-dev/update-lid.md
     next: null
-    drift: "60 of 60 LID-UPDATE specs [x]; the newcomer tour offer on a project without LID directives (058, 059) is exercised by evals 21-23. The edge update-lid → tour (update-lid shows the tour offer as the tour states it) is left out of blockedBy: it closes a reliance cycle with tour, which explains /update-lid."
+    drift: "64 of 64 LID-UPDATE specs [x]; eval 26 covers the one-file form (061-063); the newcomer tour offer on a project without LID directives (058, 059) is exercised by evals 21-23. The edge update-lid → tour (update-lid shows the tour offer as the tour states it) is left out of blockedBy: it closes a reliance cycle with tour, which explains /update-lid."
 
   lid-coach:
     status: AUDITED

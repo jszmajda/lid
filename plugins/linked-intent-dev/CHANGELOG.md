@@ -2,6 +2,17 @@
 
 All notable changes to LID (Linked-Intent Development) are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/); LID uses [Semantic Versioning](https://semver.org/). It records what the plugins ship, one entry per version. The three plugins share one version, carried in each plugin's manifest; it is also the "LID conventions" version a project records as the `- Version:` bullet in the `## LID` block. A minor or major entry carries the migration steps `/update-lid` walks a project through; a patch asks nothing of a project.
 
+## [1.5.1] — 2026-12-23
+
+A very small project can keep its whole design in one file. Existing projects have nothing to do. (#160)
+
+### Added
+- **The one-file form.** For a project expected to need no more than about 50 specs, setup now recommends keeping the whole design in `docs/high-level-design.md` instead of a folder for each component. Each area is a section of that file, marked with its node name and spec prefix, and holds its design, its specs, and its decisions. The phases run in the same order without review stops, and you can ask for the stops at any time. Nothing changes unless you choose it. (`references/one-file-form.md`; `LID-CORE-150`, `-151`, `-153`–`155`; `LID-UPDATE-061`–`064`)
+- **A way out of the one file.** When the file holds more than about 50 specs, the agent offers to move an area into its own folder under `docs/intent/`. No spec ID or `@spec` annotation changes, and the other areas can stay. Review stops return with the first move. (`LID-CORE-152`, `-156`)
+
+### Changed
+- **The other skills accept the one-file form.** `/update-lid` and `/lid-coach` don't report its missing `docs/intent/` folder. `/arrow-maintenance`, and the coherence script it ships as an example, read a marked section of `docs/high-level-design.md` as a spec file, so its specs aren't reported as misplaced or missing. (`LID-CORE-056`; `LID-UPDATE-005`, `-015`, `-016`; `LID-COACH-004`; `SCALE-MAINT-031`)
+
 ## [1.5.0] — 2026-12-13
 
 The reliance release. Each decision has one owner. A node that relies on it says so in its own design doc and, where its behaviour depends on it, pins it in a test. A change then follows that reliance into other segments instead of stopping at the segment boundary, and drift the design docs settle is repaired by whichever change finds it. (#80, #81, #135; evidence: `docs/research/cross-segment-reliance.md`)
