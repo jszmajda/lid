@@ -7,7 +7,7 @@ prefix: SCALE
 
 ## Context and Design Philosophy
 
-The `arrow-maintenance` plugin carries LID's functions for **large and brownfield codebases** — the work that becomes necessary once a project's arrow no longer fits in one context window. It is installed alongside `linked-intent-dev` by default but is load-bearing only when the project has enough intent components that orientation takes more than a glance at the file list, when the project is brownfield and needs initial mapping, or when the user wants a navigation aid for its own sake. Its shared mechanism is the `docs/arrows/` overlay; it is never wrong to have, and the question is only whether the overhead pays for itself on a given project.
+The `arrow-maintenance` plugin carries LID's functions for **large and brownfield codebases** — the work that becomes necessary once a project's arrow no longer fits in one context window. It is installed alongside `linked-intent-dev` by default but is load-bearing only when the project has enough intent components that orientation takes more than a glance at the file list, when the project is brownfield and needs initial mapping, or when the user wants a navigation aid for its own sake. Its shared mechanism is the `docs/arrows/` overlay. A Lite project gets none, because its design is one file, which needs no map. Anywhere else it is never wrong to have, and the question is only whether the overhead pays for itself on a given project.
 
 This document is a **sub-HLD**: an HLD-shaped node in LID's recursive design tree that owns no EARS of its own. It describes the shared design both of the plugin's skills depend on — the **`docs/arrows/` overlay artifact definition** (its schema, arrow-doc format, and directory layout), the progressive-disclosure navigation model, the lifecycle events that operate on the overlay, and the cascade relationship with `linked-intent-dev`. One skill *operates* this overlay; the other *produces* a conforming one as one output of a broader bootstrap. The plugin's two skills are leaf LLDs beneath it:
 
@@ -28,19 +28,22 @@ Arrow-maintenance addresses three problems that emerge as projects grow past the
 2. **Tracking and audit.** Cascade runs at change time inside `linked-intent-dev`. Arrow-maintenance provides periodic re-audit to catch drift that slipped through cascade — partial cascades, inconsistent arrows left by aborted sessions, silent spec/code divergence accumulated over time — and tracks the coverage state of each segment so the project's coherence is legible between sessions.
 3. **Lifecycle.** Segments split, merge, get renamed, and get re-parented as a project's understanding of its own shape matures. These operations rewrite cross-references across docs, `index.yaml`, and code; the overlay is where they are recorded so history is not erased.
 
-The two leaf skills divide this work. `maintenance` owns navigation, tracking, audit, and the lifecycle operations on an existing overlay. `map-codebase` owns the one-time brownfield bootstrap that reverse-engineers the whole arrow — HLD, LLDs, EARS, and a conforming overlay — for a codebase that had none. Both depend on the same overlay definition — one operating an existing overlay, the other producing a conforming one — which is why that shared design lives here rather than being duplicated into each leaf.
+The two leaf skills divide this work. `maintenance` owns navigation, tracking, audit, and the lifecycle operations on an existing overlay. `map-codebase` owns the one-time brownfield bootstrap that drafts the arrow's docs for a codebase that had none: LLDs and EARS read out of the code, an HLD that holds what the person says the project is for, and a conforming overlay. Both depend on the same overlay definition — one operating an existing overlay, the other producing a conforming one — which is why that shared design lives here rather than being duplicated into each leaf.
 
 ## Plugin Structure
 
 The plugin lives at `plugins/arrow-maintenance/`:
 
-- `.claude-plugin/plugin.json` — manifest.
+- `.claude-plugin/plugin.json` — manifest for Claude Code.
+- `.cursor-plugin/plugin.json` — manifest for Cursor.
 - `skills/arrow-maintenance/` — the navigation and audit skill (leaf `maintenance`). Invocable ambiently (auto-triggered on arrow-adjacent prompts when `docs/arrows/` is present) and as a slash command (`/arrow-maintenance`).
   - `SKILL.md`
-  - `references/` — `index.yaml` schema, arrow-doc template, audit-checklist reference, how to carry out the lifecycle events, a README template for projects to copy into their `docs/arrows/`.
+  - `references/` — `index.yaml` schema, arrow-doc template, audit-checklist reference, how to carry out the lifecycle events, a README template for projects to copy into their `docs/arrows/`, and the reference coherence script.
+  - `evals/` — the skill's eval suite.
 - `skills/map-codebase/` — the behavioral brownfield-mapping skill (leaf `map-codebase`).
   - `SKILL.md`
-  - `references/` — prompts for subagent-driven mapping runs, reconciliation templates, skeleton HLD/LLD/EARS starters.
+  - `references/` — the workflow in detail, the prompt for subagent sweeps, the format for presenting candidate clusterings, and how a skeleton HLD fills core's template.
+  - `evals/` — the skill's eval suite.
 
 No `commands/` directory: each skill is invoked by its own name.
 
@@ -213,7 +216,7 @@ The leading underscore keeps reserved overlay subtrees out of the segment namesp
 ### Resolved
 
 1. ✅ arrow-maintenance is a sub-HLD over two leaf LLDs: `maintenance` (dual-mode `/arrow-maintenance`) and `map-codebase` (brownfield bootstrap). The sub-HLD owns the shared overlay design and no EARS.
-2. ✅ `docs/arrows/` contains `index.yaml`, per-segment arrow docs at tree-mirrored paths, a `README.md` template, and a reserved `_experiments/` subtree. Anchored at project root, one overlay per project.
+2. ✅ `docs/arrows/` contains `index.yaml`, per-segment arrow docs at tree-mirrored paths, a `README.md` template, and two reserved folders, `_experiments/` and `_map-codebase/`. Anchored at project root, one overlay per project.
 3. ✅ `index.yaml` schema (including `parent`/`children` tree links and the `audited`/`audited_sha` staleness fields) is defined authoritatively here.
 4. ✅ Lifecycle events (split, merge, rename, re-parent, status transition) operate on the shared overlay and are described here; rename and re-parent rewrite path-concatenated EARS IDs and their `@spec` annotations atomically.
 5. ✅ Arrow doc updates flow through `linked-intent-dev` during changes; arrow-maintenance re-audits and cleans up `unmapped.docs` on its runs.

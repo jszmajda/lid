@@ -188,17 +188,18 @@ Phase 6 is deliberately chosen over earlier phases. LID's ordering is EARS → T
 ## Skill surface
 
 ```
-plugins/lid-experimental/skills/bidirectional-differential/
-  SKILL.md                         ← prose skill body
-  references/
-    audit-protocol.md              ← six-step protocol, stripping rules, split-result rule
-    classification-codes.md        ← code decision rules + worked examples + Action mapping
-    scoping-conversation.md        ← conversation script: interpreting descriptions, capturing scope
-    audit-report-template.md       ← per-EARS audit-record template
+plugins/lid-experimental/
   commands/
     differential-audit.md          ← /differential-audit command
-  evals/
-    evals.json                     ← fixture EARS+code pairs with expected classifications
+  skills/bidirectional-differential/
+    SKILL.md                       ← prose skill body
+    references/
+      audit-protocol.md            ← six-step protocol, stripping rules, split-result rule
+      classification-codes.md      ← code decision rules + worked examples + Action mapping
+      scoping-conversation.md      ← conversation script: interpreting descriptions, capturing scope
+      audit-report-template.md     ← per-EARS audit-record template
+    evals/
+      evals.json                   ← fixture EARS+code pairs with expected classifications
 ```
 
 No shared code or state with other experiments (parent LLD §"Plugin Structure" rule).

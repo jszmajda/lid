@@ -46,7 +46,7 @@ The page puts the reading first. Nothing on it is so large that it hides the tex
 An entry may host its story on the site, in one of two forms:
 
 - **`story.md`**: rendered in the site's own style, under a path back to the index and to the project's page, with the story's title, byline, and date.
-- **`story.html`**: a self-contained page served exactly as its author made it, with one addition the build inserts at its top: a thin bar that leads back to the project's page and names whose project it is and who wrote the story.
+- **`story.html`**: a self-contained page served as its author made it. The build adds only the preview tags its `<head>` lacks (see *Link previews*) and, at its top, a thin bar that leads back to the project's page and names whose project it is and who wrote the story.
 
 A story is its author's words. Under the parent's rule for content the site presents, the site never edits it, and the site's copy register does not apply to it. The tagline and the brief are the site's framing of the project, so the copy register applies to them, and the maintainer edits them at review when needed.
 

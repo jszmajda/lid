@@ -55,7 +55,7 @@ Content artifact (`HLD → LLD → EARS → content + assets`), matching `market
 | Canonical topic | `linked-intent-development` | `lid`; accept both as canonical | Unambiguous; `lid` is too generic and collides with unrelated uses. Real extensions already use both; canonicalizing on the specific one (and carrying it on the core repo) anchors a clean topic page. |
 | `EXTENSIONS.md` ownership | This segment, though the file sits at the repository root | `project-structure` (as a repo-meta artifact) | Ownership follows intent: the file's content is ecosystem intent, not repo-meta describing the project as a whole. Parallels `README.md` → `marketing-site`. |
 | Curation posture | Editorial showcase that never gates discovery | Comprehensive auto-generated registry; gatekept inclusion list; no curation | Editorial curation gives a quality and community signal; keeping discovery open via the convention means a project's findability never depends on being listed. Auto-generation is tooling LID does not carry; a gatekept list makes LID an approver. |
-| Node name / prefix | `extensions` / `EXT` | `ecosystem` / `ECO` | Concrete (matches `EXTENSIONS.md`), parallels LID's first-party "plugins" vs. third-party "extensions," resists scope creep, and reserves "ecosystem" as the natural name for a future outward-face parent sub-HLD. |
+| Node name / prefix | `extensions` / `EXT` | `ecosystem` / `ECO` | Concrete (matches `EXTENSIONS.md`), parallels LID's first-party "plugins" vs. third-party "extensions," and resists scope creep. |
 | Social-proof ownership | `marketing-site` owns the trust-signal framing; this segment owns the substance (convention + showcase) | This segment owns the social-proof framing too | Intent attaches at the lowest dominating node: cultivation is the substance and is upstream; using the ecosystem as conversion proof is a downstream use, so it cascades to `marketing-site` (which already points at examples for the same purpose). |
 | Component variant | Content artifact | Behavioral skill; standalone variant without EARS | Owned artifacts are content and configuration, not behavior; matches the sibling content-artifact segments and keeps linkage uniform. |
 
@@ -71,7 +71,7 @@ Content artifact (`HLD → LLD → EARS → content + assets`), matching `market
 
 ### Deferred
 
-1. **Outward-face sub-HLD.** If outward-facing intent accretes — more examples-as-a-node, case studies, community programs — promote `marketing-site` + `extensions` under an "ecosystem" sub-HLD via the re-parent lifecycle event. Not warranted at two children.
+1. **Place in the design tree.** The `onboarding` sub-HLD parents the material people read or watch to understand LID, `marketing-site` included. Whether `extensions` belongs under it, by the re-parent lifecycle event, is open for as long as the two share only the trust signal.
 2. **Strength of the link-back marker.** Today the convention asks only for a README link to the core repository. Whether to define a firmer marker (a badge, a metadata key) is deferred until the convention sees real use.
 3. **`EXTENSIONS.md` inclusion bar and hygiene.** The editorial criteria for listing, and how unmaintained entries are pruned, start light and firm up from experience.
 4. **How authors request listing.** Whether listing is by PR, by issue, or by maintainer discovery via the topic is deferred; the convention makes a project discoverable regardless of listing.

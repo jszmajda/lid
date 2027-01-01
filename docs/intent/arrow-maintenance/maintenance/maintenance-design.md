@@ -100,7 +100,7 @@ The skill does not prescribe an audit cadence. "Run audit every N commits" or "r
 
 The audit checks above are expensive when performed by the agent via `Read`/`Grep` — enumerating every `@spec` annotation, comparing to every spec file, walking every `index.yaml` entry, checking every referenced file path. For projects large enough to need the overlay, the cost becomes real.
 
-The skill therefore delegates deterministic checks to a project-local coherence script when one is **declared** in the project's `CLAUDE.md` under a `## LID Tooling` section. Declaration format:
+The skill therefore delegates deterministic checks to a project-local coherence script when one is **declared** in the project's instruction file under a `## LID Tooling` section. Declaration format:
 
 ```markdown
 ## LID Tooling
@@ -124,7 +124,7 @@ The five lifecycle events (split, merge, rename, re-parent, status transition) a
 |---|---|---|---|
 | Dual-mode (ambient prose + behavioral command) | One skill, two modes | Separate ambient skill and audit command; ambient-only | Ambient guidance and a directed audit pass are the same audit semantics applied with different write authority. One skill keeps the surface minimal; users with a naive mental model reach for a command when they want to update arrow state, and command mode respects that. Keeping command mode behavioral (verifiable outputs) makes it eval-gateable. |
 | Checks that found nothing | The report names them | The report lists findings only | A report that leaves a clean check out reads the same as an audit that never ran it. Naming it costs a line and tells the user what was looked at. |
-| `/arrow-maintenance` state dispatch | Audit when overlay present; bootstrap-from-docs when LID docs but no overlay; redirect when no LID | Always require `/map-codebase` for any direct invocation; error when no overlay | Users reach for the command in different project states. Dispatching on state lets one command serve all three without a second manual invocation. Bootstrap-from-docs needs no brownfield sweep because the LLDs already exist. |
+| `/arrow-maintenance` state dispatch | Audit when overlay present; bootstrap-from-docs when LID docs but no overlay; in Lite, the checks that need no overlay; a choice of routes when no LID | Always require `/map-codebase` for any direct invocation; error when no overlay | Users reach for the command in different project states. Dispatching on state lets one command serve them all without a second manual invocation, except for `/map-codebase`, which only the user starts. Bootstrap-from-docs needs no brownfield sweep because the LLDs already exist. |
 | Repair broken overlay state on every command run | Always repaired | Report-only; ask before repairing | Malformed `index.yaml`, missing referenced docs, and stale schema versions are the skill's own domain — there is no user-intent ambiguity in fixing them, unlike spec/code drift. Always repairing them keeps the overlay self-consistent without prompting. |
 | Reverse orphans | Surfaced for user resolution | Auto-create the missing spec; auto-delete the annotation | A `@spec` pointing at a missing ID could mean any of three things (spec to be written, dead annotation, alias); the skill cannot know which. Auto-resolving would guess wrong some of the time and erase signal. |
 | Misplaced EARS | Surfaced for user resolution | Auto-extract the content to the specs file | Definition versus reference is a judgment; the right fix could be extraction, deletion, or rewording the design prose, and auto-moving content would relocate errors along with the intent. |
@@ -139,7 +139,7 @@ The five lifecycle events (split, merge, rename, re-parent, status transition) a
 
 1. ✅ Dual-mode: ambient (pure-prose) navigation/audit guidance and a behavioral `/arrow-maintenance` audit-and-update command. No separate audit command.
 2. ✅ `/arrow-maintenance` always repairs broken `docs/arrows/` state when it runs.
-3. ✅ `/arrow-maintenance` state-dispatches: audit when the overlay is present, bootstrap-from-docs when LID docs exist but no overlay, redirect to `/map-codebase` (brownfield) or `/linked-intent-dev` (greenfield) when no LID docs exist.
+3. ✅ `/arrow-maintenance` state-dispatches: audit when the overlay is present; bootstrap-from-docs when LID docs exist but no overlay, except in Lite, where it runs the checks that need no overlay and creates none; and the choice of `/map-codebase` (brownfield) or `/linked-intent-dev` (greenfield) when no LID docs exist.
 4. ✅ Reverse orphans are surfaced for user resolution, not auto-repaired.
 5. ✅ `audited_sha` tracks git head at last audit; enables incremental audit on subsequent runs.
 6. ✅ No prescribed audit cadence; the core workflow mentions an overdue audit, and the user chooses when to run one.

@@ -33,16 +33,19 @@ This sub-HLD describes intent; the `SKILL.md` files and references under `plugin
 The plugin lives at `plugins/linked-intent-dev/` with this shape:
 
 - `.claude-plugin/plugin.json` — Claude Code plugin manifest (name, version, skills listing). Its `version` is the LID version the three plugins share, which is also the conventions version (see the HLD's Versioning note).
+- `.cursor-plugin/plugin.json` — Cursor plugin manifest.
 - `skills/linked-intent-dev/` — the pure-prose workflow skill. Specified in `docs/intent/linked-intent-dev/core/core-design.md`.
   - `SKILL.md`
   - `references/` — each phase's instructions, those for the reader of a design, drawing out intent, Lite mode, working without review stops, inspection, reliance, the templates (HLD, LLD, decision doc), EARS syntax, capability flags, and the tour's files.
   - `evals/` — the scenario evals for the moments with a checkable output.
 - `skills/update-lid/` — the behavioral bootstrap/update skill. Specified in `docs/intent/linked-intent-dev/update-lid/update-lid-design.md`.
   - `SKILL.md`
-  - `references/` — instruction-file template fragments keyed by mode.
+  - `references/` — instruction-file template fragments keyed by mode, and the workflow doc projects can vendor.
+  - `evals/` — the skill's scenario evals.
 - `skills/lid-coach/` — the behavioral principle-review skill. Specified in `docs/intent/linked-intent-dev/lid-coach/lid-coach-design.md`.
   - `SKILL.md`
-  - `references/` — situational material: follow-up turns, conversational guidance, sampling, and the LID FAQ.
+  - `references/` — situational material: follow-up turns, conversational guidance, sampling, reviewing a Lite project, and the LID FAQ.
+  - `evals/` — the skill's scenario evals.
 
 No `commands/` directory. Each skill is already directly invokable as `/skill-name`, so a command file under the same name would be redundant surface, and on a host where the command file wins it would hide the skill (`project-structure` § *Skill and command files*: one file per invocable name). Users invoke `/linked-intent-dev`, `/update-lid`, and `/lid-coach` directly against their skills.
 
@@ -60,10 +63,10 @@ If the `## LID` block or its `- Mode:` bullet is missing, malformed, or names an
 
 ## Spec ID Format
 
-An EARS spec ID is the path from the root of the design tree to the leaf segment that owns the spec, concatenated segment-by-segment and ending in a number. A flat project is `FEATURE-NNN` (e.g., `LID-UPDATE-003`). Each level of nesting prepends one more segment of the path: `PEVAL-RUN-014` is spec 14 of the `run` leaf under the `peval` root; `PEVAL-PERF-LOAD-003` adds another level for a `load` leaf under a `perf` sub-HLD. A leaf MAY append one within-leaf type/area facet before the number (`AUTH-UI-001`, `ENGINE-LEDGER-001`); the facet groups specs inside a leaf and is not a tree boundary. (`LID-CORE-001` is path-concatenation — the `core` leaf under the `LID` sub-HLD — not a facet.) The prefix *is* the spec's position in the tree, so `grep PEVAL-PERF` gathers that whole subtree by construction. Format rules:
+An EARS spec ID is the path from the root of the design tree to the leaf segment that owns the spec, concatenated segment-by-segment and ending in a number. A flat project is `FEATURE-NNN` (e.g., `AUTH-003`). Each level of nesting prepends one more segment of the path: `PEVAL-RUN-014` is spec 14 of the `run` leaf under the `peval` root; `PEVAL-PERF-LOAD-003` adds another level for a `load` leaf under a `perf` sub-HLD. A leaf MAY append one within-leaf type/area facet before the number (`AUTH-UI-001`, `ENGINE-LEDGER-001`); the facet groups specs inside a leaf and is not a tree boundary. (`LID-CORE-001` is path-concatenation — the `core` leaf under the `LID` sub-HLD — not a facet.) The prefix *is* the spec's position in the tree, so `grep PEVAL-PERF` gathers that whole subtree by construction. Format rules:
 
 - **Position-encoding prefix.** The ID's prefix is the root-to-leaf path; a prefix grep gathers every spec in the named subtree, and one `prefix:`/`index.yaml` lookup resolves an ID to its owning design doc.
-- **Global uniqueness.** Two specs cannot share an ID anywhere in the project. Path-concatenation gives this for free — two leaves at different positions necessarily have different prefixes.
+- **Global uniqueness.** Two specs cannot share an ID anywhere in the project. Path-concatenation gives most of this for free — two leaves at different positions usually have different prefixes, and *Disambiguation on conflict* covers the case where they don't.
 - **Grep-friendliness.** IDs use uppercase letters, digits, and hyphens only — no other characters — so `grep "PEVAL-RUN-014"` across the repo finds every annotation, test, and spec file that references it.
 - **ID stability.** Once assigned, an ID does not move under ordinary growth — adding or refining specs within a segment never renames existing IDs. The prefix changes only under a deliberate, tooled re-parent or rename of a segment, which rewrites the affected IDs and their annotations together. Deletion is permanent; the number is not recycled into a future spec, because doing so would collide with git-history references to the old ID.
 - **Disambiguation on conflict.** When the skill is about to draft a new spec whose natural path prefix already exists for an unrelated segment, it surfaces the collision and asks the user how to disambiguate the position rather than silently picking.
@@ -121,10 +124,9 @@ These are the decisions shared across the plugin's three skills. Skill-specific 
 
 Skill-specific open questions live in each leaf LLD. Plugin-wide:
 
-1. ✅ One plugin, three skills (one prose + two behavioral); commands are entry points to the behavioral skills, the workflow skill is invoked directly.
-2. ✅ Deleted spec IDs are not reused; git history preserves the old ID's meaning.
-3. ✅ Spec IDs are path-concatenated — the root-to-leaf path of the owning segment; the skill asks how to disambiguate when two segments would collide on a path prefix.
-4. Self-matching has no eval yet. Open: scenario evals checking that a model given only its context's stated ID finds the right row, inherits from an older or smaller tested model, does not lift a flag on self-belief alone (a cross-vendor impostor), and treats every flag as applying when no ID is stated.
+1. ✅ Deleted spec IDs are not reused; git history preserves the old ID's meaning.
+2. ✅ Spec IDs are path-concatenated — the root-to-leaf path of the owning segment; the skill asks how to disambiguate when two segments would collide on a path prefix.
+3. Self-matching has no eval yet. Open: scenario evals checking that a model given only its context's stated ID finds the right row, inherits from an older or smaller tested model, does not lift a flag on self-belief alone (a cross-vendor impostor), and treats every flag as applying when no ID is stated.
 
 ## References
 

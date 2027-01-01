@@ -154,7 +154,7 @@ Each note appears at most once in the session and runs to about two sentences, p
 
 ### The built-in example
 
-The tour uses the 30-day free trial that the `onboarding` sub-HLD defines for all its children: the request, what it leaves to the agent, the Tokyo boundary question, the tenet, and the settled 720-hour line (`docs/intent/onboarding/onboarding-design.md` § *The Shared Example*). Its steps use it this way:
+The tour uses the 30-day free trial that the `onboarding` sub-HLD defines for three of its children: the request, what it leaves to the agent, the Tokyo boundary question, the tenet, and the settled 720-hour line (`docs/intent/onboarding/onboarding-design.md` § *The Shared Example*). Its steps use it this way:
 
 - *The guess, and the question that replaces it (step 2):* the agent's guess ends the trial at midnight at the end of day 30, in the server's time zone, which quietly takes most of a day from the person in Tokyo. The agent asks, and the before-and-after change replaces the guess with the settled line: the trial ends 720 hours after signup, so everyone gets exactly 30 days.
 - *The tenet (step 3):* "Customer delight over perfect cost management: when a choice could go either way, we lean toward the customer." Its opposite, keeping costs as low as possible when a choice could go either way, is a choice another business could reasonably make, which is what makes it a tenet. With it in the high-level design, the agent would have given everyone the full 720 hours without being asked, because ending at the server's midnight takes hours away from some customers, depending on where and when they sign up. For contrast, "write good code" is a statement whose opposite nobody would choose, so it settles nothing.
