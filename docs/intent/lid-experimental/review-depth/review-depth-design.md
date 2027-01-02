@@ -7,9 +7,9 @@ prefix: EXP-DEPTH
 
 ## Context
 
-The core workflow stops at every phase boundary, and the human rules at every stop (LID-CORE-005; HLD tenet *Every phase is inspected*). For a small change inside a mature, well-specified segment, the interrupt count is the methodology's most-cited friction. The core's instrument framing already lets the human change *who* inspects at a stop; it deliberately does not change *how many stops there are* — cadence collapse is exactly what this experiment tests before core may absorb it.
+The core workflow stops at every phase boundary, and the human rules at every stop (LID-CORE-005; HLD tenet *Every phase is inspected*). For a small change inside a mature, well-specified segment, the interrupt count is the methodology's most-cited friction. The core lets the human change *who* inspects at a stop, or leave out some or all of the stops (`core` § Working without review stops). A phase left out that way is never put in front of them. What this experiment adds is a second look at those phases: they are read once, together, along with a log of the forks the agent met, and a change that outgrows its eligibility brings the stops back. It applies only where the user has declared a review depth by that name. A sentence such as "stop after the design only" is the core's.
 
-This experiment adds a **declared review depth**: the human names the design phases they personally review, and whether they review the tests before code is written; deeper phases still run in full, but their outputs consolidate into one review. Nothing in `linked-intent-dev` changes — this skill overlays guidance beside it, ships opt-in in the `lid-experimental` plugin, and per-phase stops remain the default and only advertised behavior everywhere.
+This experiment adds a **declared review depth**: the human names the design phases they personally review, and whether they review the tests before code is written; deeper phases still run in full, but their outputs consolidate into one review. Nothing in `linked-intent-dev` changes — this skill overlays guidance beside it, ships opt-in in the `lid-experimental` plugin, and per-phase stops remain the core workflow's default outside Lite.
 
 Skill variant: pure-prose (guides agent behavior alongside the core workflow; no deterministic procedure). Verification is dogfooding; `[x]` marks behavior the SKILL.md embodies.
 
@@ -27,7 +27,7 @@ The declaration has two parts:
 
 So *through EARS* with the gate off stops at HLD, LLD, and EARS, then once at the end for tests and code together; *through EARS* with the gate on is the ordinary per-phase workflow. The user can turn the gate off mid-change, and the agent continues from wherever it is. **Judgment areas** name the kinds of judgment the human wants routed to them immediately regardless of depth. They start from the core's list of recurring kinds of judgment (`linked-intent-dev` core LLD, *What still reaches the human*), which is not the whole of the human's judgment: every kind the user has not let go is a judgment area, the user's declaration adds the specification-fork kinds they care about, and any kind the core's capability-flag list flags for the executing model's configuration is a judgment area even if the user let it go, unless the user, knowing the flag, has said otherwise.
 
-This keeps the core decision (`docs/decisions/inspection-instrument-selection.md`) fully intact: LID still writes no inspection configuration anywhere; the user's own prose is the declaration, exactly as that decision anticipated for standing preferences.
+This keeps the core decision (`docs/decisions/inspection-instrument-selection.md`) fully intact: LID still writes no inspection configuration beyond the project's mode; the user's own prose is the declaration, exactly as that decision anticipated for standing preferences.
 
 ## Depth semantics and guardrails
 
@@ -35,6 +35,7 @@ This keeps the core decision (`docs/decisions/inspection-instrument-selection.md
 - **Eligibility is declared at entry, per change.** The agent states why the change qualifies — segment-local, no HLD or structural LLD work anticipated — and proceeds consolidated only on the user's go. Eligibility is never the agent's silent call.
 - **Fail-open.** If the work touches the HLD, restructures an LLD, or cascades across a segment boundary mid-change, the remainder of the change reverts to per-phase stops.
 - **Overrides stand.** *The user is always right — with warning* applies unchanged in both directions: a user may collapse further or restore per-phase at any moment.
+- **Where the phases already run without stops.** In a Lite project, a declared depth is the person asking for the stops it names (`core` § Working without review stops), and it works there as it does anywhere, with two differences. A stop after the design shows the component's section with its specs, because the two are one text. And Lite carries a change from one section to another without a pause, so that alone doesn't bring the per-phase stops back. Changing the file's opening does, as touching the HLD would. Where the instruction file holds both a declared depth and a sentence saying the person doesn't want review stops, the two can't both hold, so the skill shows them and asks which one does.
 
 ## Fork protocol
 
@@ -53,7 +54,7 @@ Specification forks — a spec or draft admitting more than one reading (LID-COR
 
 Stated up front, per experiment discipline:
 
-- **Promote** — as **quiet absorption**: a documented, discoverable core capability that LID never advertises or suggests; per-phase stops remain the visible default. Bar: at least five dogfooded declared-depth changes across at least two projects in which no consolidated review surfaced a correction a per-phase stop would have caught earlier at lower rework cost, and the friction reduction is affirmatively reported by the user. Promotion reopens the no-configuration decision with evidence in hand.
+- **Promote** — as **quiet absorption**: a documented, discoverable core capability that LID never advertises or suggests; per-phase stops remain the visible default. Bar, besides the adoption and value stories the parent asks of every experiment: at least five dogfooded declared-depth changes across at least two projects in which no consolidated review surfaced a correction a per-phase stop would have caught earlier at lower rework cost, and the friction reduction is affirmatively reported by the user. Promotion reopens the no-configuration decision with evidence in hand.
 - **Retire** — if consolidated reviews repeatedly trigger multi-phase rework (the boundary feedback invalidating already-drafted work), or if the fork protocol's parking proves unsafe in practice.
 
 Rework cost at the consolidated boundary — not interrupt count alone — is the honest metric: feedback arriving after five phases can invalidate all five. Turning the tests gate off raises that cost, since a correction to a test can now reach code already written; dogfooding records which way users set it and what the end review catches.
@@ -65,16 +66,16 @@ Eligibility is agent self-assessment. The fail-open triggers key on structural a
 ## Relies on
 
 - The fail-open rule reverts to per-phase stops when work cascades across a segment boundary, taking where one segment ends and another begins, and when a cascade crosses that boundary, from the core workflow (`core` § Cascade discipline, § Decisions other nodes rely on; LID-CORE-028, LID-CORE-029, LID-CORE-125). Unpinned: the rule is skill prose that core's decisions shape, which no test can reach.
-- Consolidating stops overlays the core workflow's stop at every phase, which core lets a declared opt-in experiment consolidate (`core` § Workflow checkpoints, § Specification and inspection instruments; LID-CORE-005). Unpinned, for the same reason.
+- Consolidating stops overlays the core workflow's stop at every phase, which core lets a declared opt-in experiment consolidate (`core` § Workflow checkpoints, § Specification and inspection instruments; LID-CORE-005). Where the phases run without stops, a declared depth asks for the ones it names (`core` § Working without review stops; LID-CORE-215, LID-CORE-245). Unpinned, for the same reason.
 
 ## Decisions & Alternatives
 
 | Decision | Chosen | Alternatives Considered | Rationale |
 |---|---|---|---|
 | Where the consolidated review lands | At the tests gate when the user reviews tests before code (the default); after code when they don't | Always after tests, before code; a fixed depth list that includes *through tests* | A fixed before-code review made *through EARS* and *through tests* identical to declaring nothing, and gave no way to skip the tests stop. Separating the tests gate from the design depth lets a user review the design phases and let tests and code consolidate. |
-| Declaration declaration form | User-authored prose, recognized by the skill | LID-defined `- Review:` bullet in the `## LID` block (licensed by the inspection-instrument decision doc's experimental carve-out); conversational-only | A structured bullet makes LID the author of inspection config it elsewhere refuses to write; conversational-only makes the user re-declare each session, which is itself the friction under test. Prose the user writes is a standing declaration with zero LID-defined surface — and a minimal-harness user is exactly the user who writes their own instruction file. |
+| Declaration form | User-authored prose, recognized by the skill | LID-defined `- Review:` bullet in the `## LID` block (licensed by the inspection-instrument decision doc's experimental carve-out); conversational-only | A structured bullet makes LID the author of inspection config it elsewhere refuses to write; conversational-only makes the user re-declare each session, which is itself the friction under test. Prose the user writes is a standing declaration with zero LID-defined surface — and a minimal-harness user is exactly the user who writes their own instruction file. |
 | Fork log home | `docs/arrows/_experiments/review-depth/` (overlay present); ask-once otherwise | A new `.lid/` working directory; conversation memory | The `_experiments/` namespace exists for precisely this — experiment state attached to the overlay, audit-excluded, `rm -rf` at retirement. A parked fork held only in conversation memory is silently lost to context compaction, which is the failure the write-at-detection rule exists to prevent. |
-| Consolidated-stop placement | One boundary after tests, before code | Boundary before tests; per-rung mini-boundaries | The review must contain failing tests to preserve tests-first edge detection; earlier placement reviews intent nobody has tried to pin executably yet. The rework risk this creates is the experiment's central measurement, not a flaw to design away. |
+| Consolidated-stop placement while the tests gate is on | One boundary after tests, before code | Boundary before tests; per-rung mini-boundaries | The review must contain failing tests to preserve tests-first edge detection; earlier placement reviews intent nobody has tried to pin executably yet. The rework risk this creates is the experiment's central measurement, not a flaw to design away. |
 
 ## Open Questions & Future Decisions
 

@@ -4,12 +4,12 @@ Experimental declared review depth — the user declares, in their own prose, th
 
 ## Status
 
-**MAPPED** — sampled 2026-07-05, not yet audited. All 13 EXP-DEPTH specs `[x]` (pure-prose experiment skill; dogfooding verification).
+**MAPPED** — sampled 2026-07-05, not yet audited. All 14 EXP-DEPTH specs `[x]` (pure-prose experiment skill; dogfooding verification).
 
 ## References
 
 - **Design**: `docs/intent/lid-experimental/review-depth/review-depth-design.md`
-- **EARS**: `docs/intent/lid-experimental/review-depth/review-depth-specs.md` (13 specs, prefix `EXP-DEPTH`)
+- **EARS**: `docs/intent/lid-experimental/review-depth/review-depth-specs.md` (14 specs, prefix `EXP-DEPTH`)
 - **Artifact**: `plugins/lid-experimental/skills/review-depth/SKILL.md`
 - **Working state**: `docs/arrows/_experiments/review-depth/` (fork logs; reserved namespace, audit-excluded, laid out as `docs/intent/lid-experimental/lid-experimental-design.md` § Overlay Artifacts states)
 - **Related decisions**: `docs/decisions/inspection-instrument-selection.md` (the no-configuration stance the user-authored declaration preserves)
@@ -18,7 +18,7 @@ Experimental declared review depth — the user declares, in their own prose, th
 
 | Spec | Status | Verified by |
 |---|---|---|
-| EXP-DEPTH-001 … -013 | `[x]` | SKILL.md body coverage; dogfooding (pure-prose experiment, no eval harness) |
+| EXP-DEPTH-001 … -014 | `[x]` | SKILL.md body coverage; dogfooding (pure-prose experiment, no eval harness) |
 
 ## Notes
 

@@ -94,7 +94,7 @@ Audit records live in a reserved sibling subtree at `docs/arrows/_experiments/bi
 ## Audit protocol
 
 1. **Scoping conversation** (unless called with explicit EARS IDs).
-2. **Arrow-maintenance precondition**. Abort if the overlay is absent.
+2. **Arrow-maintenance precondition**. Abort if the overlay is absent. A Lite project never has one (`maintenance` creates none there), so the message says the audit doesn't run in Lite instead of sending the person to set an overlay up.
 3. **For each scoped EARS**:
    1. **Resolve inputs**. EARS text resolved by grepping the ID across the project's `*-specs.md` files; real code from `@spec`-annotated regions; existing tests (optional context). If no `@spec` annotation points at the EARS, surface as a coverage gap and skip.
    2. **Strip leaky identifiers** from the code (see §Stripping rules).
@@ -188,17 +188,18 @@ Phase 6 is deliberately chosen over earlier phases. LID's ordering is EARS → T
 ## Skill surface
 
 ```
-plugins/lid-experimental/skills/bidirectional-differential/
-  SKILL.md                         ← prose skill body
-  references/
-    audit-protocol.md              ← six-step protocol, stripping rules, split-result rule
-    classification-codes.md        ← code decision rules + worked examples + Action mapping
-    scoping-conversation.md        ← conversation script: interpreting descriptions, capturing scope
-    audit-report-template.md       ← per-EARS audit-record template
+plugins/lid-experimental/
   commands/
     differential-audit.md          ← /differential-audit command
-  evals/
-    evals.json                     ← fixture EARS+code pairs with expected classifications
+  skills/bidirectional-differential/
+    SKILL.md                       ← prose skill body
+    references/
+      audit-protocol.md            ← six-step protocol, stripping rules, split-result rule
+      classification-codes.md      ← code decision rules + worked examples + Action mapping
+      scoping-conversation.md      ← conversation script: interpreting descriptions, capturing scope
+      audit-report-template.md     ← per-EARS audit-record template
+    evals/
+      evals.json                   ← fixture EARS+code pairs with expected classifications
 ```
 
 No shared code or state with other experiments (parent LLD §"Plugin Structure" rule).
@@ -293,8 +294,8 @@ Promotion, retirement, and community feedback are governed by the parent LLD (§
 - The same abort sends the user to `/update-lid` first, to put the project into a LID-ready state (`update-lid` § Intent, § State dispatch; LID-UPDATE-001–003). Unpinned, for the same reason.
 - Each EARS's text comes from the spec file the core workflow keeps it in, beside its node's design doc, which triage reads as the EARS's LLD, and its code from the regions `@spec` annotations mark where the core workflow places them in code and tests (`core` § The six phases; LID-CORE-021, LID-CORE-022, LID-CORE-056). Unpinned, for the same reason.
 - The ambient hook makes its batched offer when the core workflow's Phase 6 completes the code; an open finding adds nothing to what that completion waits on, while the change repairs settled findings before it completes, as it repairs any drift the design docs settle (`core` § The six phases, § Coherence verification, § Cascade discipline, *Cascade and inconsistent arrows*; LID-CORE-023, LID-CORE-025, LID-CORE-033, LID-CORE-129). Unpinned, for the same reason.
-- Each finding is marked as settled by the design docs or left open by them, as the core workflow tells the two apart, which decides whether its reconciliation starts with the user's validation or at the tests (`core` § Cascade discipline, *Cascade and inconsistent arrows*; LID-CORE-033, LID-CORE-140). Unpinned, for the same reason.
-- In command mode, the repair of the settled findings is offered as one change through the core workflow, with its phase stops (`core` § Workflow checkpoints, § The six phases; LID-CORE-005). Unpinned, for the same reason.
+- Each finding is marked as settled by the design docs or left open by them, as the core workflow tells the two apart (nothing marked `[inferred]` settles one, so that the audit never changes working code to match a guess; LID-CORE-183), which decides whether its reconciliation starts with the user's validation or at the tests (`core` § Cascade discipline, *Cascade and inconsistent arrows*; LID-CORE-033, LID-CORE-140). Unpinned, for the same reason.
+- In command mode, the repair of the settled findings is offered as one change through the core workflow, with the phase stops it has in the project (`core` § Workflow checkpoints, § The six phases; LID-CORE-005). Unpinned, for the same reason.
 - Each blind reconstruction runs as a fresh one-shot session in Claude Code's print mode (Claude Code, by Anthropic: `claude -p`, in its CLI reference at code.claude.com/docs). Unpinned: no test double for Claude Code.
 - The cost estimate the scoping conversation shows before spawning any session follows Anthropic's API prices for the model the sessions run on (Anthropic: its published API pricing). Unpinned: the estimate is skill prose, and no test reaches the published prices.
 

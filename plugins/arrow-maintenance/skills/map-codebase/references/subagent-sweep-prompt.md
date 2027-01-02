@@ -24,7 +24,7 @@ Produce one entry per file. Format:
   data_shapes: {structures it produces or consumes, briefly}
   side_effects: {filesystem, network, database, logs, external services — "none" if pure}
   role: {how this file fits in the larger system — UI component / API handler / background job / data transform / pure utility / config / test / etc.}
-  observations: {anything unusual: deprecated comments, TODO markers, inconsistent patterns, tight coupling, references to code that doesn't exist}
+  observations: {anything unusual: deprecated comments, TODO markers, failing or skipped tests, unfinished branches, inconsistent patterns, tight coupling, references to code that doesn't exist, and outcomes the code allows that nothing says are wanted}
 ```
 
 ## Constraints

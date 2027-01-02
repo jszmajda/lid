@@ -36,8 +36,8 @@ This LLD traces upstream to:
 
 The plugin itself is structural — it is a container for experiments rather than a single skill. Each *experiment* inside the plugin chooses its own variant from the three defined in HLD § The arrow for LID itself:
 
-- **Pure-prose experiment** — guides agent behavior without a definite procedure. Arrow: `HLD → this LLD → experiment subsection / sub-LLD → SKILL.md + references/`. Verification by dogfooding.
-- **Behavioral experiment** — produces verifiable project-state changes when invoked. Arrow: `HLD → this LLD → experiment subsection / sub-LLD → EARS → evals + SKILL.md + references/`.
+- **Pure-prose experiment** — guides agent behavior without a definite procedure. Arrow: `HLD → this LLD → experiment subsection / sub-LLD → EARS → SKILL.md + references/`. Verification by dogfooding, plus scenario evals for the moments that do produce a checkable output.
+- **Behavioral experiment** — ends in a result that can be checked when invoked. Arrow: `HLD → this LLD → experiment subsection / sub-LLD → EARS → evals + SKILL.md + references/`.
 - **Dual-mode experiment** — ambient + command. Same arrow as behavioral for command-mode assertions; ambient mode verified by dogfooding.
 
 The variant is declared per experiment, not per plugin. Most early experiments are expected to be behavioral or dual-mode (intent-coherence mechanisms typically produce auditable state changes), but the plugin does not constrain this.
@@ -45,7 +45,7 @@ The variant is declared per experiment, not per plugin. Most early experiments a
 **Where experiments are documented.** Two acceptable layouts, chosen per experiment:
 
 - **Inline** — small experiments with a tight scope are documented as a section within this LLD, with their own EARS file in the experiment's node folder (`docs/intent/lid-experimental/{experiment-name}/{experiment-name}-specs.md`).
-- **Sub-LLD** — experiments substantial enough to warrant their own design doc get `docs/intent/lid-experimental/{experiment-name}.md` and a corresponding spec file. This LLD then carries only a one-paragraph entry pointing to the sub-LLD.
+- **Sub-LLD** — experiments substantial enough to warrant their own design doc get `docs/intent/lid-experimental/{experiment-name}/{experiment-name}-design.md`, with the spec file beside it. This LLD then carries only a one-paragraph entry pointing to the sub-LLD.
 
 The choice is a judgement call at the time the experiment is added; the default is inline until the experiment outgrows it.
 
@@ -53,14 +53,14 @@ The choice is a judgement call at the time the experiment is added; the default 
 
 The plugin lives at `plugins/lid-experimental/`:
 
-- `.claude-plugin/plugin.json` — manifest. Description must communicate the opt-in, evaluation-focused nature ("Opt-in plugin for novel LID capabilities under evaluation. Install only if you want to try experiments and provide feedback.").
+- `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json` — manifests for Claude Code and Cursor. Each description must communicate the opt-in, evaluation-focused nature ("Opt-in plugin for novel LID capabilities under evaluation. Install only if you want to try experiments and provide feedback.").
 - `skills/{experiment-name}/` — one directory per experiment, each a self-contained skill.
   - `SKILL.md` — the experiment's prose. Header includes an `Experimental:` block stating: candidate-for (which core plugin would receive it on promotion), open-questions, and a feedback-link placeholder.
   - `references/` — per-experiment reference material.
+  - `evals/` — the experiment's eval suite: for a behavioral or dual-mode experiment, or for the checkable moments of a pure-prose one.
 - `commands/` — an alias file only when an experiment is invoked under a name other than its skill's, as `/differential-audit` is for `bidirectional-differential`; never a file sharing a skill's name (`project-structure` § *Skill and command files*: one file per invocable name).
-- `evals/` — per-experiment eval suites for behavioral experiments.
 
-**No shared code or shared state across experiments.** Each experiment is independent so that promotion or retirement is a self-contained operation: removing an experiment removes only its own subdirectory and spec file, with no cross-experiment cleanup.
+**No shared code or shared state across experiments.** Each experiment is independent so that promotion or retirement is a self-contained operation: removing an experiment removes only its own files, with no cross-experiment cleanup.
 
 ## Overlay Artifacts
 
@@ -83,8 +83,8 @@ When an experiment is retired, its entire `docs/arrows/_experiments/<experiment-
 When a candidate capability has survived the "can existing surface absorb this?" test and is ready to be tried:
 
 1. Choose the documentation layout (inline vs. sub-LLD) and add the experiment's design.
-2. Write the EARS spec file (behavioral and dual-mode experiments). The plugin roots the `EXP` namespace; each experiment is a segment beneath it, so its IDs are `EXP-{EXPERIMENT}-NNN`, extending by path-concatenation for any internal depth (`EXP-{EXPERIMENT}-{SUB}-NNN`). Rooting the whole plugin under `EXP` keeps the experimental subtree greppable as a unit and each experiment's specs separable; on promotion into a core plugin, the experiment's specs re-home under the receiving plugin's prefix.
-3. Write the skill prompt, references, and (for behavioral / dual-mode) the eval suite.
+2. Write the EARS spec file. The plugin roots the `EXP` namespace; each experiment is a segment beneath it, so its IDs are `EXP-{EXPERIMENT}-NNN`, extending by path-concatenation for any internal depth (`EXP-{EXPERIMENT}-{SUB}-NNN`). Rooting the whole plugin under `EXP` keeps the experimental subtree greppable as a unit and each experiment's specs separable; on promotion into a core plugin, the experiment's specs re-home under the receiving plugin's prefix.
+3. Write the skill prompt, references, and the evals its variant calls for.
 4. Update the experiment's `Experimental:` SKILL.md header with the candidate-for plugin and open questions.
 5. Announce the experiment with a brief published note inviting community adoption and feedback. Channel TBD — see *Community feedback* below.
 
@@ -115,7 +115,7 @@ An experiment is retired when:
 - The fast-moving tooling layer (agent harness, IDE, model capability) has absorbed the capability the experiment was probing, making LID's version redundant per minimum-system reasoning, **or**
 - Iteration has revealed a structural problem with the approach that cannot be repaired within experimental scope.
 
-Retirement removes the experiment's directory, EARS spec file, and entry in this LLD in a single change. No deprecation, no historical preservation in the docs tree — the commit history is the only record. This matches HLD's *docs carry current intent* tenet.
+Retirement removes everything the experiment owns in a single change: its skill directory, its command alias if it has one, its design doc and EARS spec file, its overlay artifacts (§ *Overlay Artifacts*), and its entry in this LLD. No deprecation, no historical preservation in the docs tree — the commit history is the only record. This matches HLD's *docs carry current intent* tenet.
 
 ### Long-running experiments
 
@@ -123,13 +123,13 @@ An experiment that is neither promoted nor retired after a long period is itself
 
 ## Community Feedback
 
-The HLD commits the project to publishing each experiment and actively seeking community feedback. The mechanism is **aspirational at this stage** and will be filled in here as the first experiments land. Open questions:
+The HLD commits the project to publishing each experiment and actively seeking community feedback. The mechanism is **aspirational at this stage** and will be filled in here as the experiments show what kind of feedback they need. Open questions:
 
 - **Channel.** GitHub Issues / Discussions on this repo? A dedicated label? An external survey? A periodic call-for-feedback note in releases?
 - **Cadence.** Push (publish-and-wait) vs. pull (active outreach to known LID users)?
 - **Aggregation.** How feedback is collected, summarized, and surfaced when promotion-or-retirement is being evaluated.
 
-These questions are deliberately left open in the skeleton so the first experiment can shape the answers in light of what kind of feedback it actually needs. The placeholder commitment in the meantime: every experiment that lands in this plugin is announced in some publicly-visible way, and the project is reachable for response.
+These questions are deliberately left open so the experiments can shape the answers. The commitment in the meantime: every experiment that lands in this plugin is announced in some publicly-visible way, and the project is reachable for response.
 
 ## Active Experiments
 
@@ -152,15 +152,14 @@ Tests a declared review depth for the core workflow: the user names, in their ow
 
 ## Spec Coverage
 
-This LLD is structural and currently has no behavioral surface of its own — the plugin is a container, and EARS coverage attaches to individual experiments rather than the container. Once experiments are added, spec files are per-experiment and live in each experiment's node folder (`docs/intent/lid-experimental/{experiment-name}/{experiment-name}-specs.md`), tracked from the experiments' design sections.
+This LLD is structural and currently has no behavioral surface of its own — the plugin is a container, and EARS coverage attaches to individual experiments rather than the container. Spec files are per-experiment and live in each experiment's node folder (`docs/intent/lid-experimental/{experiment-name}/{experiment-name}-specs.md`), tracked from the experiments' design sections.
 
 If, over time, the container itself acquires behavioral surface (for example, an experiment-listing command, or shared eval scaffolding), an EARS file `docs/intent/lid-experimental/lid-experimental-specs.md` is created beside this design doc at that point.
 
 ## Open Questions
 
-- **Plugin manifest description.** The opt-in nature must be unambiguous in the marketplace listing. Final wording deferred to first experiment so the description can give a concrete example of what "experimental capabilities" actually means.
+- **Plugin manifest description.** The opt-in nature must be unambiguous in the marketplace listing. Whether the description should also name one of the experiments, as a concrete example of what "experimental capabilities" means, is open.
 - **Eval scaffolding.** Whether `lid-experimental` provides any shared eval helpers (e.g., baseline-vs-experimental run pairs) or each experiment owns its evals end-to-end. Default for now: each experiment owns its evals; revisit if duplication becomes painful.
-- **Marketing-site treatment.** Whether the experimental plugin gets its own page, a section on an existing page, or no surface (deliberately undermarketed, found through the install flow only). Cascades from this LLD to `marketing-site.md` once decided.
 
 ## Relies on
 

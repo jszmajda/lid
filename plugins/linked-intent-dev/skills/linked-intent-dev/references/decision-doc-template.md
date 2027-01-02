@@ -10,9 +10,17 @@ That yields three outcomes, not two:
 
 - **Record nothing.** The choice is obvious or native once it lands; the structure documents itself. Writing down a settled-and-obvious decision is the same residue the *docs carry current intent* tenet strips — a fresh author of the landed system would not explain why the natural shape is natural.
 - **A Decisions & Alternatives row.** A cold reader would plausibly wonder "why this?", and one line of rationale settles it (one option clearly dominates, or an inherited constraint eliminated the rest).
-- **A full decision doc.** The choice stays genuinely *live*: a cold reader would re-litigate it without the full tradeoffs laid out — competing options weighed against criteria — and the decision required deep work whose memory the rest of the system's intent leans on.
+- **A full decision doc,** offered first and written only if they accept (*Offering one*, below). The choice stays genuinely *live*: a cold reader would re-litigate it without the full tradeoffs laid out — competing options weighed against criteria — and the decision required deep work whose memory the rest of the system's intent leans on.
 
 Competitive options scored against weighted criteria are a *symptom* that a doc may be warranted, not the test itself — the test is the reader's forward-looking need. A debate having happened is likewise a symptom, not the test — a table row can come out of a long argument. A directory full of decision docs is a smell.
+
+## Offering one
+
+Decide how to record a choice when the user settles it among options you sketched, in Phase 1 or Phase 2. A choice the HLD owns goes in the HLD's Key Design Decisions section, which takes the place of a row; add the section if it's missing.
+
+- **Offer a doc once,** with a row as the alternative, when the choice will stay live: credible options traded against more than one criterion, with other design nodes about to be sized around the result.
+- **Don't offer one** for a choice that one option dominates, that an inherited constraint settles, or that affects only its own node, however long the debate ran. People who are offered a doc tend to say yes whether or not they need it. Record the row, or nothing, without asking.
+- **Write it only if they accept,** and link it from the owning design doc's Decisions & Alternatives row, or its Key Design Decisions entry.
 
 ## Where it lives
 
@@ -20,6 +28,7 @@ A decision doc lives in the `decisions/` directory of the node that owns it:
 
 - **Segment-level decision** → `docs/intent/<segment>/decisions/<name>.md`.
 - **Project-level (HLD) decision** → `docs/decisions/<name>.md`, parallel to `docs/intent/`.
+- **In Lite mode** → `docs/decisions/<name>.md`, whichever component owns it.
 
 Name it for the decision (`namespace-structure.md`, not `001.md`). The decision doc is **owned by the design node whose decision it is** — it shares that node's position in the tree, owns no EARS specs, and carries no spec IDs. The owning design doc links to it from its Decisions & Alternatives table.
 

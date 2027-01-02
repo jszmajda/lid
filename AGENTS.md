@@ -38,7 +38,7 @@ Users install via:
 
 The plugins form a layered system:
 
-1. **linked-intent-dev** is the core workflow — consult for ALL code changes. Every change walks the full arrow (HLD → LLD → EARS → Tests → Code); each phase's output is inspected — by the user or an inspector they name — before the next begins, and ambiguous spec readings go back to the user. Bug fixes walk the same arrow — find where intent diverged and cascade from there; no short-circuit. Fresh projects start with `/linked-intent-dev` + a description of what to build (the workflow bootstraps LID inline). Established projects use `/update-lid` to reconcile drift, change modes, or refresh conventions.
+1. **linked-intent-dev** is the core workflow — consult for ALL code changes. Every change walks the full arrow (HLD → LLD → EARS → Tests → Code); each phase's output is inspected, by the user or an inspector they name, before the next begins, unless the project is in Lite mode or the user has said they don't want review stops. With or without the stops, doubts about what the user means go back to them. Bug fixes walk the same arrow — find where intent diverged and cascade from there; no short-circuit. Fresh projects start with `/linked-intent-dev` + a description of what to build (the workflow bootstraps LID inline). Established projects use `/update-lid` to reconcile drift, change modes, or refresh conventions.
 
 2. **arrow-maintenance** overlays on top — adds navigation (`index.yaml`) and tracking (arrow docs) for projects too large to hold in one context window. Includes `/map-codebase` for brownfield codebase mapping.
 
@@ -62,7 +62,8 @@ The methodology is identical across tools — only the invocation differs. Claud
 
 ## LID
 - Mode: Full
-- Version: 1.4.1
+- Version: 1.6.0
+- Upkeep: update-lid 2027-01-01, lid-coach never, arrow-maintenance never, suggested never
 
 ## Linked-Intent Development (MANDATORY)
 
@@ -72,10 +73,10 @@ The methodology is identical across tools — only the invocation differs. Claud
 HLD → LLDs → EARS → Tests → Code
 ```
 
-- **All changes**: consult the `linked-intent-dev` skill if your harness provides it; otherwise read `plugins/linked-intent-dev/skills/update-lid/references/workflow-doc.md` before making changes (in this repository the workflow doc is the shipped asset itself, so there is nothing to vendor). The workflow in one line: HLD check → LLD → EARS specs → edge audit → failing tests first → code — inspected at each phase.
+- **All changes**: consult the `linked-intent-dev` skill if your harness provides it; otherwise read `plugins/linked-intent-dev/skills/update-lid/references/workflow-doc.md` before making changes (in this repository the workflow doc is the shipped asset itself, so there is nothing to vendor). The workflow in one line: HLD check → LLD → EARS specs → edge audit → failing tests first → code.
 - **Bug fixes**: walk the arrow like any other change — find where behavior diverged from intent and cascade from there. No short-circuit.
 
-Each phase's output is inspected — by the user or an inspector they name — before the next begins; ambiguous spec readings go back to the user.
+Every phase runs in every mode. Each phase's output is inspected, by the user or an inspector they name, before the next begins, unless the project is in Lite mode or the user has said they don't want review stops. With or without the stops, ask the user as soon as you're in doubt about what they mean: a spec that can be read two ways is theirs to settle.
 
 **Docs carry current intent, written to be read cold.** Write each doc as if authored fresh today, from current intent alone — no narration of how it changed, no meaning that needs the conversation that produced it, no rebuttals to questions only a past discussion raised. Rationale, considered alternatives, and constraints a fresh author would independently write stay; record rejected alternatives and why in the LLD's Decisions & Alternatives table, not as asides in body prose.
 
@@ -95,9 +96,11 @@ Each phase's output is inspected — by the user or an inspector they name — b
 ### Terminology
 
 - **HLD / LLD / sub-HLD**: the design layer is a recursive tree — the HLD is the root, leaf LLDs own EARS, and a component with internal depth becomes a sub-HLD (HLD-shaped, grouping child LLDs). "HLD" and "LLD" are roles by position; depth-2 (one HLD over flat LLDs) is the default. Design docs live in `docs/intent/`
-- **EARS**: Easy Approach to Requirements Syntax — structured requirements living beside each design doc as `{node}-specs.md` in the node's folder under `docs/intent/`, with path-concatenated IDs. Markers: `[x]` implemented, `[ ]` active gap, `[D]` deferred
+- **EARS**: Easy Approach to Requirements Syntax — structured requirements living beside each design doc as `{node}-specs.md` in the node's folder under `docs/intent/`, with path-concatenated IDs. Markers: `[x]` implemented, `[ ]` active gap, `[D]` deferred. `[inferred]` on a spec or decision means that the user hasn't confirmed it
 - **Decision doc**: a standalone record of a decision that stays *live* for a cold reader of the landed result (rare), in a node's `decisions/` directory; owns no EARS and carries no status (presence is acceptance)
 - **Arrow**: A traced dependency from HLD through code, tracked in `docs/arrows/`
+- **Arrow segment**: the territory owned by one leaf LLD — the LLD itself, its specs, and the tests and code whose `@spec` annotations name its EARS IDs. The boundary is the leaf prefix. Cascade runs free within a segment and into every segment that relies on what changed; a change that would decide something new for another segment pauses for the user, except in Lite mode
+- **Cascade**: propagating a change downstream through the arrow so adjacent levels stay coherent
 
 ### Code Annotations
 
@@ -107,4 +110,4 @@ Annotate code with `@spec` comments linking to EARS IDs:
 // @spec AUTH-UI-001, AUTH-UI-002
 ```
 
-Test files also reference specs for traceability.
+Place the annotation at the *entry point of the behavior's implementation graph* — the topmost function or module owning the specified behavior, not every helper. When a behavior spans multiple subsystems (UI + API + database, for example), annotate at the entry point in each subsystem. Tests follow the same rule: annotate the test that directly exercises the spec, not every inner assertion.

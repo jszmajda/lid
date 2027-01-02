@@ -12,7 +12,7 @@ The patterns below are the ones that have come up most often. If a question does
 
 **The shape that works.** Three commands, three situations:
 
-- **Greenfield** (fresh project, you want to start building something): run **`/linked-intent-dev`** with a description of what you want to build. The workflow's Phase 1 bootstraps LID configuration as a sub-step (creates `docs/`, adds CLAUDE.md directives, prompts for mode) and then walks the change forward through HLD → LLD → EARS → Tests → Code. The user invokes the workflow; setup happens as part of getting to Phase 1.
+- **Greenfield** (fresh project, you want to start building something): run **`/linked-intent-dev`** with a description of what you want to build. The workflow's Phase 1 bootstraps LID configuration as a sub-step (asks what the project is for, proposes a mode, creates the design files, adds the directives to the instruction file) and then walks the change forward through HLD → LLD → EARS → Tests → Code. The user invokes the workflow; setup happens as part of getting to Phase 1.
 
 - **Brownfield, small or familiar**: run **`/linked-intent-dev`** and describe the first feature/change you want to make on the existing code. The workflow handles bootstrap as part of Phase 1 the same way, and you author the HLD and LLDs by hand as you go. Lower token cost than `/map-codebase`, and your familiarity with the system usually beats the agent's reverse-engineering — the rationale-and-intent layer lives in your head, and no reconnaissance pass will recover it.
 
@@ -20,7 +20,7 @@ The patterns below are the ones that have come up most often. If a question does
 
 - **Brownfield, you want skeleton docs to start from even though you know the system**: `/map-codebase` is still a legitimate choice. It costs tokens but gives you a starting point that's faster than writing from scratch. Treat the skeletons as drafts.
 
-- **Already LID-configured and needing reconciliation**: run **`/update-lid`** to fix drift, refresh the CLAUDE.md template, change modes, or migrate scope. The skill state-dispatches; on a configured project it reconciles. (On an unconfigured one it bootstraps — same command — but greenfield users typically reach for `/linked-intent-dev` because they want the workflow, not just the directories.)
+- **Already LID-configured and needing reconciliation**: run **`/update-lid`** to fix drift, refresh the instruction file's directives, change modes, or migrate scope. The skill state-dispatches; on a configured project it reconciles. (On an unconfigured one it bootstraps — same command — but greenfield users typically reach for `/linked-intent-dev` because they want the workflow, not just the directories.)
 
 **Other commands on an already-LID-configured project:** **`/arrow-maintenance`** for structural drift (orphans, reverse orphans, adjacent-level coherence) and **`/lid-coach`** for principle-level review. `/map-codebase` is rarely the right tool on an already-configured project unless a large new chunk of un-mapped code has appeared.
 
@@ -39,10 +39,10 @@ my-system/                              # container repo: holds cross-repo inten
 ├── CLAUDE.md                           # LID directives for the system
 ├── docs/
 │   ├── high-level-design.md            # system-level HLD
-│   └── intent/{frontend,backend,…}.md    # how each sub-repo fits the system
+│   └── intent/{frontend,backend,…}/      # one folder each: how that sub-repo fits the system
 ├── bin/setup                           # convenience: clones the sub-repos
 ├── .gitignore                          # ignores frontend/ backend/ shared/
-└── (sub-repos cloned as siblings)
+└── (sub-repos cloned here, and gitignored)
     frontend/                           # its own git repo with its own arrow
     backend/
     shared/
@@ -74,11 +74,15 @@ Each sub-repo's HLD carries a one-line upstream pointer back to the container's 
 
 ---
 
-## Mode fit — when to switch Full ↔ Scoped
+## Mode fit — when to change modes
 
-**The question.** "I started in Scoped mode and the LID-covered area has grown — should I switch to Full?" / "I'm in Full mode but only one subsystem is really active in LID — should I scope down?"
+**The question.** "I started in Scoped mode and the LID-covered area has grown — should I switch to Full?" / "I'm in Full mode but only one subsystem is really active in LID — should I scope down?" / "My design is all in one file. When is that no longer enough?" / "Full is more than my project needs. Can I use Lite?"
 
-**The shape that works.** Cues that a Scoped project should consider Full:
+**The shape that works.** **Full** suits a whole project whose intent needs room to explain. **Lite** suits a whole project whose intent is simple to explain, however many rules it has: the design is one file, and the phases run without review stops. **Scoped** suits part of a larger project.
+
+A Lite project should consider Full when its intent has outgrown the file: an idea shapes several components and has no home, groups of people want different things, or a component needs more explaining than a few paragraphs can give (the `linked-intent-dev` skill's `references/lite-mode.md` § When a project has outgrown Lite). The file's length isn't a cue. A user who only wants the review stops can have them by asking, and stay in Lite.
+
+Cues that a Scoped project should consider Full:
 
 - The scope list in `## LID Scope` covers most of the repo.
 - Out-of-scope areas are accumulating arrow artifacts anyway (LLDs, specs) without being declared in scope.
@@ -90,7 +94,7 @@ Cues that a Full project should consider Scoped:
 - The Full-mode rigor is producing nag-level friction for areas no one actually treats as LID.
 - A new contributor would be confused by the gap between the directives and what the repo actually does.
 
-**Mechanics.** `/update-lid` handles the transition in both directions. Scoped → Full migrates arrow artifacts from scope-local paths to the standard Full positions (the skill walks overlaps with the user). Full → Scoped is a mode-marker change plus an explicit scope declaration; arrows stay where they are.
+**Mechanics.** `/update-lid` handles three moves. Lite → Full turns the file's opening into the HLD and each section into a folder, all at once, with no spec ID changed; deepening the design can wait. Scoped → Full migrates arrow artifacts from scope-local paths to the standard Full positions (the skill walks overlaps with the user). Full → Scoped is a mode-marker change plus an explicit scope declaration; arrows stay where they are. No path is defined into Lite, or from Lite to Scoped: a project chooses Lite when LID is set up in it. Changing the bullet by hand would only have every LID skill look for the design where it isn't.
 
 **Coach behavior.** Mode-fit is a review dimension. The coach surfaces a recommendation when the cues above point one way clearly, but treats the declared mode as authoritative unless the gap is significant.
 
@@ -100,9 +104,9 @@ Cues that a Full project should consider Scoped:
 
 **The question.** "Adopting LID feels like letting go of the code. I used to know my system because I'd written every line; now the agent writes most of it and I feel less in control."
 
-**The shape of a useful answer.** The discomfort is the cue that **ownership is moving upstream**. In pre-agentic coding, developers implicitly tracked intent in the code itself — the code was both the artifact of attention and the artifact of work. With agentic coding, the agent produces the code, and the developer's attention has to attach somewhere — the natural place is upstream, at the spec layer. LID is the scaffolding that makes the new location legible.
+**The shape of a useful answer.** The discomfort is the cue that **ownership is moving upstream**. In pre-agentic coding, developers implicitly tracked intent in the code itself — the code was both the artifact of attention and the artifact of work. With agentic coding, the agent produces the code, and the developer's attention has to attach somewhere — the natural place is upstream, in the designs and the specs that carry them. LID is the scaffolding that makes the new location legible.
 
-What this means in practice: the developer's job is to write the specs, review them, and ensure the arrow stays coherent. The code is compiled output of the specs — important, reviewable, but no longer the artifact where intent lives. The discomfort that comes from "letting go of code details" is usually a misread of what's happening: you're not losing track of your system, you're moving where the system is *expressed*. Once that shift settles, the discomfort tends to subside — developers find they can reason about more of the system at a higher level than they ever could when intent lived only in the code.
+What this means in practice: the developer's job is to say what they mean, answer the agent's questions, and check that the design and the specs say it. The agent drafts them and carries each change down. The code is compiled output of the specs — important, reviewable, but no longer the artifact where intent lives. The discomfort that comes from "letting go of code details" is usually a misread of what's happening: you're not losing track of your system, you're moving where the system is *expressed*. Once that shift settles, the discomfort tends to subside — developers find they can reason about more of the system at a higher level than they ever could when intent lived only in the code.
 
 This isn't a behavior to enforce; it's a reframe to offer when the discomfort comes up. The coach can name it; the user adopts (or doesn't) at their own pace.
 
@@ -112,7 +116,9 @@ This isn't a behavior to enforce; it's a reframe to offer when the discomfort co
 
 **The question.** "One of my LLDs has become a sprawl — it covers too much, the specs under it have lost focus, and I'm not sure how to break it up."
 
-**The shape that works.** Splitting an arrow segment is a **lifecycle event** (the same family as merging or renaming). The mechanics:
+**The shape that works.** First ask whether the parts share design (a schema, a contract, a model). If they do, **promote** the LLD: it becomes a sub-HLD that keeps the shared design and parents a leaf LLD for each part, with the specs re-homed under the deeper paths. If they don't, split it into siblings as below. In a Lite project, a section that needs parts of its own is a sign that the project has outgrown the file (*Mode fit*).
+
+Splitting an arrow segment is a **lifecycle event** (the same family as merging or renaming). The mechanics:
 
 1. **Identify the natural seam.** A segment that's too big almost always contains two intent components that share a prefix by accident. Find where the seam is — what behaviors group together naturally, what specs cluster around different surfaces.
 2. **Create the new LLD.** Move the relevant content from the original to the new file. Update Decisions & Alternatives and Open Questions per-segment.
@@ -122,7 +128,7 @@ This isn't a behavior to enforce; it's a reframe to offer when the discomfort co
 
 **When to defer.** If the segment is in the middle of an active change, don't split mid-edit. Get to a clean cascade boundary first, then split. Splits done during ongoing work tend to leave half-migrated specs and broken references.
 
-**Coach behavior.** A finding that an LLD has grown to cover multiple intent components is a granularity-dimension finding — surface the seam you notice and recommend a split rather than attempting the split inside the coach run (the coach is advisory; lifecycle events are user-driven).
+**Coach behavior.** A finding that an LLD has grown to cover multiple intent components is a granularity-dimension finding — surface the seam you notice and recommend a split or a promotion rather than attempting it inside the coach run (the coach is advisory; lifecycle events are user-driven).
 
 ---
 
@@ -132,14 +138,14 @@ This isn't a behavior to enforce; it's a reframe to offer when the discomfort co
 
 **The shape that works.** **Spawn a context-free subagent and have it review the cascade.** The agent that made the changes has the conversation context — it knows what the new design is *supposed* to look like, which is exactly what makes it bad at spotting where the new design didn't land. A subagent invoked fresh, with no chat history, reads the files as they actually are and is well-positioned to catch leftovers a future session would also have stumbled over.
 
-This is the same principle as the coach's cold-read pass (*docs carry current intent, written to be read cold*), applied to the implementation layer rather than the doc-review layer. The subagent IS the future session that has to read the cascade cold; if it can read it without getting confused, the cascade is coherent.
+This is the same principle as the coach's cold-read pass (*docs carry current intent, written to be read cold*), applied to the implementation layer rather than the doc-review layer. The subagent IS the future session that has to read the cascade cold, so wherever it gets confused, the cascade needs work. A clean read means it found nothing, which doesn't prove that nothing was missed.
 
-**How to brief the subagent.**
+**How to brief the subagent.** This is a search for what a change you've just made left behind. It's separate from the review of the whole design that the workflow runs when a design changes, whose reader isn't told what changed.
 
 - **Tell it what changed.** Give it a summary of the cascade: what was renamed, what was added, what was removed. The subagent needs enough context to know *what to look for* without inheriting your conversation context. Be explicit about which old-name mentions are intentional retrospective callouts (in Decisions tables, or tests checking that a retired name is no longer accepted) so it doesn't flag them.
 - **Ask it to look broadly.** Beyond the specific changes, ask it to flag *anything* that smells vestigial or inconsistent. The subagent often catches things you didn't anticipate — that's the value of a fresh context.
 - **Scope it.** Name the directories to audit and the directories to skip (e.g., generated output, historical snapshots, legacy `docs/planning/` if present).
-- **Structured report, no fixes.** Ask for findings grouped by category (rename leftovers, terminology stragglers, broken cross-references, LLD/code misalignments, spec-coverage mismatches, other) with file paths and line numbers. Do not let the subagent edit — its job is to find, yours is to triage.
+- **Structured report, no fixes.** Ask for everything it finds, briefly, grouped by category (rename leftovers, terminology stragglers, broken cross-references, LLD/code misalignments, spec-coverage mismatches, other) with file paths and line numbers. Do not let the subagent edit — its job is to find, and yours is to check what it found against the files, and show the person what needs them.
 
 **When to reach for this.**
 

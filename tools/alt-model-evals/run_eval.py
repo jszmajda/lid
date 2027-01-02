@@ -516,14 +516,24 @@ def make_scratch():
             continue
 
 
+TODAY = re.compile(r"\{\{today(?:-(\d+))?\}\}")
+
+
+# @spec ALT-EVAL-STAGE-002
+def fill_dates(text, date):
+    """`text` with each {{today}} and {{today-N}} as a date, counted back from the run date."""
+    day = datetime.date.fromisoformat(date)
+    return TODAY.sub(lambda m: (day - datetime.timedelta(days=int(m.group(1) or 0))).isoformat(), text)
+
+
 # @spec ALT-EVAL-STAGE-002, ALT-EVAL-STAGE-004
-def stage_fixture(files, project):
+def stage_fixture(files, project, date):
     project.mkdir()
     for entry in files:
         target = project / entry["path"]
         target.parent.mkdir(parents=True, exist_ok=True)
         with open(target, "wb") as f:
-            f.write(entry["content"].encode("utf-8"))
+            f.write(fill_dates(entry["content"], date).encode("utf-8"))
     git(project, "-c", "init.defaultBranch=main", "init", "-q", "--template=")
     git(project, "add", "-A")
     git(project, "commit", "-q", "--allow-empty", "--no-verify", "-m", "fixture")
@@ -877,7 +887,7 @@ def run_one(ctx, ev, n, run_dir):
     out.mkdir()
     exit_code, started, finished = None, None, None
     try:
-        fixture_sha = stage_fixture(ev.get("files", []), scratch / "project")
+        fixture_sha = stage_fixture(ev.get("files", []), scratch / "project", ctx["date"])
         stage_snapshot(ctx["snapshot"], scratch / "plugins")
         # @spec ALT-EVAL-BOX-015
         plugins_dir = str(scratch / "plugins") if ctx["bare"] else "/work/plugins"

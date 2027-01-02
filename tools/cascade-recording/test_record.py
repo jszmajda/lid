@@ -72,9 +72,9 @@ def level_two_sections(text):
     return sections
 
 
-def directives_update_lid_writes(mode, version, overlay, declined):
-    """The sections update-lid's template writes into an instruction file, filled with the project's mode and
-    version and with the template's include rules applied: the `## LID Scope` section only in Scoped mode, the
+def directives_update_lid_writes(mode, version, upkeep, overlay, declined):
+    """The sections update-lid's template writes into an instruction file, filled with the project's mode,
+    version, and upkeep setting, and with the template's include rules applied: the `## LID Scope` section only in Scoped mode, the
     overlay's navigation row only when `docs/arrows/` exists, the decline bullet only after a decline, and no
     `## LID Tooling` section for a project with no tooling to declare."""
     template = DIRECTIVES_TEMPLATE.read_text().split("\n---\n", 1)[1]
@@ -90,8 +90,10 @@ def directives_update_lid_writes(mode, version, overlay, declined):
                 line = re.sub(r"\s*\*\(.*\)\*$", "", line)
             if line.startswith("| Arrow of intent overlay |") and not overlay:
                 continue
+            if line.startswith("- Upkeep: "):
+                line = "- Upkeep: %s" % upkeep
             lines.append(line)
-        body = "\n".join(lines).replace("{Full|Scoped}", mode)
+        body = "\n".join(lines).replace("{Full|Lite|Scoped}", mode)
         body = body.replace("{linked-intent-dev plugin version}", version).replace("{Version}", version)
         sections.append((heading, body))
     return sections
@@ -151,23 +153,30 @@ class TrialProject(unittest.TestCase):
         self.assertTrue((TRIAL_APP / "CLAUDE.md").is_symlink())
         self.assertEqual(os.readlink(TRIAL_APP / "CLAUDE.md"), "AGENTS.md")
 
+    # @spec ONB-REC-048
+    def test_turns_upkeep_suggestions_off(self):
+        agents = (TRIAL_APP / "AGENTS.md").read_text()
+        self.assertRegex(agents[agents.index("## LID\n"):].split("\n\n")[0], r"(?m)^- Upkeep: off$")
+
     # @spec ONB-REC-004
     def test_carries_the_directives_update_lid_writes(self):
         """Pins the trial project's reliance on the LID directives `update-lid` writes into an instruction file
         (`update-lid` § Instruction-file anchor, § Mode interaction, § Workflow-doc vendoring and sync,
         § Arrow-maintenance coordination, § Memory→intent directive; LID-UPDATE-003, LID-UPDATE-009,
         LID-UPDATE-025, LID-UPDATE-032, LID-UPDATE-036, LID-UPDATE-047, LID-UPDATE-048, LID-UPDATE-050): the
-        trial project's AGENTS.md carries each section the skill's template writes, filled with the mode and
-        version its own `## LID` block records."""
+        trial project's AGENTS.md carries each section the skill's template writes, filled with the mode,
+        version, and upkeep setting its own `## LID` block records."""
         self.maxDiff = None
         agents = (TRIAL_APP / "AGENTS.md").read_text()
         have = level_two_sections(agents)
         lid = dict(have).get("## LID", "")
         mode = re.search(r"(?m)^- Mode: (.+)$", lid)
         version = re.search(r"(?m)^- Version: (.+)$", lid)
-        self.assertTrue(mode and version, "The trial project's AGENTS.md (cascade-recording, ONB-REC-004) records "
-                                          "no mode or version in its `## LID` block")
+        upkeep = re.search(r"(?m)^- Upkeep: (.+)$", lid)
+        self.assertTrue(mode and version and upkeep, "The trial project's AGENTS.md (cascade-recording, ONB-REC-004) records "
+                                          "no mode, version, or upkeep setting in its `## LID` block")
         expected = directives_update_lid_writes(mode.group(1).strip(), version.group(1).strip(),
+                                                upkeep.group(1).strip(),
                                                 overlay=(TRIAL_APP / "docs/arrows").exists(),
                                                 declined=bool(re.search(r"(?m)^- Workflow doc: declined", lid)))
         template_headings = {heading for heading, _ in level_two_sections(DIRECTIVES_TEMPLATE.read_text())}

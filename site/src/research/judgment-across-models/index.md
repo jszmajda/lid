@@ -15,7 +15,7 @@ depth:
   held_out: { meets: no, says: "Projects from LID's own evals" }
 ---
 
-This is a snapshot, which won't be updated, of the first 29 model configurations LID tested for capability flags, run from 10 October to 20 November 2026 (UTC). The list's current rows are in [capability-flags.md](https://github.com/jszmajda/lid/blob/main/plugins/linked-intent-dev/skills/linked-intent-dev/references/capability-flags.md). Five things limit it:
+This is a snapshot, which won't be updated, of the first 29 model configurations LID tested for capability flags, run from 10 October to 20 November 2026 (UTC). The current results are in [capability-flags.md](https://github.com/jszmajda/lid/blob/main/docs/research/capability-flags.md). Five things limit it:
 
 - **These are pilot results, and much of the method came during the runs.** One of the two judgments, the tendency category, and the line for what counts as a miss were defined after the first 13 configurations ran. Two results sit exactly on that line.
 - **Every Claude model ran in Claude Code, and every other model in opencode through OpenRouter,** so a difference between Claude and the rest may come from the harness as much as the model.

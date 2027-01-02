@@ -1,20 +1,28 @@
 ---
 name: review-depth
-description: "Experimental declared review depth for linked-intent development. Use when a LID project's instruction file declares a review depth in prose (e.g. 'Review depth - I review through LLD; below that, consolidate to one review') or the user asks to batch phase reviews, consolidate stops, or let go below a phase depth. Overlays the linked-intent-dev workflow — every phase still runs; interrupts consolidate. Never activates on its own judgment."
+description: "Experimental declared review depth for linked-intent development. Use when a LID project's instruction file declares a review depth in prose (e.g. 'Review depth - I review through LLD; below that, consolidate to one review') or the user declares one in the conversation, by that name. A request for fewer review stops, or none, that doesn't mention a review depth belongs to linked-intent-dev. Overlays the linked-intent-dev workflow — every phase still runs; interrupts consolidate. Never activates on its own judgment."
 ---
 
 # Review Depth (experiment)
 
-An experimental overlay on the `linked-intent-dev` workflow: the user declares the design phases they personally review, and whether they review the tests before code; deeper phases still run in full, but their outputs consolidate into **one review** instead of stopping per phase. Per-phase stops remain LID's default — this skill changes nothing unless the user has declared a review depth. An active declaration is the user's express authorization to suspend the per-phase stop default below the declared depth.
+An experimental overlay on the `linked-intent-dev` workflow: the user declares the design phases they personally review, and whether they review the tests before code; deeper phases still run in full, but their outputs consolidate into **one review** instead of stopping per phase. Outside Lite mode, per-phase stops remain LID's default — this skill changes nothing unless the user has declared a review depth. An active declaration is the user's express authorization to suspend the per-phase stop default below the declared depth.
 
 ## Recognizing the declaration
 
-The declaration is the **user's own prose** — in their instruction file or stated in-session. LID writes no configuration for it. Recommended shape (offer it to users who want a standing declaration):
+The declaration is the **user's own prose** — in their instruction file or stated in-session, and it calls itself a review depth. LID writes no configuration for it. A request without those words, such as "stop after the design only", belongs to the core workflow, which doesn't show the user the phases it leaves out. A review depth shows them once, together. Recommended shape (offer it to users who want a standing declaration):
 
 > Review depth: I review through LLD; below that, consolidate to one review. I don't need to see the tests before code.
 > Judgment areas: naming and API shapes; anything touching auth.
 
-The declaration has two parts. **Depth** tracks the design phases — *through HLD*, *through LLD*, *through EARS*: phases at and above X stop per-phase as usual; the design phases below consolidate. **The tests gate** is whether the user reviews the failing tests before you write code. Tests always come first, failing, before any code; the gate decides only whether the user sees them then. It is on unless the user says otherwise. With it on, the consolidated review comes at the tests gate, before code. With it off, write the failing tests, go on to code without stopping, and present the consolidated review after code, with the core workflow's coherence verification. *Through EARS* with the gate on is the ordinary per-phase workflow. If the user turns the gate off mid-change, continue from where you are. **Judgment areas** name the fork kinds the user wants routed to them immediately (see below). Judgment areas start from the kinds of judgment the core `linked-intent-dev` skill lists under *Judgment still reaches the user*: every kind the user has not let go is a judgment area, with or without a declaration. Any kind that skill's `references/capability-flags.md` flags for your model and reasoning effort is a judgment area too, even if the user let it go, unless they said otherwise knowing the flag. No declaration means no change: full per-phase stops.
+The declaration has two parts. **Depth** tracks the design phases — *through HLD*, *through LLD*, *through EARS*: phases at and above X stop per-phase as usual; the design phases below consolidate. **The tests gate** is whether the user reviews the failing tests before you write code. Tests always come first, failing, before any code; the gate decides only whether the user sees them then. It is on unless the user says otherwise. With it on, the consolidated review comes at the tests gate, before code. With it off, write the failing tests, go on to code without stopping, and present the consolidated review after code, with the core workflow's coherence verification. *Through EARS* with the gate on is the ordinary per-phase workflow. If the user turns the gate off mid-change, continue from where you are. **Judgment areas** name the fork kinds the user wants routed to them immediately (see below). Judgment areas start from the kinds of judgment the core `linked-intent-dev` skill lists under *What goes to the person*: every kind the user has not let go is a judgment area, with or without a declaration. Any kind that skill's `references/capability-flags.md` flags for your model and reasoning effort is a judgment area too, even if the user let it go, unless they said otherwise knowing the flag. No declaration means no change.
+
+## Where the phases run without stops
+
+For the phases you consolidate, this page takes the place of the workflow skill's `working-without-stops.md` on where their output is shown and on when a fork is raised.
+
+In a Lite project, take a declared depth as the user asking for the stops it names, and apply everything here, with two differences. A stop after the design shows the component's section with its specs, because the two are one text. And per-phase stops come back differently (*Fail-open* below).
+
+If the instruction file holds both a declared depth and a sentence saying that the user doesn't want review stops, show them both and ask which one holds before you start the change.
 
 ## Entering a change
 
@@ -24,7 +32,7 @@ Declare eligibility before consolidating — never decide it silently:
 
 Confirm the fork-log location as part of entry — create the file if it does not exist — so the first fork has somewhere to land before it arrives.
 
-**Fail-open.** If the work turns out to touch the HLD, restructure an LLD, or cascade across a segment boundary, revert to per-phase stops for the remainder of the change and say so.
+**Fail-open.** If the work turns out to touch the HLD, restructure an LLD, or cascade across a segment boundary, revert to per-phase stops for the remainder of the change and say so. In a Lite project, a change to the opening of `docs/design.md` counts as touching the HLD, and going from one section to another doesn't count as crossing a boundary.
 
 ## Fork protocol
 

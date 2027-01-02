@@ -826,8 +826,8 @@ class ShippedTextRelianceTest(unittest.TestCase):
         para = re.search(r"^\*\*Shipped text works in the user's project\.\*\*(.*)$", design, re.M)
         self.assertTrue(para, "the project-structure design has no *Shipped text works in the user's project* "
                         "paragraph, which %s relies on" % self.DEPENDENT)
-        listed = re.search(r"layout paths every LID project has \(([^)]*)\)", para.group(1))
-        self.assertTrue(listed, "the paragraph no longer lists the layout paths every LID project has in words "
+        listed = re.search(r"layout paths LID gives a project \(([^)]*)\)", para.group(1))
+        self.assertTrue(listed, "the paragraph no longer lists the layout paths LID gives a project in words "
                         "%s can read" % self.DEPENDENT)
         self.assertIn("applies only inside LID's own repository", para.group(1),
                       "the paragraph no longer exempts a passage that applies only inside LID's own repository, "

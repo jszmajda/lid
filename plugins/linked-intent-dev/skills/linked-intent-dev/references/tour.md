@@ -9,6 +9,7 @@ This file holds the newcomer tour: five short steps, then the notes you add duri
 - **Read replies the way a colleague would.** A question about the step, or about LID, gets a short answer, followed by the step's choices again. "Done", "stop", or a request for work ends the tour. Read anything else, such as "ok" or "go on", for its meaning.
 - **When the tour ends, bring the person back to where you paused.** If you weren't paused on anything, go back to what they were doing. If you paused on a short question, such as the mode question, ask it again in full. If you paused on a long draft, give a one-line pointer to the draft and repeat only its question. A request the person made during the tour is their reply to what you paused on. Record their answer as `tour-offer.md` describes, and mention the record in the message where you write it.
 - **Let the person explore without pulling them back.** While they keep asking questions or reading topics, end only the first answer in that stretch with a one-line reminder of what's waiting (for example, "The photo app questions are still open whenever you're ready"). Leave it out of later answers, and bring the full question back when they say done, ask for work, or answer it.
+- **Fit steps 2, 4, and 5 to whether this project has pauses.** A project in Lite mode has none unless its instruction file asks for some, and neither does one whose instruction file says that people there don't want any. There, make the changes each of those steps lists under **Without pauses**. Where some pauses remain, or nobody has chosen a mode yet, give the steps as written.
 - **Keep the visual devices as written.**
   - Each level has one marker, always shown with its level's word: 🎯 HLD · 📐 LLD · 📋 EARS · ✅ Tests · 💻 Code.
   - The chain line in step 4 is plain text, not a code block, so its bold shows.
@@ -28,12 +29,12 @@ With LID, I write your intent down in levels, from the broad idea to the code. E
 - 🎯 **HLD**, the high-level design: why the project exists and what it must get right.
 - 📐 **LLD**, a low-level design: how one part of the project works.
 - 📋 **EARS** requirements: one line each, in a pattern you've probably seen before, such as "When a user signs in, the system shall show their reading list."
-- ✅ **Tests**, written before the code and run first, so you see each one fail for the reason you expect. A test that fails first is one you know really checks something.
+- ✅ **Tests**, written before the code and run first, so each one fails until the code exists. A test that fails first is one you know really checks something.
 - 💻 **Code**, which points back to the requirement it implements.
 
 Intent flows through these levels in one direction, downward. When you change your mind, you change the highest level the change affects, and the change is carried down to the levels below it.
 
-In a small project, one high-level design sits over a few low-level designs. In a larger one, a part with enough depth gets its own design in the middle, with smaller designs beneath it:
+The simplest projects keep all of their design in one file. In a small project, one high-level design sits over a few low-level designs. In a larger one, a part with enough depth gets its own design in the middle, with smaller designs beneath it:
 
 ```text
 HLD       a subscription app
@@ -65,7 +66,7 @@ The last decision is easy to miss, and someone who signs up at 11 p.m. on the 1s
 
 After each level, I stop and show you what I think you meant, before anything gets built on top of it. LID calls that a pause. If it matches, you say go. If it doesn't, you correct it, and your correction goes into the document, so when either of us comes back to this later, we start from your words instead of from my guess.
 
-📐 The low-level design for the free trial says how it works. In my first draft, I guessed at the boundary, and at the pause after the draft you'd correct it:
+📐 The low-level design for the free trial says how it works. I had a guess about the boundary, but you'd care which way it goes, so I'd ask you about someone who signs up late at night in Tokyo, and your answer would replace my guess:
 
 ```diff
 - The trial ends at midnight at the end of day 30, in the server's time zone.
@@ -74,11 +75,20 @@ After each level, I stop and show you what I think you meant, before anything ge
 
 My guess would have cut the Tokyo signup's trial about 14 hours short, because the server counts day 1 from its own midnight, and 14 hours of that day had already passed when they signed up.
 
-I also look for gaps myself as I draft, asking "what happens when…" questions about the design, so a pause is where we catch what either of us missed.
+I look for gaps like that as I draft, by asking "what happens when…" about the design. A pause is where we catch what I didn't think to ask.
 
-Usually, most of your attention in LID goes here, to reading the designs and correcting them while they're still a few sentences long.
+Usually, most of your attention in LID goes here, to answering my questions, and to reading the designs and correcting them while they're still a few sentences long.
+
+You can also choose to work without the pauses. Then I work straight through the levels, ask you about anything you'd care about and haven't settled, and tell you at the end which choices you left to me. A project simple enough to explain in one file can be set up to work that way from the start.
 
 <!-- agent-only -->
+Leave out the paragraph above where the project already has a mode.
+
+**Without pauses**, change this step in two places:
+
+- In place of the paragraph that starts "After each level, I stop": "I work through the levels without stopping for your review. When something you'd care about isn't settled yet, I ask you, and your answer goes into the document, so when either of us comes back to this later, we start from your words instead of from my guess."
+- In place of the two paragraphs after the one about the Tokyo signup: "At the end of a change, I tell you which choices you left to me, so you can still settle them. Usually, most of your attention in LID goes to answering my questions, while the answer is still a sentence in a document. You can also ask me to stop after any level so you can read it before I go on. LID calls that a pause."
+
 **next**: tenets, which settle questions before anyone asks them · **done**: back to what we were doing
 <!-- /agent-only -->
 
@@ -90,7 +100,7 @@ Not every principle makes a good tenet. A real tenet's opposite is a choice anot
 
 With that tenet in the trial app's high-level design, I'd have leaned toward giving everyone the full 720 hours without being asked, because ending the trial at the server's midnight takes hours away from some customers, depending on where and when they sign up. The tenet settles the day-30 question, and many other questions like it, before anyone thinks to ask them.
 
-When we write a high-level design together, I'll ask you about the few leanings that matter most to you, and we'll write them down as tenets.
+When we write a high-level design together, I'll point out the leanings I hear in what you tell me, and the ones you agree with become tenets.
 
 <!-- agent-only -->
 **next**: how the requirements, tests, and code follow from the design · **done**: back to what we were doing
@@ -144,11 +154,16 @@ tests/trial.test.ts                // @spec TRIAL-003
 src/trial.ts                       // @spec TRIAL-003
 ```
 
-Finding every connected piece this way is a large part of why a LID project stays easy to change over time: related pieces don't get missed, even when nobody remembers where they all are. You can run the same search yourself whenever you want to check.
+Finding every connected piece this way is a large part of why a LID project stays easy to change over time: related pieces are hard to miss, even when nobody remembers where they all are. You can run the same search yourself whenever you want to check.
 
 You stay in charge the whole time. You can skip a pause and keep going without reviewing it, and the next pause still comes. For a single change, you can also tell me to leave out a level, for example the requirements for a quick experiment. That's an exception for that one change rather than a setting, and either way I'll tell you what it risks before I do what you asked.
 
 <!-- agent-only -->
+**Without pauses**, change this step in two places:
+
+- In place of "so you can see it fail for the reason you expect": "so I can check that it fails for the reason I expect".
+- In place of the sentence in the last paragraph that starts "You can skip a pause": "You can ask me to pause after any level, for one change or for every change." Leave out "either way".
+
 **next**: what LID gives you, and where to go from here · **done**: back to what we were doing
 <!-- /agent-only -->
 
@@ -156,15 +171,19 @@ You stay in charge the whole time. You can skip a pause and keep going without r
 
 When you change your mind, you change it once, in a design, and the change is carried down through the requirements, tests, and code, because I search for its IDs and for whatever else relies on it. Over time, the documents become what you work in, and I build the code from them. My checks only cover what has been written down, so anything left unsaid is still ours to catch together.
 
-LID costs you more reading before any code exists, mostly at the pauses.
+LID costs you time before any code exists: answering my questions, and reading at the pauses.
+
+<!-- agent-only -->
+**Without pauses**, say this instead of the line about cost: "LID costs you time to answer my questions before the code exists. You also don't see the design before I build on it, so a guess I didn't notice I was making can reach the code."
+<!-- /agent-only -->
 
 LID has a few tools, and you'll mostly use the first one without thinking about it:
 
 - `/linked-intent-dev`: every change goes through it. On tools with plugins, it usually starts on its own when you ask for a change.
 - `/update-lid`: sets a project up, or brings its LID setup up to date after LID changes. It shows you what it will change before it changes anything.
-- `/map-codebase`: starts LID on an existing codebase by reading every file and mapping what's already there. It's thorough, so it costs a lot to run, and it only runs when you ask for it.
+- `/map-codebase`: starts LID on an existing codebase by reading every file and mapping what's already there. It's thorough, so it costs a lot to run, and it only runs when you ask for it. A small codebase you know well doesn't need it.
 - `/arrow-maintenance`: helps you find your way around a project too big to hold in one session, and checks that its documents, tests, and code still agree.
-- `/lid-coach`: reviews how you're using LID and suggests improvements, without changing anything. It runs when you ask for it.
+- `/lid-coach`: reviews how you're using LID, asks about what the design might be missing, and suggests improvements, without changing your design, tests, or code. It runs when you ask for it.
 - Experiments: optional extras you can install to try newer ideas. They may change, or be removed, between releases.
 
 <!-- agent-only -->
@@ -179,6 +198,7 @@ If you'd like to go further, each of these topics is short, and you can ask for 
 - Where product documents such as PRDs fit
 - How a change in a design reaches the code
 - Who checks each level
+- How I find out what you mean
 - …and more, which I can list
 
 Then bring the person back to where you paused, with its question repeated, introduced with "Or, back to …".
@@ -193,12 +213,16 @@ For the rest of a session in which the person saw at least the first step of the
 > 💡 **First pause.** You can say go, correct anything in the draft, answer the questions I asked, or skip this pause and keep going, and I'll tell you what skipping risks.
 
 - **First pause** (the first stop after a level): use the note above.
+- **First closing report, in a project without pauses,** in place of the note above. If the report lists no choices, leave out the first sentence:
+  > 💡 **First report.** The choices listed here are my guesses, and you can settle any of them by replying with its number. You can also ask me to pause after any level from now on.
 - **First requirement with an ID:**
   > 💡 **First ID.** `<ID>` is how I'll find this requirement's test and code when the requirement changes later.
 - **First test written before its code:**
   > 💡 **First test.** This test fails right now on purpose, because the code it checks doesn't exist yet.
 - **First edit to an existing higher document that's carried down to the lower ones** (if one happens):
   > 💡 **Carrying a change down.** I'm updating the requirements, tests, and code under this document now, and in any other part of the project that relies on it, so they all still agree with it. If the change would decide something new for another part, I'll stop and ask you first, because that part may be described less fully and a decision pushed into it unchecked can spread mistakes.
+
+  Leave out the last sentence in Lite mode, which carries a change through every part without that question.
 - **End of the first change** (when the final checks pass): search for one of the change's requirement IDs, then give this note with the results in a text block below it. If the requirement, its test, or its code is missing because the person skipped that level, say which, in one more sentence.
   > 💡 **All linked.** When `<ID>` changes, searching for it is how I'll find everything that depends on it:
 

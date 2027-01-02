@@ -18,7 +18,7 @@ The alternate-model eval runner — runs LID's existing behavioral eval suites o
 - `docs/intent/alt-model-evals/alt-model-evals-specs.md` (132 specs, prefix `ALT-EVAL-*`, facets `CLI`, `KEY`, `STAGE`, `BOX`, `RUN`, `ROSTER`, `COST`, `OUT`, `API`, `REC`)
 
 ### Tests
-- `tools/alt-model-evals/test_run_eval.py` — 145 tests against a stub `docker`/`npx`/`git` (`testdata/stub_harness.py`) and a local copy of OpenRouter's model list, plus recorded opencode 1.18.32 event streams (`testdata/opencode-events-*.jsonl`). Run: `python3 tools/alt-model-evals/test_run_eval.py`.
+- `tools/alt-model-evals/test_run_eval.py` — 148 tests against a stub `docker`/`npx`/`git` (`testdata/stub_harness.py`) and a local copy of OpenRouter's model list, plus recorded opencode 1.18.32 event streams (`testdata/opencode-events-*.jsonl`). Run: `python3 tools/alt-model-evals/test_run_eval.py`.
 
 ### Code
 - `tools/alt-model-evals/run_eval.py` — the runner (stdlib Python, 3.9+)

@@ -6,10 +6,12 @@ authors:
   - family-names: Szmajda
     given-names: Jess
 abstract: >-
-  Linked-Intent Development (LID) is a structured design-before-code
-  methodology for agentic coding that keeps intent and code coherent through a
-  traceable arrow: high-level design to low-level design to EARS specifications
-  to tests to code.
+  Linked-Intent Development (LID) is a methodology, with accompanying agent
+  skills, for building software with AI coding agents so that the result matches
+  what people mean, including intent they have not stated. The agent elicits
+  that intent and records it in a layered design from which requirements, tests,
+  and code are derived, and both the design and what is built from it are
+  revised as the intent, or the understanding of it, changes.
 repository-code: "https://github.com/jszmajda/lid"
 url: "https://linked-intent.dev"
 license: MIT

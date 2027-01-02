@@ -103,7 +103,7 @@ When a study's records move, the report's `records` link is updated in the same 
 
 This segment is a content artifact, verified as the parent's other children are: by build-time checks and by review.
 
-- **Build-time checks** in `site/tests/`: the index lists every entry once, newest first; each entry has its page; each page shows its title, dates, kind, what was tested, its depth, and its records link; Evidence is shown only for an entry that meets all five parts; a superseded report links to its replacement; and each rule above fails the build on a fixture entry that breaks it.
+- **Build-time checks** in `site/tests/`: the index lists every entry once, Evidence before Leads and newest first in each group; each entry has its page; each page shows its title, dates, kind, what was tested, its depth, and its records link; Evidence is shown only for an entry that meets all five parts; a superseded report links to its replacement; and each rule above fails the build on a fixture entry that breaks it.
 - **Review:** the maintainer reviews each report before it merges, for privacy (a report quotes no material its study keeps private), for the claims rule (every number traces to the study's records), and for its depth (each part is declared as the study's records show it, against the bar above).
 - **By eye**, in both themes and at phone width: the index with its key and both groups, a report's page, its depth pills, and a wide table.
 

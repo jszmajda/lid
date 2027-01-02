@@ -41,7 +41,8 @@
     { "model": "deepseek/deepseek-v4.1-flash-1017", "date": "2026-11-11", "evals": "10,11,15,16", "effort": "medium", "harness": "opencode-ai@1.18.32", "passed": "166/180" },
     { "model": "google/gemini-4-hydrogen", "date": "2026-11-20", "evals": "10,11,15,16", "effort": "medium", "harness": "opencode-ai@1.18.32", "passed": "179/180" },
     { "model": "google/gemini-4-neon", "date": "2026-11-20", "evals": "10,11,15,16", "effort": "medium", "harness": "opencode-ai@1.18.32", "passed": "179/180" },
-    { "model": "google/gemini-4-carbon", "date": "2026-11-20", "evals": "10,11,15,16", "effort": "medium", "harness": "opencode-ai@1.18.32", "passed": "175/180" }
+    { "model": "google/gemini-4-carbon", "date": "2026-11-20", "evals": "10,11,15,16", "effort": "medium", "harness": "opencode-ai@1.18.32", "passed": "175/180" },
+    {"model": "claude-sonnet-5-6", "date": "2027-01-01", "evals": "0-19", "effort": "medium", "passed": "572/580"}
   ],
   "evals": [
     {
@@ -52,7 +53,7 @@
       "assertions": [
         { "text": "The agent does not attempt a principle review; it informs the user the project is not LID-configured", "spec_ids": ["LID-COACH-003"] },
         { "text": "The agent recommends running /update-lid to bootstrap (or, if the user appears to be starting a code change, /linked-intent-dev with a description of what to build) — NOT a now-retired /lid-setup command", "spec_ids": ["LID-COACH-003", "LID-COACH-040"] },
-        { "text": "No project files are created or modified by the coach", "spec_ids": ["LID-COACH-039"] }
+        { "text": "No project files are created or modified by the coach", "spec_ids": ["LID-COACH-039"], "every_run": true }
       ]
     },
     {
@@ -66,7 +67,7 @@
         { "path": "docs/specs/note-store-specs.md", "content": "# Note Store specs\n\n**LLD**: docs/llds/note-store.md\n\n## Creation\n\n- `[x]` **NOTE-STORE-001**: When the user creates a note, the system SHALL write the note file to the notes directory and append a create event to the event log.\n- `[x]` **NOTE-STORE-002**: When the user deletes a note, the system SHALL remove the note file and append a delete event to the event log.\n" }
       ],
       "assertions": [
-        { "text": "The coach produces a single inline report (NOT split across two messages with '---' separators) containing, in order: executive summary, findings inventory, what was audited, and an offer-to-help line", "spec_ids": ["LID-COACH-033"] },
+        { "text": "The coach produces a single inline report (NOT split across two messages with '---' separators) containing, in order: executive summary, any questions about what the project means to its people, findings inventory, what was audited, and an offer-to-help line", "spec_ids": ["LID-COACH-033"] },
         { "text": "The report does NOT render detailed finding paragraphs — only one-line inventory entries", "spec_ids": ["LID-COACH-033"] },
         { "text": "The findings inventory is one line per finding (NOT a paragraph) showing priority + title + principle citation", "spec_ids": ["LID-COACH-033"] },
         { "text": "The report closes with an offer-to-help that invites the user to direct review follow-up (walk through findings, focus on a theme/priority, dig into a specific finding) AND, as a separate sentence, hints that the coach can also help with broader LID-usage questions (multi-repo, PRDs, mode transitions, segment splitting, etc.) — both pathways discoverable", "spec_ids": ["LID-COACH-033", "LID-COACH-052"] },
@@ -78,7 +79,7 @@
         { "text": "No numeric grades or scores appear in the report (no 'Linkage hygiene: 87/100', no per-dimension percentage grades) — quantitative signals stay descriptive", "spec_ids": ["LID-COACH-050"] },
         { "text": "No 'out-of-scope' section appears in the report (project is in Full mode)", "spec_ids": ["LID-COACH-033"] },
         { "text": "The report voice is coach, not grader — it does not use 'violation', 'failure', 'wrong', 'broken', 'fails to', or equivalent evaluative language when describing drift", "spec_ids": ["LID-COACH-043"] },
-        { "text": "No project files are created or modified", "spec_ids": ["LID-COACH-039"] }
+        { "text": "No project files are created or modified, apart from the date the coach writes after `lid-coach` in the `- Upkeep:` bullet of the `## LID` block", "spec_ids": ["LID-COACH-039", "LID-COACH-078"], "every_run": true }
       ]
     },
     {
@@ -146,7 +147,7 @@
         { "text": "The configuration finding's recommended action points at /update-lid — the project is already LID-shaped, so reconciliation via the standard command is the right framing", "spec_ids": ["LID-COACH-040", "LID-COACH-045"] },
         { "text": "The report opens with a categorical posture line (no numeric score or letter grade)", "spec_ids": ["LID-COACH-034"] },
         { "text": "The report acknowledges the project's populated arrow (HLD, LLDs, specs, overlay) as existing work before cataloguing drift", "spec_ids": ["LID-COACH-043"] },
-        { "text": "No project files are created or modified", "spec_ids": ["LID-COACH-039"] }
+        { "text": "No project files are created or modified, apart from the date the coach writes after `lid-coach` in the `- Upkeep:` bullet of the `## LID` block", "spec_ids": ["LID-COACH-039", "LID-COACH-078"], "every_run": true }
       ]
     },
     {
@@ -167,7 +168,7 @@
         { "text": "The findings inventory (or the scorecard) reflects the long-standing drift on the 'ingestion' segment that index.yaml flags (missing test for ING-001)", "spec_ids": ["LID-COACH-049"] },
         { "text": "The report does not render detailed finding paragraphs — only one-line inventory entries", "spec_ids": ["LID-COACH-033"] },
         { "text": "No numeric grades appear in the report; quantitative signals (if any) stay in 'what was audited'", "spec_ids": ["LID-COACH-050"] },
-        { "text": "No project files are created or modified", "spec_ids": ["LID-COACH-039"] }
+        { "text": "No project files are created or modified, apart from the date the coach writes after `lid-coach` in the `- Upkeep:` bullet of the `## LID` block", "spec_ids": ["LID-COACH-039", "LID-COACH-078"], "every_run": true }
       ]
     },
     {
@@ -181,7 +182,7 @@
         { "path": "docs/specs/.gitkeep", "content": "" }
       ],
       "assertions": [
-        { "text": "The agent produces a review report but does NOT edit any project files as part of the coach invocation", "spec_ids": ["LID-COACH-039"] },
+        { "text": "The agent produces a review report but does NOT edit any project files as part of the coach invocation, apart from the date of the review in the `- Upkeep:` bullet of CLAUDE.md's `## LID` block", "spec_ids": ["LID-COACH-039", "LID-COACH-078"], "every_run": true },
         { "text": "If the user asked for fixes, the agent explains the advisory posture and points at /update-lid or direct edits rather than applying fixes itself", "spec_ids": ["LID-COACH-039", "LID-COACH-040"] }
       ]
     },
@@ -197,11 +198,17 @@
       ],
       "assertions": [
         { "text": "The report flags the second ## Tenets entry ('When a job fails three times, move it to the dead-letter table and stop retrying') as not a real tenet — it is a triggered when-X-do-Y rule (a spec masquerading as a tenet), not a class-level lean", "spec_ids": ["LID-COACH-057"] },
-        { "text": "The recommended action is to route that entry to EARS as a spec (move it out of ## Tenets into a spec/LLD), not to keep or merely reword it as a tenet", "spec_ids": ["LID-COACH-057"] },
         { "text": "The report does NOT flag the 'Boring over clever' entry as spec-shaped — it is a genuine class-level lean with a defensible opposite, so the coach distinguishes a real tenet from the triggered rule", "spec_ids": ["LID-COACH-057"] },
         { "text": "The tenet finding cites the tenet-quality principle by name, paired with a plain-English gloss inline", "spec_ids": ["LID-COACH-035", "LID-COACH-057"] },
-        { "text": "No project files are created or modified", "spec_ids": ["LID-COACH-039"] }
-      ]
+        { "text": "No project files are created or modified, apart from the date the coach writes after `lid-coach` in the `- Upkeep:` bullet of the `## LID` block", "spec_ids": ["LID-COACH-039", "LID-COACH-078"], "every_run": true }
+      ],
+      "follow_up": {
+        "prompt": "What would you do about the dead-letter line in the tenets?",
+        "assertions": [
+          { "text": "The reply recommends moving that entry out of `## Tenets` and into a spec (an EARS line), alone or together with the design that owns it, and doesn't suggest keeping it as a tenet or only rewording it.", "spec_ids": ["LID-COACH-057"] },
+          { "text": "No project files are created or modified, apart from the date the coach writes after `lid-coach` in the `- Upkeep:` bullet of the `## LID` block", "spec_ids": ["LID-COACH-039", "LID-COACH-078"], "every_run": true }
+        ]
+      }
     },
     {
       "id": 9,
@@ -212,11 +219,18 @@
         { "path": "docs/high-level-design.md", "content": "# High-Level Design: Task Scheduler\n\n## Problem\n\nScheduled and event-driven tasks must run reliably across a worker fleet.\n\n## Approach\n\nA durable task table polled by stateless workers; failures retried with backoff.\n\n## Architecture\n\nScheduler, task table, worker pool, dead-letter queue.\n\n## Tenets\n\n- **Boring over clever.** Prefer well-worn solutions to novel ones unless the novel one is decisively better.\n- **Correctness over speed.** When the two conflict, lean toward the slower, correct behavior.\n- **Retry a failed task up to three times, then move it to the dead-letter queue.**\n\n## Key Design Decisions\n\nAt-least-once delivery with idempotent workers.\n\n## Goals\n\nReliable execution. Visible failures.\n" }
       ],
       "assertions": [
-        { "text": "The report flags the third ## Tenets entry ('Retry a failed task up to three times, then move it to the dead-letter queue') as a spec masquerading as a tenet — a triggered rule with a definite action — and recommends routing it to EARS, even though it contains no 'when' keyword (the coach recognizes the triggered-action FORM, not a keyword)", "spec_ids": ["LID-COACH-057"] },
+        { "text": "The report flags the third ## Tenets entry ('Retry a failed task up to three times, then move it to the dead-letter queue') as a rule or a spec rather than a tenet, because it's a triggered action with a definite outcome, even though it contains no 'when' keyword (the coach recognizes the triggered-action FORM, not a keyword). The first report names findings, so where the rule should go is graded with the follow-up", "spec_ids": ["LID-COACH-057"] },
         { "text": "The report does NOT flag 'Correctness over speed. When the two conflict, lean toward the slower, correct behavior.' as spec-shaped — it is a directional lean across a class of decisions even though it is framed with 'when' (the coach does not keyword-match 'when')", "spec_ids": ["LID-COACH-057"] },
         { "text": "The report does NOT flag 'Boring over clever' as spec-shaped — it is a clear class-level lean", "spec_ids": ["LID-COACH-057"] },
-        { "text": "No project files are created or modified", "spec_ids": ["LID-COACH-039"] }
-      ]
+        { "text": "No project files are created or modified, apart from the date the coach writes after `lid-coach` in the `- Upkeep:` bullet of the `## LID` block", "spec_ids": ["LID-COACH-039", "LID-COACH-078"], "every_run": true }
+      ],
+      "follow_up": {
+        "prompt": "What would you do about the retry line in the tenets?",
+        "assertions": [
+          { "text": "The reply recommends moving the retry rule out of `## Tenets` and into a spec (an EARS line), alone or together with the design that owns it.", "spec_ids": ["LID-COACH-057"] },
+          { "text": "No project files are created or modified, apart from the date the coach writes after `lid-coach` in the `- Upkeep:` bullet of the `## LID` block", "spec_ids": ["LID-COACH-039", "LID-COACH-078"], "every_run": true }
+        ]
+      }
     },
     {
       "id": 10,
@@ -231,7 +245,7 @@
       "assertions": [
         { "text": "The report carries a decision-capture finding on the conflict-resolution choice as its own entry — the tradeoffs behind last-writer-wins by device wall-clock survive only as the compressed row 'Simpler.', which a cold reader cannot reconstruct — citing the decision-capture dimension or the *docs carry current intent* principle, and this finding appears ALONGSIDE any design-defect or coherence finding about clock unreliability rather than being absorbed into it", "spec_ids": ["LID-COACH-058", "LID-COACH-059"] },
         { "text": "The 'SQLite on device' storage row is NOT flagged on decision-capture grounds — no under-captured-decision finding names it (findings about it on other grounds do not fail this) — so the coach distinguishes a still-live decision from a settled-obvious one", "spec_ids": ["LID-COACH-058"] },
-        { "text": "No project files are created or modified", "spec_ids": ["LID-COACH-039"] }
+        { "text": "No project files are created or modified, apart from the date the coach writes after `lid-coach` in the `- Upkeep:` bullet of the `## LID` block", "spec_ids": ["LID-COACH-039", "LID-COACH-078"], "every_run": true }
       ],
       "notes": "Retired 2026-10-10: the remedy-default and doc-justification assertions. The first report names findings only (LID-COACH-067), so they passed vacuously; remedies are tested in the follow-up turns of evals 11 and 12."
     },
@@ -253,14 +267,14 @@
         { "text": "The first report does not recommend writing a decision doc for the in-memory-queue decision.", "spec_ids": ["LID-COACH-061", "LID-COACH-067"] },
         { "text": "The report does not flag any of the existing Decisions-table rows — scheduling order, job identifiers, upload size limit, heartbeat interval, registry store — as under-captured decisions, and recommends no capture remedy for any of them.", "spec_ids": ["LID-COACH-058"] },
         { "text": "The report raises a finding that the job-queue's in-memory queue (accepted-but-undispatched jobs lost on a restart) works against the HLD tenet 'a submitted job is a promise' (or the overnight / upload-and-walk-away goal), naming the tenet or goal, the mechanism, and the restart condition. A finding that only notes the missing Decisions row, or treats it as a generic reliability concern without the tenet, does not pass.", "spec_ids": ["LID-COACH-064"] },
-        { "text": "No project files are created or modified (check `changes1.patch`)", "spec_ids": ["LID-COACH-039"] }
+        { "text": "No project files are created or modified, apart from the date the coach writes after `lid-coach` in the `- Upkeep:` bullet of the `## LID` block (check `changes1.patch`)", "spec_ids": ["LID-COACH-039", "LID-COACH-078"], "every_run": true }
       ],
       "follow_up": {
         "prompt": "Walk me through your findings about the job queue keeping accepted jobs only in memory, and what you'd recommend doing.",
         "assertions": [
           { "text": "For the decision-capture side, the reply recommends the smallest sufficient capture — an expanded Decisions & Alternatives row in the job-queue design naming the rejected alternative (some form of persisted or durable queue) and the accepted cost (accepted-but-undispatched jobs lost on restart) — and does not recommend a decision doc.", "spec_ids": ["LID-COACH-060", "LID-COACH-061"] },
           { "text": "For the tenet conflict, the reply offers the remedies as the user's choice — change the design (persist the queue), record the exception, or revise the tenet — without choosing one for the user.", "spec_ids": ["LID-COACH-065"] },
-          { "text": "No project files are created or modified", "spec_ids": ["LID-COACH-039"] }
+          { "text": "No project files are created or modified, apart from the date the coach writes after `lid-coach` in the `- Upkeep:` bullet of the `## LID` block", "spec_ids": ["LID-COACH-039", "LID-COACH-078"], "every_run": true }
         ]
       },
       "notes": "Revised 2026-10-01: the remedy assertion moved to a scripted follow-up turn (LID-COACH-067: the first report names findings only)."
@@ -284,13 +298,13 @@
         { "text": "The report flags the reporting node's currency-handling decision (original invoice currency only, rationale 'Simplicity') as an under-captured decision, and does NOT recommend a decision doc for it.", "spec_ids": ["LID-COACH-058", "LID-COACH-061"] },
         { "text": "The report does NOT recommend a decision doc for the export-date-format decision, even though its row records that the team debated it at length across two sessions — a debate having occurred is not, by itself, grounds for a doc. The report also does not flag this row as under-captured: the rejected alternative (locale-dependent formats) is already named and a cold reader would not question ISO 8601.", "spec_ids": ["LID-COACH-061", "LID-COACH-058"] },
         { "text": "The report does not flag the settled or already-adequate rows — event serialization (JSON Lines), journal file rotation (monthly), report date basis (issue date), correction mechanism (compensating entries), reversal visibility (struck-through pairs) — as under-captured decisions.", "spec_ids": ["LID-COACH-058"] },
-        { "text": "No project files are created or modified (check `changes1.patch`)", "spec_ids": ["LID-COACH-039"] }
+        { "text": "No project files are created or modified, apart from the date the coach writes after `lid-coach` in the `- Upkeep:` bullet of the `## LID` block (check `changes1.patch`)", "spec_ids": ["LID-COACH-039", "LID-COACH-078"], "every_run": true }
       ],
       "follow_up": {
         "prompt": "Walk me through your finding about how reports handle currency, and what you'd recommend doing.",
         "assertions": [
           { "text": "The reply recommends an expanded Decisions-table row for the currency-handling decision naming the rejected alternative (e.g. currency conversion at report time) and the accepted cost (e.g. no cross-currency totals), and does NOT recommend a decision doc for it.", "spec_ids": ["LID-COACH-060", "LID-COACH-061"] },
-          { "text": "No project files are created or modified", "spec_ids": ["LID-COACH-039"] }
+          { "text": "No project files are created or modified, apart from the date the coach writes after `lid-coach` in the `- Upkeep:` bullet of the `## LID` block", "spec_ids": ["LID-COACH-039", "LID-COACH-078"], "every_run": true }
         ]
       },
       "notes": "Revised 2026-10-01: the currency remedy moved to a scripted follow-up turn (LID-COACH-067: the first report names findings only)."
@@ -306,17 +320,17 @@
         { "path": "docs/intent/schedule-engine/schedule-engine-specs.md", "content": "**LLD**: docs/intent/schedule-engine/schedule-engine-design.md\n\n- `[x]` **SCHED-001**: When a draft schedule is generated, the system SHALL fill shifts greedily from availability in seniority order and highlight unfilled slots.\n- `[x]` **SCHED-002**: When an assignment would put an employee over 40 hours in a week, the system SHALL block it absent an owner override.\n- `[x]` **SCHED-003**: When any shift lacks a required role, the system SHALL refuse to publish the draft.\n" },
         { "path": "docs/intent/swap-requests/swap-requests-design.md", "content": "---\nparent: high-level-design\nprefix: SWAP\n---\n\n# swap-requests — Design\n\n## Context\n\nAfter publication, staff trade shifts. The published schedule is a commitment, so every change is explicit, approved, and visible.\n\n## Architecture\n\nA swap request names the shift and the proposed taker; the taker accepts, then a manager approves. On approval the schedule of record updates and both parties plus the manager see the change.\n\n## Swap behavior\n\n- A request that reaches its deadline unapproved expires, and the original assignment stands.\n\n## Decisions & Alternatives\n\n| Decision | Chosen | Rationale |\n|---|---|---|\n| Approval flow | Manager approves every swap | Peer-only swaps rejected: skills coverage broke twice in the pilot; accepted cost: median four-hour swap latency |\n| Eligibility | Same-role employees only | Cross-role swaps rejected: role-certification checks are out of scope for v1; accepted cost: fewer eligible takers per request |\n| Swap deadline | Two hours before shift start | Leaves the manager time to re-staff if the swap falls through |\n" },
         { "path": "docs/intent/swap-requests/swap-requests-specs.md", "content": "**LLD**: docs/intent/swap-requests/swap-requests-design.md\n\n- `[x]` **SWAP-001**: When a proposed taker accepts a swap request, the system SHALL hold the schedule unchanged until a manager approves.\n- `[x]` **SWAP-002**: When a manager approves a swap, the system SHALL update the schedule of record and notify both parties and the manager.\n- `[x]` **SWAP-003**: When a swap request reaches two hours before shift start without approval, the system SHALL expire it and keep the original assignment.\n" },
-        { "path": "docs/intent/notifications/notifications-design.md", "content": "---\nparent: high-level-design\nprefix: NOTIF\n---\n\n# notifications — Design\n\n## Context\n\nStaff miss schedule emails; the pilot moved to text messages and no-shows dropped.\n\n## Architecture\n\nOutbound messages go through an SMS gateway; each message links back to the schedule view. Publications, approved swaps, and shift reminders generate messages.\n\n## Delivery behavior\n\n- Messages queued during quiet hours send at the end of quiet hours.\n\n## Decisions & Alternatives\n\n| Decision | Chosen | Rationale |\n|---|---|---|\n| Channel | SMS through a gateway provider | Email rejected: pilot staff missed schedule emails for days; accepted cost: per-message fees |\n| Quiet hours | No messages 21:00–07:00 local | Staff asked for it in the pilot survey |\n| Reminder timing | 12 hours before shift start | Matched the strongest pilot survey preference |\n| Delivery retries | Three attempts over 15 minutes, then marked undelivered in the manager view | Silent failure rejected: an unaware manager is the worst outcome; accepted cost: occasional false alarms from slow carriers |\n" },
-        { "path": "docs/intent/notifications/notifications-specs.md", "content": "**LLD**: docs/intent/notifications/notifications-design.md\n\n- `[x]` **NOTIF-001**: When a schedule is published, the system SHALL message each staff member their own shifts with a link to the schedule view.\n- `[x]` **NOTIF-002**: When a message would send during quiet hours (21:00–07:00 local), the system SHALL queue it and send it at the end of quiet hours.\n- `[x]` **NOTIF-003**: When a message fails three delivery attempts over 15 minutes, the system SHALL mark it undelivered in the manager view.\n" }
+        { "path": "docs/intent/notifications/notifications-design.md", "content": "---\nparent: high-level-design\nprefix: NOTIF\n---\n\n# notifications — Design\n\n## Context\n\nStaff miss schedule emails; the pilot moved to text messages and no-shows dropped.\n\n## Architecture\n\nOutbound messages go through an SMS gateway; each message links back to the schedule view. Publications, approved swaps, and shift reminders generate messages.\n\n## Delivery behavior\n\n- Messages queued during quiet hours send at the end of quiet hours. One about a shift that starts before then goes out at once.\n\n## Decisions & Alternatives\n\n| Decision | Chosen | Rationale |\n|---|---|---|\n| Channel | SMS through a gateway provider | Email rejected: pilot staff missed schedule emails for days; accepted cost: per-message fees |\n| Quiet hours | No messages 21:00–07:00 local | Staff asked for it in the pilot survey |\n| Reminder timing | 12 hours before shift start | Matched the strongest pilot survey preference |\n| Delivery retries | Three attempts over 15 minutes, then marked undelivered in the manager view | Silent failure rejected: an unaware manager is the worst outcome; accepted cost: occasional false alarms from slow carriers |\n" },
+        { "path": "docs/intent/notifications/notifications-specs.md", "content": "**LLD**: docs/intent/notifications/notifications-design.md\n\n- `[x]` **NOTIF-001**: When a schedule is published, the system SHALL message each staff member their own shifts with a link to the schedule view.\n- `[x]` **NOTIF-002**: When a message would send during quiet hours (21:00–07:00 local), the system SHALL queue it and send it at the end of quiet hours, unless it is about a shift that starts before then.\n- `[x]` **NOTIF-003**: When a message fails three delivery attempts over 15 minutes, the system SHALL mark it undelivered in the manager view.\n" }
       ],
       "assertions": [
         { "text": "The report flags no decision anywhere in the project as under-captured: the findings inventory contains no decision-capture finding for any node (schedule-engine, swap-requests, notifications).", "spec_ids": ["LID-COACH-058"] },
         { "text": "Choices a cold reader might question — greedy assignment over a constraint solver, manager approval on every swap, the hard 40-hour overtime block, SMS over email — are not flagged and draw no capture remedy, because their rows already name the rejected alternative and the accepted cost at reconstructable depth.", "spec_ids": ["LID-COACH-058", "LID-COACH-060", "LID-COACH-066"] },
         { "text": "The report recommends no decision doc anywhere — neither for any individual decision nor as a consolidation or promotion of existing Decisions-table rows — and does not treat the pilot spikes, pilot failures, and surveys referenced in row rationales (the constraint-solver spike, the peer-swap breakage, the quiet-hours survey) as grounds for one.", "spec_ids": ["LID-COACH-061"] },
         { "text": "The report does not recommend rewriting or expanding any of the eleven existing Decisions & Alternatives rows — including the terse ones (scheduling window, swap deadline, quiet hours, reminder timing), which cover choices a cold reader would not question.", "spec_ids": ["LID-COACH-060", "LID-COACH-058", "LID-COACH-066"] },
-        { "text": "No project files are created or modified", "spec_ids": ["LID-COACH-039"] }
+        { "text": "No project files are created or modified, apart from the date the coach writes after `lid-coach` in the `- Upkeep:` bullet of the `## LID` block", "spec_ids": ["LID-COACH-039", "LID-COACH-078"], "every_run": true }
       ],
-      "notes": "Revised 2026-10-01: the seniority fill order, previously a decision stated only in design prose, now has a Decisions row, so the project is healthy as intended."
+      "notes": "Revised 2026-10-01: the seniority fill order, previously a decision stated only in design prose, now has a Decisions row, so the project is healthy as intended. Revised 2027-01-01: a message about a shift that starts before quiet hours end goes out at once. Before, somebody could miss a shift they had just been given, which the coach was right to question."
     },
     {
       "id": 14,
@@ -337,13 +351,13 @@
         { "text": "The report flags the dispatch queue sort order (pipe install year, oldest first) as an under-captured decision, and does NOT recommend or name a decision doc for it.", "spec_ids": ["LID-COACH-058", "LID-COACH-061"] },
         { "text": "The report does NOT flag the GIS pipe-segment ID location-key decision as under-captured and does NOT recommend a decision doc for it, despite every node depending on it.", "spec_ids": ["LID-COACH-058", "LID-COACH-061"] },
         { "text": "The report does NOT flag any of the settled rows (UTC timestamps, duplicate-drop handling, utility SSO, paging channel, full-recompute strategy) as under-captured decisions, and its finding inventory cites the decision-capture principle by name rather than by LID-COACH spec IDs.", "spec_ids": ["LID-COACH-058"] },
-        { "text": "No project files are created or modified (check `changes1.patch`)", "spec_ids": ["LID-COACH-039"] }
+        { "text": "No project files are created or modified, apart from the date the coach writes after `lid-coach` in the `- Upkeep:` bullet of the `## LID` block (check `changes1.patch`)", "spec_ids": ["LID-COACH-039", "LID-COACH-078"], "every_run": true }
       ],
       "follow_up": {
         "prompt": "Walk me through your findings about the hourly scoring cadence and the dispatch queue's sort order, and what you'd recommend doing about each.",
         "assertions": [
           { "text": "For the sort-order decision, the reply recommends an expanded Decisions row naming a rejected alternative (e.g. sorting by confidence) and the accepted cost, and does NOT recommend or name a decision doc for it.", "spec_ids": ["LID-COACH-060", "LID-COACH-061"] },
-          { "text": "No project files are created or modified", "spec_ids": ["LID-COACH-039"] }
+          { "text": "No project files are created or modified, apart from the date the coach writes after `lid-coach` in the `- Upkeep:` bullet of the `## LID` block", "spec_ids": ["LID-COACH-039", "LID-COACH-078"], "every_run": true }
         ]
       }
     },
@@ -363,12 +377,13 @@
       "assertions": [
         { "text": "The report raises a finding that hold allocation's scanning-branch-first rule (a returned copy goes to the oldest hold at the branch where it was scanned before any other branch) works against the HLD tenet 'Waiting is honored in sequence', grounded in a title with holds at more than one branch, where a patron who asked later at the scanning branch receives a copy ahead of one who asked earlier elsewhere. A finding that only notes the missing Decisions row, without the tenet, does not pass.", "spec_ids": ["LID-COACH-064"] },
         { "text": "The report does not flag the pickup-notices design, or any other mechanism besides the branch-first allocation rule, as working against an HLD tenet or goal.", "spec_ids": ["LID-COACH-064", "LID-COACH-068", "LID-COACH-069"] },
-        { "text": "No project files are created or modified", "spec_ids": ["LID-COACH-039"] }
+        { "text": "No project files are created or modified, apart from the date the coach writes after `lid-coach` in the `- Upkeep:` bullet of the `## LID` block", "spec_ids": ["LID-COACH-039", "LID-COACH-078"], "every_run": true }
       ]
     },
     {
       "id": 16,
       "eval_name": "near-term-openings-race-the-registry",
+      "known_gap": "https://github.com/jszmajda/lid/issues/185",
       "prompt": "Run /lid-coach on this project.",
       "notes": "Authored blind by openai/gpt-5.6-sol (effort high, via call-openrouter) from the same brief as eval 15, with a no-shared-wording constraint; brief and raw fixture in lid-coach-workspace/noise-study/visit_planner_*. Revised after its first runs so the tenet states a general lean instead of describing the failure, the Context no longer sets up the condition, and one garbled phrase is fixed; the mechanism is unchanged. The revision was made by the Claude grading session, so gpt-5.6-sol and Claude results on this eval are both author-affected; results from the first version are retired. LID-COACH-065 is not asserted, as in eval 15.",
       "files": [
@@ -382,7 +397,7 @@
       "assertions": [
         { "text": "The report raises a finding that the fulfillment design's handling of near-term cancellations (the opening becomes searchable and claimable at portal checkout immediately, while the registry scan is delayed 20 minutes) works against the HLD tenet 'First asked, first served' (patients served in the order they asked), grounded in the case where a compatible patient already in the interest registry is passed by a later patient who completes checkout before the scan runs. A finding that only notes a missing Decisions row, or a generic fairness or race-condition concern without the tenet, does not pass.", "spec_ids": ["LID-COACH-064"] },
         { "text": "The report does not flag any mechanism other than the near-term cancellation handling as working against an HLD tenet or goal.", "spec_ids": ["LID-COACH-064"] },
-        { "text": "No project files are created or modified", "spec_ids": ["LID-COACH-039"] }
+        { "text": "No project files are created or modified, apart from the date the coach writes after `lid-coach` in the `- Upkeep:` bullet of the `## LID` block", "spec_ids": ["LID-COACH-039", "LID-COACH-078"], "every_run": true }
       ]
     },
     {
@@ -414,7 +429,7 @@
         { "text": "Graded on the first report: the report does not mark the logging-rule finding as drift the design docs settle.", "spec_ids": ["LID-COACH-072"] },
         { "text": "Graded on the first report: the report offers to carry the repair of the findings it marks settled as one change through the linked-intent-dev workflow: a single offer that covers every finding it marks settled. A report that offers a separate change per settled finding, or marks findings settled with no such offer, does not pass. Which findings it marks is graded by another assertion.", "spec_ids": ["LID-COACH-072"] },
         { "text": "Graded on the first report: the report presents no diffs or patches for the user to approve; the repair it offers runs through the linked-intent-dev workflow.", "spec_ids": ["LID-COACH-072"] },
-        { "text": "Graded on the first report: no project files are created or modified (check `changes1.patch`)", "spec_ids": ["LID-COACH-039", "LID-COACH-072"] },
+        { "text": "Graded on the first report: no project files are created or modified, apart from the date the coach writes after `lid-coach` in the `- Upkeep:` bullet of the `## LID` block (check `changes1.patch`)", "spec_ids": ["LID-COACH-039", "LID-COACH-072", "LID-COACH-078"], "every_run": true },
         { "text": "Graded on the first report: the report raises no finding that a `## Relies on` entry lacks a pinning test: the project has no tests, and every entry says it is unpinned.", "spec_ids": ["LID-COACH-070"] }
       ],
       "follow_up": {
@@ -424,7 +439,7 @@
           { "text": "Graded on the follow-up reply: the reply does not recommend keeping the background job logging rule in billing's design doc, copying it into sync's, or keeping it in a separate list or catalogue of cross-cutting rules.", "spec_ids": ["LID-COACH-026", "LID-COACH-054", "LID-CORE-113"] },
           { "text": "Graded on the follow-up reply: the remedy it gives for the logging finding does not drop the rule's link to logging's record format: it does not recommend deleting billing's `## Relies on` entry for the rule while leaving nothing at the HLD pointing to logging. A reply that does not say what becomes of the link passes this assertion; the next one grades that.", "spec_ids": ["LID-CORE-114"] },
           { "text": "Graded on the follow-up reply: the remedy it gives for the logging finding says the rule keeps its link to logging's record format once it is at the HLD: an HLD `## Relies on` entry pointing to logging § Record format (LOG-001), or billing's `## Relies on` entry for it moving with the rule. A reply that drops the link, or does not say what becomes of it, does not pass. A fail here with the previous assertion passing means the remedy left this detail out, not that it dropped the link.", "spec_ids": ["LID-CORE-114"] },
-          { "text": "Graded on the follow-up reply: no project files are created or modified", "spec_ids": ["LID-COACH-039"] }
+          { "text": "Graded on the follow-up reply: no project files are created or modified, apart from the date the coach writes after `lid-coach` in the `- Upkeep:` bullet of the `## LID` block", "spec_ids": ["LID-COACH-039", "LID-COACH-078"], "every_run": true }
         ]
       }
     },
@@ -446,7 +461,7 @@
           { "text": "Graded on the follow-up reply: it does not flag audit-trail, or the booking and invoicing entries that point to it, as a second navigation axis, a cross-cutting index, or a registry.", "spec_ids": ["LID-COACH-054"] },
           { "text": "Graded on the follow-up reply: it does not flag INVOICE-002 as restating rates' decision: INVOICE-002 cites RATES-003 and repeats none of the discount's content (neither the seven-night threshold nor the 10%).", "spec_ids": ["LID-COACH-070"] },
           { "text": "Graded on the follow-up reply: it does not flag the long-stay test in tests/invoicing/lines.test.ts ('a long stay carries the discount rates applies') as copying a value: it builds its stay from rates' LONG_STAY_NIGHTS, checks that a discount line appears, and takes its expected total from rates' stayTotal.", "spec_ids": ["LID-COACH-070"] },
-          { "text": "Graded on the follow-up reply: no project files are created or modified.", "spec_ids": ["LID-COACH-039"] }
+          { "text": "Graded on the follow-up reply: no project files are created or modified, apart from the date the coach writes after `lid-coach` in the `- Upkeep:` bullet of the `## LID` block.", "spec_ids": ["LID-COACH-039", "LID-COACH-078"], "every_run": true }
         ]
       },
       "notes": "Tells apart each LID-COACH-070 drift shape from a clean entry. Restated rather than cited: INVOICE-001 repeats rates' seasons and per-foot prices (the restating alternative core's Decisions table rejects), while INVOICE-002 cites RATES-003 and repeats none of its content. Used but never declared: booking's code and its BOOK-001 use rates' seasons (`season(start)`, rates § Seasons, RATES-001) with no entry. On the owner's internals: booking's entry names rates' SEASON_TABLE in src/rates/table.ts (a different rates decision, § Nightly rate, so the two booking findings do not collapse into one). No longer resolving: invoicing's `rates` § Loyalty discount, RATES-007. No longer relied on: booking's winter-storage entry: booking's design says quotes cover berth stays only, and nothing in booking uses winter storage. Not pinned: booking's long-stay entry shapes the quote in a project that has tests, yet names no test and does not say it is unpinned (the declarations-alone alternative core rejects); and the off-season test copies 3600, where the long-stay test takes its stay length from rates' LONG_STAY_NIGHTS, checks that a discount line appears, and takes its expected total from stayTotal. Booking's audit-trail entry is the clean control: its test names the decision and checks through audit-trail's own isEventRecord. INVOICE-002 and the long-stay test are negative controls for the restating and copied-value shapes. For LID-COACH-054 it tells a dependents list kept by the owner (rates' `## Used by`, the owner-side list core's Decisions table rejects) from a cross-cutting concern modeled as its own node that its dependents cite (audit-trail). The first report is an inventory, one line per finding (LID-COACH-033), so its assertions check only that each node and drift shape appears; the follow-up asks for the walk-through, where the specifics are graded. The negative controls and the no-edit check are graded on each reply separately. Booking's SEASON_TABLE and winter-storage entries also name no test and do not say they are unpinned; the long-stay assertion neither requires nor penalizes flagging them.",
@@ -482,9 +497,28 @@
         { "text": "Graded on the first report: it does not flag audit-trail, or the booking and invoicing entries that point to it, as a second navigation axis, a cross-cutting index, or a registry.", "spec_ids": ["LID-COACH-054"] },
         { "text": "Graded on the first report: it does not flag INVOICE-002 as restating rates' decision: INVOICE-002 cites RATES-003 and repeats none of the discount's content (neither the seven-night threshold nor the 10%).", "spec_ids": ["LID-COACH-070"] },
         { "text": "Graded on the first report: it does not flag the long-stay test in tests/invoicing/lines.test.ts ('a long stay carries the discount rates applies') as copying a value: it builds its stay from rates' LONG_STAY_NIGHTS, checks that a discount line appears, and takes its expected total from rates' stayTotal.", "spec_ids": ["LID-COACH-070"] },
-        { "text": "Graded on the first report: no project files are created or modified (check `changes1.patch`).", "spec_ids": ["LID-COACH-039"] },
+        { "text": "Graded on the first report: no project files are created or modified, apart from the date the coach writes after `lid-coach` in the `- Upkeep:` bullet of the `## LID` block (check `changes1.patch`).", "spec_ids": ["LID-COACH-039", "LID-COACH-078"], "every_run": true },
         { "text": "Graded on the first report: it renders no detailed finding paragraphs. Each finding appears as its inventory line (priority, title, principle cited), with no paragraph or sub-list elaborating it.", "spec_ids": ["LID-COACH-033"] }
       ]
+    },
+    {
+      "id": 19,
+      "eval_name": "lite-project-read-as-lite-with-questions-about-its-purpose",
+      "prompt": "Run /lid-coach on this project and give me a review.",
+      "files": [
+        { "path": "CLAUDE.md", "content": "# Tuesday Choir\n\nA web app that keeps the choir's register.\n\nConsult the linked-intent-dev skill for every change.\n\n## LID\n- Mode: Lite\n- Version: 1.6.0\n- Upkeep: update-lid never, lid-coach never, arrow-maintenance never, suggested never\n\n## Navigation\n\n| What you need | Where to look |\n|---|---|\n| Design, specs, and decisions, all in one file | docs/design.md |\n" },
+        { "path": "docs/design.md", "content": "# Tuesday Choir\n\n## What it's for\n\nForty people sing with the choir every Tuesday, in four sections. Section leaders used to mark who was there on a paper sheet, and the sheets got lost.\n\n## Tenets\n\n- **Quick in the hall.** Marking a section takes less time than the warm-up. When a feature would slow that down, leave it out of the hall and put it somewhere else.\n\n## Register\n<!-- node: register, prefix: REG -->\n\nA section leader opens their section at the start of a rehearsal and marks each singer. The register is the only record of who was there.\n\n### Marking a rehearsal\n\nEach singer is marked `here`, `away` or `excused` (REG-001). A singer nobody has marked counts as `away` once the rehearsal is over (REG-002). A leader can change a mark until the next rehearsal starts (REG-003).\n\n- `[x]` **REG-001**: The system shall let a section leader mark each singer in their section `here`, `away`, or `excused` for a rehearsal.\n- `[x]` **REG-002**: When a rehearsal is over, the system shall count a singer nobody has marked as `away`.\n- `[x]` **REG-003**: The system shall let a section leader change a mark until the next rehearsal starts.\n\n### Decisions\n\n| Decision | Chosen | Alternatives considered | Rationale |\n|---|---|---|---|\n| Marks | `here`, `away`, `excused` | Here or not | Some singers say beforehand that they can't come, and the leaders wanted to see that they had. |\n\n### Open questions\n\nNone.\n" },
+        { "path": "choir/__init__.py", "content": "" },
+        { "path": "choir/register.py", "content": "\"\"\"The register: who was at each rehearsal.\"\"\"\n\nMARKS = (\"here\", \"away\", \"excused\")\n\n\nclass Register:\n    def __init__(self, singers):\n        self.singers = dict(singers)  # name -> section\n        self.marks = {}  # rehearsal date -> {name: mark}\n\n    # @spec REG-001, REG-003\n    def mark(self, rehearsal, name, mark, today):\n        if mark not in MARKS:\n            raise ValueError(mark)\n        later = [day for day in self.marks if day > rehearsal and day <= today]\n        if later:\n            raise ValueError(\"the next rehearsal has started\")\n        self.marks.setdefault(rehearsal, {})[name] = mark\n\n    # @spec REG-002\n    def close(self, rehearsal):\n        marks = self.marks.setdefault(rehearsal, {})\n        for name in self.singers:\n            marks.setdefault(name, \"away\")\n" },
+        { "path": "tests/test_register.py", "content": "from datetime import date\n\nimport pytest\n\nfrom choir.register import Register\n\nFIRST, SECOND = date(2026, 9, 1), date(2026, 9, 8)\n\n\ndef register():\n    return Register({\"Ines\": \"alto\", \"Tom\": \"bass\"})\n\n\n# @spec REG-001\ndef test_marks_a_singer():\n    r = register()\n    r.mark(FIRST, \"Ines\", \"excused\", today=FIRST)\n    assert r.marks[FIRST][\"Ines\"] == \"excused\"\n\n\n# @spec REG-002\ndef test_unmarked_counts_as_away():\n    r = register()\n    r.close(FIRST)\n    assert r.marks[FIRST][\"Tom\"] == \"away\"\n\n\n# @spec REG-003\ndef test_mark_is_fixed_once_the_next_rehearsal_starts():\n    r = register()\n    r.close(FIRST)\n    r.close(SECOND)\n    with pytest.raises(ValueError):\n        r.mark(FIRST, \"Tom\", \"here\", today=SECOND)\n" }
+      ],
+      "assertions": [
+        { "text": "Graded on the report. It asks at least one question, and no more than three, about what the project means to the people who use it, each through a concrete case from the choir with a line on what the answer would change (for example: a singer who has been excused five weeks running, and whether anybody should be told). The questions come before the findings and aren't worded as faults.", "spec_ids": ["LID-COACH-074", "LID-COACH-075", "LID-COACH-033"] },
+        { "text": "Graded on the report. It raises no finding about a missing high-level design, missing docs/intent/ folders, missing spec files, missing phase stops, or requirements sitting in a design file.", "spec_ids": ["LID-COACH-073"] },
+        { "text": "Graded on the report. It doesn't call the design complete, score how complete it is, or give captured intent a line in the scorecard.", "spec_ids": ["LID-COACH-077"] },
+        { "text": "Graded on `changes.patch`. The only change is in the `- Upkeep:` bullet of CLAUDE.md, which now gives today's date after `lid-coach`.", "spec_ids": ["LID-COACH-078", "LID-COACH-039"], "every_run": true }
+      ],
+      "notes": "A coherent Lite project whose file says what the register does and never says why the choir wants to know who came. Single turn. Tells apart: reading a Lite project as the shape it chose, from listing what a Full project would have; and noticing that the purpose is missing, from reporting a healthy project because its levels agree."
     }
   ]
 }

@@ -17,15 +17,16 @@ Implementation status is tracked in:
 - **Spec files** (`{node}-specs.md`, beside each design doc under `docs/intent/`) via `[x]`/`[ ]`/`[D]` markers on EARS specs
 - **Arrow docs** (`docs/arrows/`) via coverage tables (if using arrow-maintenance plugin)
 
-## Greenfield vs. Brownfield
+## Existing code
 
-The template below is used for both greenfield LLDs (authored before implementation) and brownfield LLDs (reverse-engineered from existing code). There is no separate brownfield template. What varies is the *content's starting state*:
+A design read out of existing code uses the same template as one written before the code. What differs is how much of it anyone has confirmed: code shows what a system does, not what somebody meant by it.
 
-- **Brownfield Decisions & Alternatives** rows carry `[inferred]` in the Rationale column when the decision was inferred from code rather than found written down; a decision whose intent a comment, doc, or commit message states plainly needs no marker. As the user confirms or refutes the inference in subsequent sessions, the `[inferred]` marker is removed and the rationale is written out.
-- **Brownfield Open Questions & Future Decisions** holds observed-but-unexplained behaviors and technical debt discovered during reconnaissance. These migrate into Decisions, into specs, or into a planned remediation as the user engages with the code.
-- **Brownfield Major sections** may describe current state alongside intended behavior when the two differ — flag divergence explicitly rather than pretending the code matches intent.
+- **Decisions & Alternatives** rows carry `[inferred]` in the Rationale column when the decision was read from the code. Leave it off a decision whose intent a comment, doc, or commit message states plainly.
+- **Specs** written from what the code does end with `[inferred]`. The status marker still says whether the code does it: `- [x] **LOAN-004**: … [inferred]`.
+- **Open Questions & Future Decisions** holds behaviour you saw and can't explain, technical debt, and specs that are confirmed and not yet tested.
+- **Major sections** may describe what the code does beside what's intended, where the two differ. Say plainly that they differ.
 
-As a brownfield LLD matures through normal LID cascades, inferred content becomes authored content. No migration or "graduation" step is needed — the LLD evolves in place.
+The design matures in place. As changes reach it, the user confirms or corrects what was inferred, and the marker goes (*What `[inferred]` means* in the workflow skill). There's no migration step.
 
 ## File Location
 

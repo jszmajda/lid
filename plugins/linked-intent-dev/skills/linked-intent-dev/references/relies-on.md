@@ -33,6 +33,7 @@ Each entry holds:
 - **A decision no spec carries out.** When an entry relies on a decision of a node with nodes beneath it, and no descendant's spec carries the decision out, the decision is not yet realized. Bring it to the user, proposing the descendant whose specs should carry it out, or a move of the decision down to that descendant. Until the decision is realized, the relying node's entry names the owner and the heading and says plainly that it awaits that answer, so an audit can name the decision as unrealized; once realized, the entry cites the new spec.
 - **In requirements.** Where reliance shapes one of the node's requirements, and it does not reach the node through a rule an ancestor states, the spec line cites the owner's spec ID, or the owner's heading where the decision has no ID, rather than repeating the decision's content. A line that cites the decision and also repeats a value, threshold, or condition it sets still restates it. A rule an ancestor states is cited the same way (*Rules that bind many nodes*).
 - **Citing does not change segments.** A citation made as reliance leaves the citing doc in its own segment. Segment membership follows a spec's own ID prefix and the `@spec` annotations on tests and code, never a citation.
+- **In Lite mode** the whole design is one file, so a component cites the spec ID of the decision it relies on where it relies on it, and has no `## Relies on` section. Everything else on this page applies to that citation as it does to an entry: the test that pins the reliance names the decision, and where no test can reach it, "(unpinned)" follows the citation.
 - **Entries stay true.** Every entry points to an existing heading or spec ID, and the node still relies on what it points to. Whenever you revise a design doc, check its own entries this way, in the phase where you revise it. When an entry's pointer no longer resolves, repair it to where the decision now lives rather than drop it: the reliance may still be real. Where the decision now reaches the node from an ancestor, move the entry to the node's References section. Where the decision no longer exists anywhere, bring the entry to the user. Remove an entry only when the node no longer relies on the decision.
 - **Declaring is part of the cascade.** When a change's cascade finds reliance in another segment that no entry declares, write the entry into that segment's design doc as part of the change. It needs no ruling of its own.
 
@@ -92,7 +93,7 @@ In a project without code or spec files, search what the project has. You may le
 
 At the Phase 2 stop, list every node outside the segments the change itself sets out to alter that relies on a decision the change alters, declared or found, each with how it adjusts to stay true to what it relies on.
 
-- **Non-leaf docs count as outside.** A hit in the HLD or a sub-HLD counts as outside the change's segments. A change that starts in such a doc follows *HLD-originating cascade* in the workflow skill.
+- **Non-leaf docs count as outside.** A hit in the HLD or a sub-HLD counts as outside the change's segments. A change that starts in such a doc goes through each leaf beneath it (*Cascade* in the workflow skill).
 - **Checked and unaffected.** List the hits you checked and found unaffected (a screen that shows a value whose meaning the change leaves alone) as checked, in one line per node, however many hits that node holds.
 - **Phase 4 checks the list.** The edge audit checks each listed adjustment against the drafted specs, and brings to the user any dependent whose adjustment is unclear.
 - **The list grows when the change does.** When a later phase alters a decision the list did not cover (a code edit in Phase 6 that changes a format, say), or a dependent's adjustment alters a decision a further node relies on, search again, extend the list, and show the extension at that phase's stop before going on.
@@ -101,13 +102,13 @@ At the Phase 2 stop, list every node outside the segments the change itself sets
 
 Most dependents need no ruling. Carry the change through each listed dependent's design doc, specs, tests, and code at the same phases as the change's own levels, so that each stop shows the dependents' edits at that level, without asking the user whether to propagate it. Declare reliance you found undeclared, and pin it where pinning applies. A dependent left out of step breaks the tree, so asking whether to carry the change only invites leaving the dependent behind.
 
-Three kinds go to the user, at the stop where you find them:
+Three kinds go to the user. Ask about the first as soon as you find it, and bring the other two at that phase's stop. Where there's no stop, the other two go with another question or in the closing report, since the change can be built without them.
 
 - **How a dependent should adjust is unclear.** The change splits a meaning the dependent relied on, so that two things it treated as one now differ, or the new decision leaves it more than one sensible way to follow. This is a spec fork: bring how the dependent adjusts to the user, and do not adjust that dependent's specs, tests, or code until they rule. Declaring its reliance is not an adjustment.
 - **Reliance on something the owner never stated.** Code that relies on a decision the change alters, or whose reliance you are declaring, depends on something the owning node never stated. Bring it to the user with two remedies to choose between: the owner states it as a decision, or the dependent stops depending on it.
 - **A file no node claims** (unannotated code, configuration) relies on a decision the change alters. Show the user its location and ask which node it belongs to.
 
-A change that would push a new decision, term, or obligation into another segment's own intent is not a dependent keeping in step: it pauses for the user (*Cascade discipline* in the workflow skill).
+A change that would push a new decision, term, or obligation into another segment's own intent is not a dependent keeping in step: it pauses for the user before that segment's docs are touched, except in Lite mode (*Cascade* in the workflow skill).
 
 The change is complete when every listed dependent has been adjusted, or the user has ruled on how it adjusts, and the whole project's tests pass, not only the changed segment's: a test that pins reliance sits in the dependent's segment, where a run scoped to the change never reaches it. A user who wants to stop short is overriding a phase requirement: warn, then honour it.
 
@@ -115,7 +116,7 @@ The change is complete when every listed dependent has been adjusted, or the use
 
 Dividing a design into nodes produces nodes that rely on each other. A dependency between nodes is, on its own, no reason to merge or restructure them. The signal that a boundary needs review is repeated co-change of a pair of segments.
 
-**When to check.** When completing a change that touched two or three segments, check each pair of them for repeated co-change: of the five most recent changes that touched either segment of the pair, at least three touched both.
+**When to check.** Except in Lite mode, when completing a change that touched two or three segments, check each pair of them for repeated co-change: of the five most recent changes that touched either segment of the pair, at least three touched both.
 
 **How to count.** Work the count out from version-control history and the spec prefixes.
 
@@ -123,7 +124,7 @@ Dividing a design into nodes produces nodes that rely on each other. A dependenc
 - A change touches a segment when it alters the segment's design doc or spec file, or a file carrying one of its `@spec` annotations. A change whose only edit to a segment is a `## Relies on` entry in its design doc does not touch that segment.
 - A change that touches two or three segments counts for each pair among them. Leave out a change that touches four or more (a release, a restructuring, a sweeping rename) as if it were not a change: it says nothing about any one boundary.
 
-Skip the check when the project has no version control, or when fewer than five changes, counted together, have touched the pair's two segments since either segment's boundary last moved.
+Skip the check when the project has no version control, or when fewer than five changes, counted together, have touched the pair's two segments since either segment's boundary last moved. A move from Lite to Full moves every boundary.
 
 **When the signal fires,** raise it once in the change, with:
 

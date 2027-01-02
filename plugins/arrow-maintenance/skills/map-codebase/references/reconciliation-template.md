@@ -4,7 +4,7 @@ Format for presenting candidate clusterings to the user in Phase 2 (lens selecti
 
 ## Phase 2 — Lens selection (3–5 clusterings)
 
-Present each candidate as a section. Keep each under ~200 words so the user can compare side-by-side.
+Start with the one question about what the project is for, when there is one to ask (`SKILL.md` Phase 2). Then present each candidate as a section. Keep each under ~200 words so the user can compare side-by-side.
 
 ```markdown
 ## Clustering A: {lens name}

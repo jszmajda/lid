@@ -40,7 +40,7 @@ Copy this template into your project's `docs/arrows/README.md` when the overlay 
 | UNMAPPED | Not yet explored |
 | MAPPED | Structure known, specs not verified against code |
 | AUDITED | Specs verified — implementation status understood |
-| OK | Fully coherent — all specs implemented |
+| OK | No known drift, and all specs implemented |
 | PARTIAL | Some specs missing or partial |
 | BROKEN | Code and docs have diverged significantly |
 | STALE | Docs exist but outdated |
@@ -109,7 +109,7 @@ Moving a node to a new parent changes the tree path, so it rewrites the moved su
 A reference Node implementation lives at `plugins/arrow-maintenance/skills/arrow-maintenance/references/coherence-check.mjs`. To use it in a project:
 
 1. Copy the script to a location of your choice (e.g., `bin/coherence-check.mjs`, `scripts/check-coherence.py`, or wherever fits your project's conventions).
-2. Declare the path in `CLAUDE.md` under `## LID Tooling`:
+2. Declare the path in the project's instruction file (`AGENTS.md` or `CLAUDE.md`) under `## LID Tooling`:
 
    ```markdown
    ## LID Tooling
@@ -119,4 +119,4 @@ A reference Node implementation lives at `plugins/arrow-maintenance/skills/arrow
 
 3. The `arrow-maintenance` skill reads the declaration during audit and invokes the declared script. Without a declaration (or with a declared path that does not resolve), the skill falls back to in-prompt audit.
 
-Equivalent scripts in Python, bash, Ruby, Go, or any other language work identically — the script is an opt-in performance accelerator, not a dependency. The skill treats the declaration as authoritative for the deterministic checks (reference coherence, orphan and reverse-orphan detection, coverage counts).
+Equivalent scripts in Python, bash, Ruby, Go, or any other language work identically — the script is an opt-in performance accelerator, not a dependency. The skill treats the script's output as authoritative for the deterministic checks it performs (such as reference coherence, reverse orphans, specs no test cites, and counts), and performs the rest itself.

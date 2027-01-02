@@ -4,7 +4,7 @@ LID is a methodology, not a tool. It works with any agentic coding system that c
 
 Two concepts to keep straight:
 
-- **Your LID project** — the codebase you're building. Its `docs/` tree holds your HLDs, LLDs, and EARS specs. Its root has an `AGENTS.md` file that describes the workflow.
+- **Your LID project** — the codebase you're building. Its `docs/` tree holds your HLDs, LLDs, and EARS specs, all in one file where the project is in Lite mode. Its root has an `AGENTS.md` file that describes the workflow.
 - **This repository** — distributes the methodology and the Claude Code plugins. You don't add tool adapters *here*; you add them *in your own project*.
 
 The workflow is identical across tools (`HLD → LLDs → EARS → Tests → Code`). What differs is *how* the agent is reminded to follow it on each turn.
@@ -14,9 +14,23 @@ The workflow is identical across tools (`HLD → LLDs → EARS → Tests → Cod
 Every tool below assumes your project has:
 
 1. An `AGENTS.md` at the root that describes the LID workflow for your project.
-2. A `docs/` tree with `high-level-design.md` and `intent/`.
+2. A `docs/` tree with `high-level-design.md` and `intent/` or, in Lite mode, one file, `docs/design.md`.
 
 Claude Code users get both for free: `/linked-intent-dev` (the workflow skill) bootstraps them as part of Phase 1 on a fresh project — invoke it with a description of what you want to build. Non-Claude-Code users can start from the [instruction-file template](../plugins/linked-intent-dev/skills/update-lid/references/agents-md-template.md) (fill in the `## LID` block and the version in the workflow-doc URL, and drop the sections its header marks as conditional) plus a `docs/` layout like this repo's — your agent then offers the workflow doc on first use, per the note in the next section — or run Claude Code once just to scaffold; the artifacts themselves are tool-agnostic.
+
+**Choose a mode.** It's the `- Mode:` line of the `## LID` block:
+
+- **Full** (default) suits a whole project whose ideas need room.
+- **Lite** suits a whole project that's simple to explain, however many rules it has. Its design stays in `docs/design.md`, and its phases run without review stops. The cost is that the agent can miss a choice you would have caught by reading the design before anything was built on it. To set it up by hand, use the Lite version of the instruction file that the template's header describes, and the file layout in [`lite-mode.md`](../plugins/linked-intent-dev/skills/linked-intent-dev/references/lite-mode.md).
+- **Scoped** suits one bounded piece of a larger project. A `## LID Scope` section lists the paths.
+
+The [HLD](high-level-design.md#adoption-modes) has more on choosing.
+
+**Start with what the project is for.** Write down, or tell your agent, whom it serves, and what a good result and a bad one would look like. Code can't show an agent any of that. Where you haven't worked something out, write "not yet specified", so that the agent asks you instead of guessing.
+
+**Choose whether to have review stops.** Outside Lite mode, the workflow stops after each phase for you to look at the result. If you'd rather it didn't, say so in `AGENTS.md`, in a sentence such as "Don't stop between phases. I read the finished change." The sentence holds for everyone who works in the project. Every phase still runs, and the agent still stops to ask about anything you'd care about that nothing written settles. The cost is that the agent can miss a choice you would have caught by reading the design before anything was built on it.
+
+**In a Lite project, change the paths in the adapter files below.** Where one gives `docs/high-level-design.md` and `docs/intent/`, write `docs/design.md`.
 
 ---
 
@@ -56,7 +70,7 @@ Nearest-wins nesting is part of the spec; Codex and Amp implement hierarchical m
 
 ## Claude Code
 
-Richest integration. The plugins automate phase gates, auto-invoke the workflow skill on code-change tasks, provide slash commands for setup and arrow audits, and ship an eval suite.
+Richest integration. The plugins run the phases and their review stops, auto-invoke the workflow skill on code-change tasks, provide slash commands for setup and arrow audits, and ship an eval suite.
 
 ```
 /plugin marketplace add jszmajda/lid
@@ -65,7 +79,7 @@ Richest integration. The plugins automate phase gates, auto-invoke the workflow 
 /linked-intent-dev
 ```
 
-When invoking `/linked-intent-dev` on a fresh project, describe what you want to build — the workflow handles LID setup as part of Phase 1, then walks the design forward. On an established LID project, `/update-lid` reconciles drift, refreshes conventions, or runs a mode transition.
+When invoking `/linked-intent-dev` on a fresh project, describe what you want to build. The workflow asks what the project is for, proposes a mode, and sets LID up as part of Phase 1, then walks the design forward. On an established LID project, `/update-lid` reconciles drift, refreshes conventions, or runs a mode transition.
 
 **Claude Code reads `CLAUDE.md`, not `AGENTS.md` directly.** The bootstrap writes the content to `AGENTS.md` (the cross-tool convention) and makes `CLAUDE.md` a symlink to it, so Claude Code and every AGENTS.md-honoring tool see one file. Where symlinks are unavailable (for example Windows without Developer Mode), `CLAUDE.md` is instead a one-line file, `@AGENTS.md`, which Claude Code's import syntax resolves to the same content. Claude-Code-only projects can keep it that way; nothing else needs setting up.
 
@@ -116,7 +130,7 @@ Navigation: `docs/high-level-design.md`, `docs/intent/`, and
 any `docs/arrows/index.yaml` overlay. Code and tests carry
 `@spec SPEC-ID` annotations linking back to EARS IDs.
 
-See `AGENTS.md` at the repo root for the full workflow if you need more depth.
+See `AGENTS.md` at the repo root, and the workflow doc it names, if you need more depth.
 ```
 
 For glob-scoped rules (e.g. a rule that fires only when editing spec files), create another `.mdc` file with `alwaysApply: false` and a `globs:` entry:
@@ -276,12 +290,15 @@ exist before implementation.
 
 - New features: full workflow.
 - Bug fixes: walk the arrow to find where intent diverged; cascade.
+- Stop after each phase for review, unless `AGENTS.md` says otherwise.
+- Ask the user about anything they'd care about that nothing written
+  settles, before building on it.
 - Mutation, not accumulation — delete obsolete specs, don't annotate
   history.
 
 Navigation: `docs/high-level-design.md`, `docs/intent/`.
 Code and tests carry `@spec SPEC-ID` annotations linking to EARS IDs.
-See `AGENTS.md` at repo root for depth.
+See `AGENTS.md` at repo root, and the workflow doc it names, for depth.
 ```
 
 Supported frontmatter keys for Markdown rules: `alwaysApply` (true/false/undefined), `globs` (string or array), `regex`, `description`. (`name` is only required for the legacy YAML rule format — don't use it in Markdown rules. `trigger` is Windsurf/Cursor naming; Continue doesn't recognize it.) Rules are loaded in lexicographical filename order and apply to Agent, Chat, and Edit modes — **not** autocomplete. Sources: [docs.continue.dev/customize/deep-dives/rules](https://docs.continue.dev/customize/deep-dives/rules).
@@ -290,7 +307,7 @@ Supported frontmatter keys for Markdown rules: `alwaysApply` (true/false/undefin
 
 ## JetBrains Junie
 
-Junie reads your repo-root `AGENTS.md` automatically — if you already ship one, you're done.
+Junie reads your repo-root `AGENTS.md` automatically. If you already ship one, with the workflow doc it names, you're done.
 
 If you want a Junie-specific variant (e.g. IDE-only notes that shouldn't go in the canonical `AGENTS.md`), use `.junie/AGENTS.md` — Junie's lookup order is IDE custom path → `.junie/AGENTS.md` → `AGENTS.md` → legacy `.junie/guidelines.md`:
 
@@ -302,7 +319,7 @@ Intent flows downstream: HLD → LLDs → EARS → Tests → Code. Tests precede
 code. Code carries `@spec SPEC-ID` annotations linking to EARS IDs in
 the `*-specs.md` files under `docs/intent/`. Mutation, not accumulation.
 
-Full methodology in the repo-root `AGENTS.md` and `docs/`.
+Full methodology in the repo-root `AGENTS.md`, the workflow doc it names, and `docs/`.
 ```
 
 The file is plain Markdown, no frontmatter. Junie adds this context to every task it works on. Avoid `.junie/guidelines.md` — it still works but is legacy. Source: [junie.jetbrains.com/docs/guidelines-and-memory.html](https://junie.jetbrains.com/docs/guidelines-and-memory.html).
@@ -328,9 +345,9 @@ AI Assistant supports rule-scope modes (Always / Manually / By file patterns / e
 
 ## Any tool not listed
 
-If the tool honors `AGENTS.md` (the [spec site](https://agents.md/) lists ~20 adopters), dropping the file at your repo root is the whole setup. If the tool has its own rule system, either add a short adapter that points at `AGENTS.md` or inline the LID workflow directly. If the tool doesn't support per-project instructions at all, paste the LID workflow into your prompt at the start of each session:
+If the tool honors `AGENTS.md` (the [spec site](https://agents.md/) lists ~20 adopters), dropping the file at your repo root, with the workflow doc it names, is the whole setup. If the tool has its own rule system, either add a short adapter that points at `AGENTS.md` or inline the LID workflow directly. If the tool doesn't support per-project instructions at all, paste the LID workflow into your prompt at the start of each session:
 
-> This project uses Linked-Intent Development. Before code changes, verify the arrow (HLD → LLDs → EARS → Tests → Code) is coherent. Design docs are the source of truth. See `AGENTS.md` and `docs/`.
+> This project uses Linked-Intent Development. Before code changes, verify the arrow (HLD → LLDs → EARS → Tests → Code) is coherent. Design docs are the source of truth. Stop after each phase for my review, and ask me about anything I'd care about that nothing written settles before you build on it. See `AGENTS.md` and `docs/`.
 
 ---
 

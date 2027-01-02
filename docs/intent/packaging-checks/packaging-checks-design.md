@@ -75,7 +75,7 @@ When a host is found to misread frontmatter in a way these checks do not cover, 
 - each `docs/…` path that is not part of a web address, resolved from the repository root;
 - each relative markdown link, resolved from the file's folder.
 
-It fails a path that resolves to a file outside `plugins/`, other than the layout paths every LID project has (`docs/high-level-design.md`, `docs/arrows/index.yaml`, `docs/arrows/README.md`). It passes over a paragraph containing the words "LID's own repository", the mark of a passage that applies only there. A made-up example path resolves to nothing and passes, so the check catches pointers into this repository's real tree, not every mention of `docs/`.
+It fails a path that resolves to a file outside `plugins/`, other than the layout paths LID gives a project (`docs/high-level-design.md`, `docs/arrows/index.yaml`, `docs/arrows/README.md`). It passes over a paragraph containing the words "LID's own repository", the mark of a passage that applies only there. A made-up example path resolves to nothing and passes, so the check catches pointers into this repository's real tree, not every mention of `docs/`.
 
 **Readiness query.** `arrow-maintenance` ships a `yq` query that lists the segments ready for active work, in its index schema reference and again in the README template a project copies into `docs/arrows/`. Agents run it as written. Some ways of writing it read correctly and still answer wrongly under `yq` v4: looking up each blocker's status inline drops every segment with no blockers and misses an unfinished blocker listed after a finished one. Reading the query cannot catch that, so the check runs it.
 
@@ -117,14 +117,14 @@ Each part of a run reports one state:
 - **skipped** — a host part found nothing that could change what it loads, so there was nothing new to check.
 - **owed** — the person running the tool opted out of the host parts (`--no-host`), and the maintainer runs them before merge.
 
-A part with mixed outcomes reports *fail* if any assertion failed; otherwise *error* if anything could not run or be read; otherwise *inconclusive* if any assertion was; otherwise *pass*. A host part that cannot start at all, such as one run without a Claude Code login, reports *error*, and the message suggests `--no-host`. A pull request merges only when every part is *pass* or *skipped* (`project-structure` § *Versions and releases*). The tool reports every failure with its file or skill and reason, and exits non-zero unless every part is *pass* or *skipped*.
+A part with mixed outcomes reports *fail* if any assertion failed; otherwise *error* if anything could not run or be read; otherwise *inconclusive* if any assertion was; otherwise *pass*. A host part that cannot start at all, such as one run without a Claude Code login, reports *error*, and the message suggests `--no-host`. A pull request merges only when every part is *pass* or *skipped* (`project-structure` § `CONTRIBUTING.md`, PROJ-STRUCT-070). The tool reports every failure with its file or skill and reason, and exits non-zero unless every part is *pass* or *skipped*.
 
 ## When it runs, and the record
 
-Every pull request records a run before it merges. There is no hosted CI: whoever prepares the pull request runs the tool and pastes the one-line result it prints into the pull request's *Packaging checks* line. The line records:
+Every pull request records a run before it merges. There is no hosted CI: whoever prepares the pull request runs the tool and pastes the one-line result it prints into the pull request's *Packaging checks* line. For a pull request that only adds an examples-showcase entry, the maintainer does both (`project-structure` § `CONTRIBUTING.md`, PROJ-STRUCT-088). The line records:
 - the checked commit and its tree hash;
 - the `main` commit it was compared against;
-- each part's state, naming for a static failure which check groups failed (frontmatter, size, versions, structure, queries), and noting when the readiness query was not run;
+- each part's state, naming for a static failure which check groups failed (frontmatter, size, versions, structure, which takes in the shipped-text check, and queries), and noting when the readiness query was not run;
 - for each host part, the host version, the model where the part runs one, and for Claude Code the isolation used.
 
 A push after the run therefore visibly needs a new one.

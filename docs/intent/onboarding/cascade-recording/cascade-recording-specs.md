@@ -15,6 +15,7 @@ Status markers: `[x]` implemented · `[ ]` active gap · `[D]` deferred
 - `[x]` **ONB-REC-002**: Every line that the home page's narrowing explainer quotes from `docs/high-level-design.md`, `docs/intent/trial/trial-design.md`, `docs/intent/trial/trial-specs.md`, or `tests/trial.test.ts` SHALL appear in the trial project's file at that path.
 - `[x]` **ONB-REC-003**: The change request a take types SHALL be the request the home page's change explainer shows.
 - `[x]` **ONB-REC-004**: The trial project's `AGENTS.md` SHALL carry a `## LID` block with `- Mode: Full` and `- Version:` set to the version in `plugins/linked-intent-dev/.claude-plugin/plugin.json`, SHALL carry the LID directives `update-lid` writes into an instruction file for that mode and version, word for word and in the same order, and its `CLAUDE.md` SHALL be a symbolic link to `AGENTS.md`.
+- `[x]` **ONB-REC-048**: The trial project's `## LID` block SHALL turn upkeep suggestions off (LID-CORE-232).
 - `[x]` **ONB-REC-005**: The trial project's tests SHALL run with Vitest through `npm test` and SHALL pass at the project's starting state.
 - `[x]` **ONB-REC-006**: The trial project's `src/trial.ts` and `tests/trial.test.ts` SHALL carry `@spec` comments citing `TRIAL-001`, `TRIAL-002`, and `TRIAL-003`, and every `TRIAL-` ID they cite SHALL be defined in its `trial-specs.md`.
 - `[x]` **ONB-REC-007**: The trial project's `.claude/settings.json` SHALL allow the project's tests, `grep`, and `git diff` to run without a permission prompt.
